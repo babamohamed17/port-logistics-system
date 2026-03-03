@@ -1,0 +1,32 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+*.iml
+.vscode
+*.swp
+*.swo
+
+# Build outputs (we build inside the image)
+**/target/
+**/build/
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Docs and misc (optional, reduces context)
+**/*.md
+!README.md
+
+# Test and local
+**/node_modules/
+**/.env
+.env.local
+*.log
+
+# Maven wrapper (use image Maven)
+.mvn/wrapper/maven-wrapper.jar

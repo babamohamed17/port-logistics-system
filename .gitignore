@@ -1,0 +1,27 @@
+# Build outputs
+target/
+*.jar
+*.war
+!**/src/main/resources/**/*.jar
+
+# Node
+node_modules/
+dashboard/node_modules/
+
+# Env (optional: remove .env if you want to commit defaults)
+.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

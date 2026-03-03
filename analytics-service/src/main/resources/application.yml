@@ -1,0 +1,38 @@
+server:
+  port: 8084
+
+# Read-only: analytics reads from operations database (same schema as operations-service)
+spring:
+  application:
+    name: analytics-service
+  datasource:
+    url: ${ANALYTICS_DS_URL:jdbc:mysql://localhost:3306/port_logistics_operations?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      read-only: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.portlogistics: INFO
+    org.hibernate.SQL: DEBUG

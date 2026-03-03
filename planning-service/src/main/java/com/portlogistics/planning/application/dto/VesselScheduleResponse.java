@@ -1,0 +1,140 @@
+package com.portlogistics.planning.application.dto;
+
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Vessel schedule with computed load percentage and planned loads.
+ */
+public class VesselScheduleResponse {
+
+    private Long id;
+    private String vesselName;
+    private String imoNumber;
+    private String voyageNumber;
+    private Instant plannedArrival;
+    private Instant plannedDeparture;
+    private Integer teuCapacity;
+    private String berthId;
+    private long teuAssigned;
+    private double loadPercentage;
+    private List<PlannedLoadItem> plannedLoads;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getVesselName() {
+        return vesselName;
+    }
+
+    public void setVesselName(String vesselName) {
+        this.vesselName = vesselName;
+    }
+
+    public String getImoNumber() {
+        return imoNumber;
+    }
+
+    public void setImoNumber(String imoNumber) {
+        this.imoNumber = imoNumber;
+    }
+
+    public String getVoyageNumber() {
+        return voyageNumber;
+    }
+
+    public void setVoyageNumber(String voyageNumber) {
+        this.voyageNumber = voyageNumber;
+    }
+
+    public Instant getPlannedArrival() {
+        return plannedArrival;
+    }
+
+    public void setPlannedArrival(Instant plannedArrival) {
+        this.plannedArrival = plannedArrival;
+    }
+
+    public Instant getPlannedDeparture() {
+        return plannedDeparture;
+    }
+
+    public void setPlannedDeparture(Instant plannedDeparture) {
+        this.plannedDeparture = plannedDeparture;
+    }
+
+    public Integer getTeuCapacity() {
+        return teuCapacity;
+    }
+
+    public void setTeuCapacity(Integer teuCapacity) {
+        this.teuCapacity = teuCapacity;
+    }
+
+    public String getBerthId() {
+        return berthId;
+    }
+
+    public void setBerthId(String berthId) {
+        this.berthId = berthId;
+    }
+
+    public long getTeuAssigned() {
+        return teuAssigned;
+    }
+
+    public void setTeuAssigned(long teuAssigned) {
+        this.teuAssigned = teuAssigned;
+    }
+
+    public double getLoadPercentage() {
+        return loadPercentage;
+    }
+
+    public void setLoadPercentage(double loadPercentage) {
+        this.loadPercentage = loadPercentage;
+    }
+
+    public List<PlannedLoadItem> getPlannedLoads() {
+        return plannedLoads;
+    }
+
+    public void setPlannedLoads(List<PlannedLoadItem> plannedLoads) {
+        this.plannedLoads = plannedLoads;
+    }
+
+    public static class PlannedLoadItem {
+        private Long id;
+        private String containerNumber;
+        private Integer teu;
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getContainerNumber() {
+            return containerNumber;
+        }
+
+        public void setContainerNumber(String containerNumber) {
+            this.containerNumber = containerNumber;
+        }
+
+        public Integer getTeu() {
+            return teu;
+        }
+
+        public void setTeu(Integer teu) {
+            this.teu = teu;
+        }
+    }
+}

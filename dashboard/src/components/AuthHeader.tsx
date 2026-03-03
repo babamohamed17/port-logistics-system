@@ -1,0 +1,141 @@
+import { useState } from 'react';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+  Typography,
+} from '@mui/material';
+import { useAuth } from '../context/AuthContext';
+
+export function AuthHeader() {
+  const { user, isAuthenticated, login, register, logout } = useAuth();
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const resetForm = () => {
+    setUsername('');
+    setPassword('');
+    setError('');
+    setLoading(false);
+  };
+
+  const handleLogin = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      await login(username, password);
+      resetForm();
+      setLoginOpen(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      await register(username, password);
+      resetForm();
+      setRegisterOpen(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Registration failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        {isAuthenticated && user ? (
+          <>
+            <Typography variant="body2" color="text.secondary">
+              Welcome, <strong>{user.username}</strong>
+            </Typography>
+            <Button size="small" variant="outlined" color="inherit" onClick={logout}>
+              Logout
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button size="small" variant="outlined" onClick={() => { setLoginOpen(true); setRegisterOpen(false); resetForm(); }}>
+              Login
+            </Button>
+            <Button size="small" variant="contained" onClick={() => { setRegisterOpen(true); setLoginOpen(false); resetForm(); }}>
+              Register
+            </Button>
+          </>
+        )}
+      </Box>
+
+      <Dialog open={loginOpen} onClose={() => { setLoginOpen(false); resetForm(); }} maxWidth="xs" fullWidth>
+        <DialogTitle>Login</DialogTitle>
+        <DialogContent>
+          {error && <Typography color="error" variant="body2" sx={{ mb: 1 }}>{error}</Typography>}
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Username"
+            fullWidth
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+          <TextField
+            margin="dense"
+            label="Password"
+            type="password"
+            fullWidth
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setLoginOpen(false)}>Cancel</Button>
+          <Button onClick={handleLogin} variant="contained" disabled={!username || !password || loading}>
+            {loading ? '…' : 'Login'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={registerOpen} onClose={() => { setRegisterOpen(false); resetForm(); }} maxWidth="xs" fullWidth>
+        <DialogTitle>Register</DialogTitle>
+        <DialogContent>
+          {error && <Typography color="error" variant="body2" sx={{ mb: 1 }}>{error}</Typography>}
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Username"
+            fullWidth
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+          <TextField
+            margin="dense"
+            label="Password"
+            type="password"
+            fullWidth
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRegisterOpen(false)}>Cancel</Button>
+          <Button onClick={handleRegister} variant="contained" disabled={!username || !password || loading}>
+            {loading ? '…' : 'Register'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}

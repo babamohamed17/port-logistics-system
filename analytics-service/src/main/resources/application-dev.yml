@@ -1,0 +1,10 @@
+# Local: read from operations DB (must be running with schema)
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/port_logistics_operations?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+
+logging:
+  level:
+    com.portlogistics: DEBUG

@@ -1,0 +1,345 @@
+package com.portlogistics.operations.application.service;
+
+import com.portlogistics.operations.application.dto.*;
+import com.portlogistics.operations.domain.*;
+import com.portlogistics.operations.infrastructure.persistence.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Orchestrates terminal workflow actions: each action creates Movement records,
+ * updates container/slot/assignment state, and maintains full history.
+ * No generic CRUD status updates exposed.
+ */
+@Service
+public class TerminalOperationsService {
+
+    private final ContainerRepository containerRepository;
+    private final MovementRepository movementRepository;
+    private final LocationSlotRepository locationSlotRepository;
+    private final AssignmentRepository assignmentRepository;
+    private final VesselRepository vesselRepository;
+
+    public TerminalOperationsService(ContainerRepository containerRepository,
+                                    MovementRepository movementRepository,
+                                    LocationSlotRepository locationSlotRepository,
+                                    AssignmentRepository assignmentRepository,
+                                    VesselRepository vesselRepository) {
+        this.containerRepository = containerRepository;
+        this.movementRepository = movementRepository;
+        this.locationSlotRepository = locationSlotRepository;
+        this.assignmentRepository = assignmentRepository;
+        this.vesselRepository = vesselRepository;
+    }
+
+    @Transactional
+    public GateInResponse gateIn(GateInRequest request) {
+        Instant now = Instant.now();
+        ContainerEntity container = containerRepository.findByContainerNumber(request.getContainerNumber())
+                .orElse(null);
+
+        if (container != null) {
+            if (container.getStatus() == ContainerStatus.GATED_OUT) {
+                // Re-entry: treat as new receipt
+                container.setStatus(ContainerStatus.RECEIVED);
+                container.setReceivedAt(now);
+                container.setCurrentLocationSlot(null);
+            } else if (container.getStatus() != ContainerStatus.RECEIVED && container.getStatus() != ContainerStatus.IN_YARD) {
+                throw new InvalidOperationException(
+                        "Container " + request.getContainerNumber() + " is already at terminal with status " + container.getStatus());
+            }
+        } else {
+            container = new ContainerEntity();
+            container.setContainerNumber(request.getContainerNumber());
+            container.setSize(request.getSize() != null ? request.getSize() : "40");
+            container.setType(request.getType() != null ? request.getType() : "DRY");
+            container.setWeightKg(request.getWeightKg());
+            container.setOwner(request.getOwner());
+            container.setStatus(ContainerStatus.RECEIVED);
+            container.setReceivedAt(now);
+            container = containerRepository.save(container);
+        }
+
+        LocationSlotEntity toSlot = null;
+        if (request.getTargetSlotCode() != null && !request.getTargetSlotCode().isBlank()) {
+            toSlot = locationSlotRepository.findBySlotCode(request.getTargetSlotCode())
+                    .orElseThrow(() -> new InvalidOperationException("Slot not found: " + request.getTargetSlotCode()));
+            if (toSlot.getStatus() != SlotStatus.FREE) {
+                throw new InvalidOperationException("Slot " + request.getTargetSlotCode() + " is not FREE");
+            }
+        }
+
+        MovementEntity movement = new MovementEntity();
+        movement.setContainer(container);
+        movement.setFromSlot(null);
+        movement.setToSlot(toSlot);
+        movement.setVessel(null);
+        movement.setMovementType(MovementType.GATE_IN);
+        movement.setStatus(MovementStatus.COMPLETED);
+        movement.setPlannedAt(now);
+        movement.setStartedAt(now);
+        movement.setCompletedAt(now);
+        movement = movementRepository.save(movement);
+
+        if (toSlot != null) {
+            container.setCurrentLocationSlot(toSlot);
+            container.setStatus(ContainerStatus.IN_YARD);
+            toSlot.setStatus(SlotStatus.OCCUPIED);
+            locationSlotRepository.save(toSlot);
+        }
+        containerRepository.save(container);
+
+        GateInResponse response = new GateInResponse();
+        response.setMovementId(movement.getId());
+        response.setContainerId(container.getId());
+        response.setContainerNumber(container.getContainerNumber());
+        response.setContainerStatus(container.getStatus());
+        response.setSlotCode(toSlot != null ? toSlot.getSlotCode() : null);
+        return response;
+    }
+
+    @Transactional
+    public AssignContainerToVesselResponse assignContainerToVessel(AssignContainerToVesselRequest request) {
+        ContainerEntity container = resolveContainer(request.getContainerId(), request.getContainerNumber());
+        VesselEntity vessel = vesselRepository.findById(request.getVesselId())
+                .orElseThrow(() -> new InvalidOperationException("Vessel not found: " + request.getVesselId()));
+
+        if (request.getAssignmentType() != AssignmentType.LOAD && request.getAssignmentType() != AssignmentType.DISCHARGE) {
+            throw new InvalidOperationException("assignmentType must be LOAD or DISCHARGE");
+        }
+
+        if (container.getStatus() == ContainerStatus.GATED_OUT) {
+            throw new InvalidOperationException("Container is already gated out");
+        }
+        if (container.getStatus() == ContainerStatus.LOADED) {
+            throw new InvalidOperationException("Container is loaded on vessel; cannot assign");
+        }
+
+        AssignmentEntity assignment = new AssignmentEntity();
+        assignment.setContainer(container);
+        assignment.setVessel(vessel);
+        assignment.setAssignmentType(request.getAssignmentType());
+        assignment.setStatus(AssignmentStatus.CONFIRMED);
+        assignment.setPlannedAt(Instant.now());
+        assignment = assignmentRepository.save(assignment);
+
+        container.setStatus(ContainerStatus.ASSIGNED);
+        containerRepository.save(container);
+
+        AssignContainerToVesselResponse response = new AssignContainerToVesselResponse();
+        response.setAssignmentId(assignment.getId());
+        response.setContainerId(container.getId());
+        response.setVesselId(vessel.getId());
+        response.setAssignmentType(assignment.getAssignmentType());
+        response.setStatus(assignment.getStatus());
+        return response;
+    }
+
+    @Transactional
+    public MoveContainerResponse moveContainer(MoveContainerRequest request) {
+        ContainerEntity container = containerRepository.findById(request.getContainerId())
+                .orElseThrow(() -> new InvalidOperationException("Container not found: " + request.getContainerId()));
+
+        Instant now = Instant.now();
+        MovementEntity movement = new MovementEntity();
+        movement.setContainer(container);
+        movement.setMovementType(request.getMovementType());
+        movement.setPlannedAt(now);
+        movement.setStartedAt(now);
+        movement.setCompletedAt(now);
+        movement.setStatus(MovementStatus.COMPLETED);
+
+        switch (request.getMovementType()) {
+            case RELOCATE -> executeRelocate(container, request, movement);
+            case LOAD -> executeLoad(container, request, movement);
+            case DISCHARGE -> executeDischarge(container, request, movement);
+            default -> throw new InvalidOperationException("move-container supports only RELOCATE, LOAD, DISCHARGE");
+        }
+
+        movement = movementRepository.save(movement);
+        containerRepository.save(container);
+
+        MoveContainerResponse response = new MoveContainerResponse();
+        response.setMovementId(movement.getId());
+        response.setContainerId(container.getId());
+        response.setMovementType(movement.getMovementType());
+        response.setMovementStatus(movement.getStatus());
+        response.setContainerStatus(container.getStatus());
+        response.setFromSlotCode(movement.getFromSlot() != null ? movement.getFromSlot().getSlotCode() : null);
+        response.setToSlotCode(movement.getToSlot() != null ? movement.getToSlot().getSlotCode() : null);
+        return response;
+    }
+
+    private void executeRelocate(ContainerEntity container, MoveContainerRequest request, MovementEntity movement) {
+        if (request.getFromSlotId() == null || request.getToSlotId() == null) {
+            throw new InvalidOperationException("RELOCATE requires fromSlotId and toSlotId");
+        }
+        LocationSlotEntity fromSlot = locationSlotRepository.findById(request.getFromSlotId())
+                .orElseThrow(() -> new InvalidOperationException("From slot not found"));
+        LocationSlotEntity toSlot = locationSlotRepository.findById(request.getToSlotId())
+                .orElseThrow(() -> new InvalidOperationException("To slot not found"));
+
+        if (container.getCurrentLocationSlot() == null || !container.getCurrentLocationSlot().getId().equals(fromSlot.getId())) {
+            throw new InvalidOperationException("Container is not in the specified from-slot");
+        }
+        if (toSlot.getStatus() != SlotStatus.FREE) {
+            throw new InvalidOperationException("To slot is not FREE");
+        }
+
+        movement.setFromSlot(fromSlot);
+        movement.setToSlot(toSlot);
+        movement.setVessel(null);
+
+        fromSlot.setStatus(SlotStatus.FREE);
+        toSlot.setStatus(SlotStatus.OCCUPIED);
+        container.setCurrentLocationSlot(toSlot);
+        container.setStatus(ContainerStatus.IN_YARD);
+        locationSlotRepository.save(fromSlot);
+        locationSlotRepository.save(toSlot);
+    }
+
+    private void executeLoad(ContainerEntity container, MoveContainerRequest request, MovementEntity movement) {
+        if (request.getVesselId() == null) {
+            throw new InvalidOperationException("LOAD requires vesselId");
+        }
+        VesselEntity vessel = vesselRepository.findById(request.getVesselId())
+                .orElseThrow(() -> new InvalidOperationException("Vessel not found"));
+
+        AssignmentEntity assignment = assignmentRepository
+                .findFirstByContainerIdAndVesselIdAndAssignmentTypeAndStatusInOrderByCreatedAtDesc(
+                        container.getId(), vessel.getId(), AssignmentType.LOAD,
+                        List.of(AssignmentStatus.CONFIRMED, AssignmentStatus.IN_PROGRESS))
+                .orElseThrow(() -> new InvalidOperationException("No active LOAD assignment for this container and vessel"));
+
+        LocationSlotEntity fromSlot = null;
+        if (request.getFromSlotId() != null) {
+            fromSlot = locationSlotRepository.findById(request.getFromSlotId())
+                    .orElseThrow(() -> new InvalidOperationException("From slot not found"));
+        } else if (container.getCurrentLocationSlot() != null) {
+            fromSlot = container.getCurrentLocationSlot();
+        }
+        if (fromSlot == null) {
+            throw new InvalidOperationException("Container has no yard position; specify fromSlotId or ensure container is IN_YARD");
+        }
+        if (container.getCurrentLocationSlot() != null && !container.getCurrentLocationSlot().getId().equals(fromSlot.getId())) {
+            throw new InvalidOperationException("Container is not in the specified from-slot");
+        }
+
+        movement.setFromSlot(fromSlot);
+        movement.setToSlot(null);
+        movement.setVessel(vessel);
+
+        fromSlot.setStatus(SlotStatus.FREE);
+        container.setCurrentLocationSlot(null);
+        container.setStatus(ContainerStatus.LOADED);
+        assignment.setStatus(AssignmentStatus.IN_PROGRESS);
+        assignment.setCompletedAt(Instant.now());
+        assignment.setStatus(AssignmentStatus.COMPLETED);
+        locationSlotRepository.save(fromSlot);
+        assignmentRepository.save(assignment);
+    }
+
+    private void executeDischarge(ContainerEntity container, MoveContainerRequest request, MovementEntity movement) {
+        if (request.getVesselId() == null || request.getToSlotId() == null) {
+            throw new InvalidOperationException("DISCHARGE requires vesselId and toSlotId");
+        }
+        VesselEntity vessel = vesselRepository.findById(request.getVesselId())
+                .orElseThrow(() -> new InvalidOperationException("Vessel not found"));
+        LocationSlotEntity toSlot = locationSlotRepository.findById(request.getToSlotId())
+                .orElseThrow(() -> new InvalidOperationException("To slot not found"));
+
+        if (toSlot.getStatus() != SlotStatus.FREE) {
+            throw new InvalidOperationException("To slot is not FREE");
+        }
+
+        AssignmentEntity assignment = assignmentRepository
+                .findFirstByContainerIdAndVesselIdAndAssignmentTypeAndStatusInOrderByCreatedAtDesc(
+                        container.getId(), vessel.getId(), AssignmentType.DISCHARGE,
+                        List.of(AssignmentStatus.CONFIRMED, AssignmentStatus.IN_PROGRESS))
+                .orElse(null);
+        if (assignment == null) {
+            assignment = new AssignmentEntity();
+            assignment.setContainer(container);
+            assignment.setVessel(vessel);
+            assignment.setAssignmentType(AssignmentType.DISCHARGE);
+            assignment.setStatus(AssignmentStatus.CONFIRMED);
+            assignment.setPlannedAt(Instant.now());
+            assignment = assignmentRepository.save(assignment);
+        }
+
+        movement.setFromSlot(null);
+        movement.setToSlot(toSlot);
+        movement.setVessel(vessel);
+
+        container.setCurrentLocationSlot(toSlot);
+        container.setStatus(ContainerStatus.IN_YARD);
+        toSlot.setStatus(SlotStatus.OCCUPIED);
+        assignment.setStatus(AssignmentStatus.COMPLETED);
+        assignment.setCompletedAt(Instant.now());
+        locationSlotRepository.save(toSlot);
+        assignmentRepository.save(assignment);
+    }
+
+    @Transactional
+    public GateOutResponse gateOut(GateOutRequest request) {
+        if (!request.hasIdentifier()) {
+            throw new InvalidOperationException("Provide containerId or containerNumber");
+        }
+        ContainerEntity container = resolveContainer(request.getContainerId(), request.getContainerNumber());
+
+        if (container.getStatus() == ContainerStatus.GATED_OUT) {
+            throw new InvalidOperationException("Container is already gated out");
+        }
+        if (container.getStatus() == ContainerStatus.LOADED) {
+            throw new InvalidOperationException("Container is on vessel; cannot gate out directly");
+        }
+
+        Instant now = Instant.now();
+        LocationSlotEntity fromSlot = container.getCurrentLocationSlot();
+
+        MovementEntity movement = new MovementEntity();
+        movement.setContainer(container);
+        movement.setFromSlot(fromSlot);
+        movement.setToSlot(null);
+        movement.setVessel(null);
+        movement.setMovementType(MovementType.GATE_OUT);
+        movement.setStatus(MovementStatus.COMPLETED);
+        movement.setPlannedAt(now);
+        movement.setStartedAt(now);
+        movement.setCompletedAt(now);
+        movement = movementRepository.save(movement);
+
+        container.setCurrentLocationSlot(null);
+        container.setStatus(ContainerStatus.GATED_OUT);
+        container.setGatedOutAt(now);
+        containerRepository.save(container);
+
+        if (fromSlot != null) {
+            fromSlot.setStatus(SlotStatus.FREE);
+            locationSlotRepository.save(fromSlot);
+        }
+
+        GateOutResponse response = new GateOutResponse();
+        response.setMovementId(movement.getId());
+        response.setContainerId(container.getId());
+        response.setContainerNumber(container.getContainerNumber());
+        response.setContainerStatus(container.getStatus());
+        response.setGatedOutAt(container.getGatedOutAt());
+        return response;
+    }
+
+    private ContainerEntity resolveContainer(Long containerId, String containerNumber) {
+        if (containerId != null) {
+            return containerRepository.findById(containerId)
+                    .orElseThrow(() -> new InvalidOperationException("Container not found: " + containerId));
+        }
+        if (containerNumber != null && !containerNumber.isBlank()) {
+            return containerRepository.findByContainerNumber(containerNumber)
+                    .orElseThrow(() -> new InvalidOperationException("Container not found: " + containerNumber));
+        }
+        throw new InvalidOperationException("Provide containerId or containerNumber");
+    }
+}
