@@ -1,35 +1,59 @@
 import { Card, CardContent, Grid, Skeleton, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { analyticsApi, type DashboardKpis } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 export function KPICards() {
+  const { token, logout } = useAuth();
   const [data, setData] = useState<DashboardKpis | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!token) {
+      setError('Unauthorized');
+      setLoading(false);
+      setData(null);
+      return;
+    }
     let cancelled = false;
+    setError(null);
+    setLoading(true);
     analyticsApi
       .getDashboard(30)
-      .then((d) => !cancelled && setData(d))
-      .catch((e) => !cancelled && setError(e.message))
+      .then((d) => !cancelled && (setData(d), setError(null)))
+      .catch((e) => {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : String(e));
+          if (String(e).includes('Unauthorized')) logout();
+        }
+      })
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
-  }, []);
+  }, [token, logout]);
 
   if (error) {
+    const isUnauthorized = error.includes('Unauthorized');
     return (
       <Typography color="error" sx={{ py: 2 }} component="div">
-        Failed to load KPIs. Are you logged in?
+        {isUnauthorized
+          ? 'Log in to view KPIs.'
+          : 'Failed to load KPIs. Are you logged in?'}
         <br />
         <Typography component="span" variant="body2" color="text.secondary">
-          {error}
+          {isUnauthorized
+            ? 'Use LOGIN or REGISTER above. If you see this while logged in, click LOGOUT then LOGIN again to refresh your token.'
+            : error}
         </Typography>
-        <br />
-        <Typography component="span" variant="body2" sx={{ mt: 1, display: 'block' }}>
-          If the backend is not running, start it with Docker from the project root:{' '}
-          <code>docker-compose up -d</code>
-        </Typography>
+        {!isUnauthorized && (
+          <>
+            <br />
+            <Typography component="span" variant="body2" sx={{ mt: 1, display: 'block' }}>
+              If the backend is not running, start it with Docker from the project root:{' '}
+              <code>docker-compose up -d</code>
+            </Typography>
+          </>
+        )}
       </Typography>
     );
   }

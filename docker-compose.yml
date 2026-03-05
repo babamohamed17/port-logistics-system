@@ -6,7 +6,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       MYSQL_DATABASE: port_logistics_auth
     ports:
-      - "${MYSQL_PORT:-13306}:3306"
+      - "${MYSQL_PORT:-33060}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./docker/init:/docker-entrypoint-initdb.d:ro
@@ -31,7 +31,7 @@ services:
       - "8761:8761"
     healthcheck:
       # --spider: only check URL (no body download), avoids timeout on large Eureka page
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8761/", "||", "exit", "1"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8761/"]
       interval: 10s
       timeout: 10s
       retries: 10
@@ -47,13 +47,14 @@ services:
     environment:
       EUREKA_URI: http://service-discovery:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker
+      JWT_SECRET: ${JWT_SECRET:-port-logistics-jwt-secret-change-in-production-min-256-bits}
     ports:
       - "8080:8080"
     depends_on:
       service-discovery:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8080/actuator/health", "||", "exit", "1"]
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8080/actuator/health"]
       interval: 15s
       timeout: 10s
       retries: 8
@@ -73,6 +74,7 @@ services:
       EUREKA_URI: http://service-discovery:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_SECRET: ${JWT_SECRET:-port-logistics-jwt-secret-change-in-production-min-256-bits}
     ports:
       - "8081:8081"
     depends_on:
@@ -81,7 +83,7 @@ services:
       service-discovery:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8081/actuator/health", "||", "exit", "1"]
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8081/actuator/health"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -109,7 +111,7 @@ services:
       service-discovery:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8082/actuator/health", "||", "exit", "1"]
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8082/actuator/health"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -137,7 +139,7 @@ services:
       service-discovery:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8083/actuator/health", "||", "exit", "1"]
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8083/actuator/health"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -164,7 +166,7 @@ services:
       service-discovery:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8084/actuator/health", "||", "exit", "1"]
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8084/actuator/health"]
       interval: 15s
       timeout: 5s
       retries: 5

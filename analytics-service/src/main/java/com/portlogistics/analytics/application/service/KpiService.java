@@ -2,8 +2,10 @@ package com.portlogistics.analytics.application.service;
 
 import com.portlogistics.analytics.application.dto.*;
 import com.portlogistics.analytics.infrastructure.persistence.KpiRepository;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -42,12 +44,24 @@ public class KpiService {
     }
 
     public DashboardKpis getDashboard(Integer dailyThroughputDays) {
-        return new DashboardKpis(
-            kpiRepository.findContainersInside(),
-            kpiRepository.findYardOccupancy(),
-            kpiRepository.findAverageDwellTime(),
-            kpiRepository.findDailyThroughput(dailyThroughputDays != null && dailyThroughputDays > 0 ? dailyThroughputDays : DEFAULT_DAILY_THROUGHPUT_DAYS),
-            kpiRepository.findVesselLoadFactor()
-        );
+        int days = dailyThroughputDays != null && dailyThroughputDays > 0 ? dailyThroughputDays : DEFAULT_DAILY_THROUGHPUT_DAYS;
+        try {
+            return new DashboardKpis(
+                kpiRepository.findContainersInside(),
+                kpiRepository.findYardOccupancy(),
+                kpiRepository.findAverageDwellTime(),
+                kpiRepository.findDailyThroughput(days),
+                kpiRepository.findVesselLoadFactor()
+            );
+        } catch (DataAccessException e) {
+            // DB empty, schema not ready, or SQL error: return zeros so dashboard still loads
+            return new DashboardKpis(
+                new ContainersInsideKpi(0L, 0L),
+                new YardOccupancyKpi(0L, 0L, 0.0),
+                new AverageDwellTimeKpi(0.0, 0L),
+                Collections.emptyList(),
+                Collections.emptyList()
+            );
+        }
     }
 }

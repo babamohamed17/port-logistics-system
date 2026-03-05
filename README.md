@@ -95,9 +95,21 @@ docker-compose up --build
 - **What runs**: MySQL 8, service-discovery (Eureka), api-gateway, auth-service, operations-service, planning-service, analytics-service. Databases are created automatically (`docker/init/01-create-databases.sql`); JPA uses `ddl-auto: update` so schema is applied on first connect.
 - **Environment**: Copy `.env.example` to `.env` and adjust. Main variable: `MYSQL_ROOT_PASSWORD` (default `root`). All service config is overridden via environment in `docker-compose.yml` (datasource URL with host `mysql`, Eureka URL `http://service-discovery:8761/eureka/`).
 - **Health checks**: Every service and MySQL have a healthcheck. Gateway and app services start only after MySQL and Eureka are healthy.
-- **URLs** (from host): Eureka http://localhost:8761, API http://localhost:8080, MySQL localhost:3306.
+- **URLs** (from host): Eureka http://localhost:8761, API http://localhost:8080, MySQL localhost:33060 (override with `MYSQL_PORT` in `.env`).
 
 To build images without starting: `docker-compose build`. To run in background: `docker-compose up -d`.
+
+**Seed data (optional)** — To load sample containers, slots, vessels, and movements so the dashboard shows non-zero KPIs, run after the stack is up (e.g. wait 1–2 min after `docker compose up -d`):
+
+```bash
+# From project root (Windows PowerShell)
+Get-Content docker/seed-data.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
+
+# Or (Git Bash / WSL / Linux)
+docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations < docker/seed-data.sql
+```
+
+If your MySQL password is not `root`, replace `-proot` with `-pYOUR_PASSWORD`.
 
 ## Configuration
 

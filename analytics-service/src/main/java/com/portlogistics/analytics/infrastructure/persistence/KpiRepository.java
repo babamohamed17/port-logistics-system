@@ -39,21 +39,12 @@ public class KpiRepository {
      * Daily throughput (TEU in/out) for the last N days.
      */
     public List<DailyThroughputKpi> findDailyThroughput(int lastDays) {
-        String sql = """
-            SELECT
-                DATE(m.completed_at) AS d,
-                COALESCE(SUM(CASE WHEN m.movement_type = 'GATE_IN' THEN """ + TEU_EXPR_C + " ELSE 0 END), 0) AS teu_in," +
-            """
-                COALESCE(SUM(CASE WHEN m.movement_type = 'GATE_OUT' THEN """ + TEU_EXPR_C + " ELSE 0 END), 0) AS teu_out " +
-            """
-            FROM movement m
-            JOIN container c ON c.id = m.container_id
-            WHERE m.status = 'COMPLETED' AND m.completed_at IS NOT NULL
-              AND m.movement_type IN ('GATE_IN', 'GATE_OUT')
-            GROUP BY DATE(m.completed_at)
-            ORDER BY d DESC
-            LIMIT ?
-            """;
+        String sql = "SELECT DATE(m.completed_at) AS d, "
+            + "COALESCE(SUM(CASE WHEN m.movement_type = 'GATE_IN' THEN " + TEU_EXPR_C + " ELSE 0 END), 0) AS teu_in, "
+            + "COALESCE(SUM(CASE WHEN m.movement_type = 'GATE_OUT' THEN " + TEU_EXPR_C + " ELSE 0 END), 0) AS teu_out "
+            + "FROM movement m JOIN container c ON c.id = m.container_id "
+            + "WHERE m.status = 'COMPLETED' AND m.completed_at IS NOT NULL AND m.movement_type IN ('GATE_IN', 'GATE_OUT') "
+            + "GROUP BY DATE(m.completed_at) ORDER BY d DESC LIMIT ?";
         return jdbcTemplate.query(sql, (rs, rowNum) ->
             new DailyThroughputKpi(
                 rs.getDate("d").toLocalDate(),
@@ -84,20 +75,10 @@ public class KpiRepository {
      * Vessel load factor: TEU loaded per vessel (completed LOAD movements).
      */
     public List<VesselLoadFactorKpi> findVesselLoadFactor() {
-        String sql = """
-            SELECT
-                v.id AS vessel_id,
-                v.vessel_name,
-                v.voyage_number,
-                COUNT(m.id) AS containers_loaded,
-                COALESCE(SUM(""" + TEU_EXPR_C + "), 0) AS teu_loaded " +
-            """
-            FROM vessel v
-            LEFT JOIN movement m ON m.vessel_id = v.id AND m.movement_type = 'LOAD' AND m.status = 'COMPLETED'
-            LEFT JOIN container c ON c.id = m.container_id
-            GROUP BY v.id, v.vessel_name, v.voyage_number
-            ORDER BY teu_loaded DESC
-            """;
+        String sql = "SELECT v.id AS vessel_id, v.vessel_name, v.voyage_number, COUNT(m.id) AS containers_loaded, "
+            + "COALESCE(SUM(" + TEU_EXPR_C + "), 0) AS teu_loaded "
+            + "FROM vessel v LEFT JOIN movement m ON m.vessel_id = v.id AND m.movement_type = 'LOAD' AND m.status = 'COMPLETED' "
+            + "LEFT JOIN container c ON c.id = m.container_id GROUP BY v.id, v.vessel_name, v.voyage_number ORDER BY teu_loaded DESC";
         return jdbcTemplate.query(sql, (rs, rowNum) ->
             new VesselLoadFactorKpi(
                 rs.getLong("vessel_id"),
