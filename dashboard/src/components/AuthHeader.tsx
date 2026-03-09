@@ -9,9 +9,11 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 
 export function AuthHeader() {
+  const { t } = useTranslation();
   const { user, isAuthenticated, login, register, logout } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -61,39 +63,39 @@ export function AuthHeader() {
         {isAuthenticated && user ? (
           <>
             <Typography variant="body2" color="text.secondary">
-              Welcome, <strong>{user.username}</strong>
+              {t('auth.welcome', { username: user.username })}
             </Typography>
             <Button size="small" variant="outlined" color="inherit" onClick={logout}>
-              Logout
+              {t('auth.logout')}
             </Button>
           </>
         ) : (
           <>
             <Button size="small" variant="outlined" onClick={() => { setLoginOpen(true); setRegisterOpen(false); resetForm(); }}>
-              Login
+              {t('auth.login')}
             </Button>
             <Button size="small" variant="contained" onClick={() => { setRegisterOpen(true); setLoginOpen(false); resetForm(); }}>
-              Register
+              {t('auth.register')}
             </Button>
           </>
         )}
       </Box>
 
       <Dialog open={loginOpen} onClose={() => { setLoginOpen(false); resetForm(); }} maxWidth="xs" fullWidth>
-        <DialogTitle>Login</DialogTitle>
+        <DialogTitle>{t('auth.login')}</DialogTitle>
         <DialogContent>
           {error && <Typography color="error" variant="body2" sx={{ mb: 1 }}>{error}</Typography>}
           <TextField
             autoFocus
             margin="dense"
-            label="Username"
+            label={t('auth.username')}
             fullWidth
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
           <TextField
             margin="dense"
-            label="Password"
+            label={t('auth.password')}
             type="password"
             fullWidth
             value={password}
@@ -101,28 +103,28 @@ export function AuthHeader() {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setLoginOpen(false)}>Cancel</Button>
+          <Button onClick={() => setLoginOpen(false)}>{t('auth.cancel')}</Button>
           <Button onClick={handleLogin} variant="contained" disabled={!username || !password || loading}>
-            {loading ? '…' : 'Login'}
+            {loading ? '…' : t('auth.login')}
           </Button>
         </DialogActions>
       </Dialog>
 
       <Dialog open={registerOpen} onClose={() => { setRegisterOpen(false); resetForm(); }} maxWidth="xs" fullWidth>
-        <DialogTitle>Register</DialogTitle>
+        <DialogTitle>{t('auth.register')}</DialogTitle>
         <DialogContent>
           {error && <Typography color="error" variant="body2" sx={{ mb: 1 }}>{error}</Typography>}
           <TextField
             autoFocus
             margin="dense"
-            label="Username"
+            label={t('auth.username')}
             fullWidth
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
           <TextField
             margin="dense"
-            label="Password"
+            label={t('auth.password')}
             type="password"
             fullWidth
             value={password}
@@ -130,9 +132,9 @@ export function AuthHeader() {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setRegisterOpen(false)}>Cancel</Button>
+          <Button onClick={() => setRegisterOpen(false)}>{t('auth.cancel')}</Button>
           <Button onClick={handleRegister} variant="contained" disabled={!username || !password || loading}>
-            {loading ? '…' : 'Register'}
+            {loading ? '…' : t('auth.register')}
           </Button>
         </DialogActions>
       </Dialog>

@@ -2,9 +2,11 @@ import { Card, CardContent, Grid, Skeleton, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { analyticsApi, type DashboardKpis } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useOperationsEvents } from '../context/OperationsEventContext';
 
 export function KPICards() {
   const { token, logout } = useAuth();
+  const { lastEventAt } = useOperationsEvents();
   const [data, setData] = useState<DashboardKpis | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export function KPICards() {
       })
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
-  }, [token, logout]);
+  }, [token, logout, lastEventAt]);
 
   if (error) {
     const isUnauthorized = error.includes('Unauthorized');

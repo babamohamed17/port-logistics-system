@@ -1,4 +1,5 @@
 import {
+  Button,
   Paper,
   Table,
   TableBody,
@@ -6,26 +7,50 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TablePagination,
   Typography,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { planningApi, type VesselScheduleResponse } from '../api/client';
 
-export function VesselScheduleTable() {
+const ROWS_PER_PAGE_OPTIONS = [5, 10, 25, 50];
+
+interface VesselScheduleTableProps {
+  refreshKey?: number;
+  onAssign?: (scheduleId: number) => void;
+  onUnassign?: (scheduleId: number) => void;
+}
+
+export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: VesselScheduleTableProps) {
   const [schedules, setSchedules] = useState<VesselScheduleResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
     planningApi
       .getVesselSchedules()
       .then((d) => !cancelled && setSchedules(d))
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
-  }, []);
+  }, [refreshKey]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [schedules.length]);
 
   const formatDate = (s: string) =>
     s ? new Date(s).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+
+  const paginated = schedules.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+
+  const handleChangePage = (_: unknown, newPage: number) => setPage(newPage);
+  const handleChangeRowsPerPage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setRowsPerPage(parseInt(e.target.value, 10));
+    setPage(0);
+  };
 
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
@@ -46,19 +71,24 @@ export function VesselScheduleTable() {
               <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }} align="right">
                 TEU
               </TableCell>
+              {(onAssign || onUnassign) && (
+                <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>Actions</TableCell>
+              )}
             </TableRow>
           </TableHead>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={6}>Loading...</TableCell>
+                <TableCell colSpan={(onAssign || onUnassign) ? 7 : 6}>Loading...</TableCell>
               </TableRow>
-            ) : schedules.length === 0 ? (
+            ) : paginated.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>No schedules</TableCell>
+                <TableCell colSpan={(onAssign || onUnassign) ? 7 : 6}>
+                  {schedules.length === 0 ? 'No schedules' : 'No rows on this page'}
+                </TableCell>
               </TableRow>
             ) : (
-              schedules.map((s) => (
+              paginated.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell sx={{ fontFamily: 'monospace' }}>{s.vesselName}</TableCell>
                   <TableCell>{s.voyageNumber}</TableCell>
@@ -78,12 +108,38 @@ export function VesselScheduleTable() {
                   <TableCell align="right" sx={{ fontFamily: 'monospace' }}>
                     {s.teuAssigned} / {s.teuCapacity}
                   </TableCell>
+                  {(onAssign || onUnassign) && (
+                    <TableCell>
+                      {onAssign && (
+                        <Button size="small" variant="outlined" onClick={() => onAssign(s.id)} sx={{ mr: 1 }}>
+                          Assign
+                        </Button>
+                      )}
+                      {onUnassign && (
+                        <Button size="small" variant="outlined" color="secondary" onClick={() => onUnassign(s.id)}>
+                          Unassign
+                        </Button>
+                      )}
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             )}
           </TableBody>
         </Table>
       </TableContainer>
+      {!loading && schedules.length > 0 && (
+        <TablePagination
+          component="div"
+          count={schedules.length}
+          page={page}
+          onPageChange={handleChangePage}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS}
+          labelRowsPerPage="Rows:"
+        />
+      )}
     </Paper>
   );
 }

@@ -11,6 +11,7 @@ public class MoveContainerResponse {
 
     private Long movementId;
     private Long containerId;
+    private String containerNumber;
     private MovementType movementType;
     private MovementStatus movementStatus;
     private ContainerStatus containerStatus;
@@ -31,6 +32,14 @@ public class MoveContainerResponse {
 
     public void setContainerId(Long containerId) {
         this.containerId = containerId;
+    }
+
+    public String getContainerNumber() {
+        return containerNumber;
+    }
+
+    public void setContainerNumber(String containerNumber) {
+        this.containerNumber = containerNumber;
     }
 
     public MovementType getMovementType() {

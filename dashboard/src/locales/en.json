@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "operations": "Operations",
+    "containerManagement": "Container Management",
+    "vesselSchedule": "Vessel Schedule",
+    "yardSlots": "Yard Slots",
+    "recentOperations": "Recent Operations",
+    "movementHistory": "Movement History",
+    "clientManagement": "Client Management"
+  },
+  "app": {
+    "title": "PORT OPS",
+    "subtitle": "Terminal monitoring"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "welcome": "Welcome, {{username}}",
+    "username": "Username",
+    "password": "Password",
+    "cancel": "Cancel"
+  },
+  "theme": {
+    "lightMode": "Switch to light mode",
+    "darkMode": "Switch to dark mode"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "save": "Save",
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close",
+    "confirm": "Confirm",
+    "rowsPerPage": "Rows:"
+  }
+}

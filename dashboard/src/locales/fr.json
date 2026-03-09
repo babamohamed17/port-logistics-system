@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "operations": "Opérations",
+    "containerManagement": "Gestion des conteneurs",
+    "vesselSchedule": "Plan des navires",
+    "yardSlots": "Emplacements de parc",
+    "recentOperations": "Opérations récentes",
+    "movementHistory": "Historique des mouvements",
+    "clientManagement": "Gestion des clients"
+  },
+  "app": {
+    "title": "PORT OPS",
+    "subtitle": "Surveillance du terminal"
+  },
+  "auth": {
+    "login": "Connexion",
+    "register": "Inscription",
+    "logout": "Déconnexion",
+    "welcome": "Bienvenue, {{username}}",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "cancel": "Annuler"
+  },
+  "theme": {
+    "lightMode": "Passer en mode clair",
+    "darkMode": "Passer en mode sombre"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "save": "Enregistrer",
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "rowsPerPage": "Lignes :"
+  }
+}

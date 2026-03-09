@@ -11,8 +11,10 @@ import {
   YAxis,
 } from 'recharts';
 import { analyticsApi, type DailyThroughputKpi } from '../api/client';
+import { useOperationsEvents } from '../context/OperationsEventContext';
 
 export function ThroughputChart() {
+  const { lastEventAt } = useOperationsEvents();
   const [data, setData] = useState<DailyThroughputKpi[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,7 +25,7 @@ export function ThroughputChart() {
       .then((d) => !cancelled && setData([...d].reverse()))
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
-  }, []);
+  }, [lastEventAt]);
 
   const formatDate = (v: string) =>
     v ? new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '';

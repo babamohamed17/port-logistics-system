@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "operations": "العمليات",
+    "containerManagement": "إدارة الحاويات",
+    "vesselSchedule": "جدول السفن",
+    "yardSlots": "مواقف الساحة",
+    "recentOperations": "العمليات الأخيرة",
+    "movementHistory": "سجل الحركة",
+    "clientManagement": "إدارة العملاء"
+  },
+  "app": {
+    "title": "عمليات الميناء",
+    "subtitle": "مراقبة المحطة"
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "register": "التسجيل",
+    "logout": "تسجيل الخروج",
+    "welcome": "مرحباً، {{username}}",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "cancel": "إلغاء"
+  },
+  "theme": {
+    "lightMode": "التبديل إلى الوضع الفاتح",
+    "darkMode": "التبديل إلى الوضع الداكن"
+  },
+  "common": {
+    "loading": "جاري التحميل...",
+    "error": "خطأ",
+    "save": "حفظ",
+    "add": "إضافة",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "rowsPerPage": "الصفوف:"
+  }
+}

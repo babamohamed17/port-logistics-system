@@ -165,6 +165,7 @@ public class TerminalOperationsService {
         MoveContainerResponse response = new MoveContainerResponse();
         response.setMovementId(movement.getId());
         response.setContainerId(container.getId());
+        response.setContainerNumber(container.getContainerNumber());
         response.setMovementType(movement.getMovementType());
         response.setMovementStatus(movement.getStatus());
         response.setContainerStatus(container.getStatus());

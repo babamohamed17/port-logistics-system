@@ -17,4 +17,7 @@ public interface LocationSlotRepository extends JpaRepository<LocationSlotEntity
 
     @Query("SELECT s FROM LocationSlotEntity s WHERE s.status = :status AND s.zone = :zone")
     List<LocationSlotEntity> findByZoneAndStatus(String zone, SlotStatus status);
+
+    @Query("SELECT DISTINCT s FROM LocationSlotEntity s LEFT JOIN FETCH s.currentContainer ORDER BY s.zone, s.stack, s.tier, s.row")
+    List<LocationSlotEntity> findAllWithContainer();
 }

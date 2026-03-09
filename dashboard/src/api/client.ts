@@ -25,6 +25,13 @@ async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
   return res.json();
 }
 
+/** Turn any thrown API/network error into a single user-facing message. */
+export function getApiErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  return 'An unexpected error occurred. Please try again.';
+}
+
 export const analyticsApi = {
   getDashboard: (days?: number) =>
     fetchApi<DashboardKpis>(`/api/analytics/dashboard${days != null ? `?days=${days}` : ''}`),
@@ -41,6 +48,16 @@ export const analyticsApi = {
 export const planningApi = {
   getVesselSchedules: () =>
     fetchApi<VesselScheduleResponse[]>('/api/planning/vessel-schedules'),
+  getVesselSchedule: (id: number) =>
+    fetchApi<VesselScheduleResponse>(`/api/planning/vessel-schedules/${id}`),
+  createVesselSchedule: (body: VesselScheduleRequest) =>
+    fetchApi<VesselScheduleResponse>('/api/planning/vessel-schedules', { method: 'POST', body: JSON.stringify(body) }),
+  updateVesselSchedule: (id: number, body: VesselScheduleRequest) =>
+    fetchApi<VesselScheduleResponse>(`/api/planning/vessel-schedules/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  assignContainerToSchedule: (scheduleId: number, body: AssignContainerToScheduleRequest) =>
+    fetchApi<AssignContainerToScheduleResponse>(`/api/planning/vessel-schedules/${scheduleId}/assign-container`, { method: 'POST', body: JSON.stringify(body) }),
+  unassignContainer: (scheduleId: number, containerNumber: string) =>
+    fetchApi<void>(`/api/planning/vessel-schedules/${scheduleId}/assignments/${encodeURIComponent(containerNumber)}`, { method: 'DELETE' }),
 };
 
 export const operationsApi = {
@@ -48,6 +65,16 @@ export const operationsApi = {
     fetchApi<ContainerTrackingResponse>(
       `/api/operations/containers/search?containerNumber=${encodeURIComponent(containerNumber)}`
     ),
+  getYardSlots: () => fetchApi<YardSlotResponse[]>('/api/operations/yard-slots'),
+  getVessels: () => fetchApi<VesselListItemResponse[]>('/api/operations/vessels'),
+  gateIn: (body: GateInRequest) =>
+    fetchApi<GateInResponse>('/api/operations/gate-in', { method: 'POST', body: JSON.stringify(body) }),
+  gateOut: (body: GateOutRequest) =>
+    fetchApi<GateOutResponse>('/api/operations/gate-out', { method: 'POST', body: JSON.stringify(body) }),
+  assignContainerToVessel: (body: AssignContainerToVesselRequest) =>
+    fetchApi<AssignContainerToVesselResponse>('/api/operations/assign-container-to-vessel', { method: 'POST', body: JSON.stringify(body) }),
+  moveContainer: (body: MoveContainerRequest) =>
+    fetchApi<MoveContainerResponse>('/api/operations/move-container', { method: 'POST', body: JSON.stringify(body) }),
 };
 
 // Types (match backend DTOs)
@@ -113,4 +140,105 @@ export interface ContainerTrackingResponse {
     toSlotCode?: string;
     completedAt?: string;
   }[];
+}
+
+export interface YardSlotResponse {
+  id: number;
+  slotCode: string;
+  zone: string;
+  stack: string;
+  tier: number;
+  row: string;
+  status: string; // FREE, OCCUPIED, BLOCKED, MAINTENANCE
+  containerId?: number;
+  containerNumber?: string;
+  containerSize?: string;
+  containerType?: string;
+  containerStatus?: string;
+}
+
+export interface VesselListItemResponse {
+  id: number;
+  vesselName: string;
+  imoNumber: string;
+  voyageNumber: string;
+  status: string;
+}
+
+export interface GateInRequest {
+  containerNumber: string;
+  size?: string;
+  type?: string;
+  targetSlotCode?: string;
+}
+export interface GateInResponse {
+  movementId: number;
+  containerId: number;
+  containerNumber: string;
+  containerStatus: string;
+  slotCode?: string;
+}
+
+export interface GateOutRequest {
+  containerNumber?: string;
+  containerId?: number;
+}
+export interface GateOutResponse {
+  movementId: number;
+  containerId: number;
+  containerNumber: string;
+  containerStatus: string;
+}
+
+export interface AssignContainerToVesselRequest {
+  containerNumber: string;
+  vesselId: number;
+  assignmentType: 'LOAD' | 'DISCHARGE';
+}
+export interface AssignContainerToVesselResponse {
+  assignmentId: number;
+  containerId: number;
+  vesselId: number;
+  assignmentType: string;
+  status: string;
+}
+
+export interface VesselScheduleRequest {
+  vesselName: string;
+  imoNumber: string;
+  voyageNumber: string;
+  plannedArrival: string; // ISO
+  plannedDeparture: string;
+  teuCapacity: number;
+  berthId?: string;
+}
+
+export interface AssignContainerToScheduleRequest {
+  containerNumber: string;
+  teu?: number;
+  size?: string;
+}
+export interface AssignContainerToScheduleResponse {
+  loadPercentage: number;
+  teuAssigned: number;
+  teuCapacity: number;
+}
+
+export type MoveContainerMovementType = 'RELOCATE' | 'LOAD' | 'DISCHARGE';
+export interface MoveContainerRequest {
+  containerId: number;
+  movementType: MoveContainerMovementType;
+  fromSlotId?: number;
+  toSlotId?: number;
+  vesselId?: number;
+}
+export interface MoveContainerResponse {
+  movementId: number;
+  containerId: number;
+  containerNumber: string;
+  movementType: string;
+  movementStatus: string;
+  containerStatus: string;
+  fromSlotCode?: string;
+  toSlotCode?: string;
 }

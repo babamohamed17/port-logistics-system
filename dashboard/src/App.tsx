@@ -1,74 +1,44 @@
-import { ThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
-import { Box, Container, Typography } from '@mui/material';
-import { industrialTheme } from './theme';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { AuthHeader } from './components/AuthHeader';
-import { KPICards } from './components/KPICards';
-import { ThroughputChart } from './components/ThroughputChart';
-import { VesselScheduleTable } from './components/VesselScheduleTable';
-import { ContainerSearch } from './components/ContainerSearch';
+import { ThemeModeProvider } from './context/ThemeModeContext';
+import { OperationsEventProvider } from './context/OperationsEventContext';
+import { AppThemeProvider } from './components/AppThemeProvider';
+import { AppLayout } from './components/layout/AppLayout';
+import {
+  DashboardPage,
+  OperationsPage,
+  ContainerManagementPage,
+  VesselSchedulePage,
+  YardSlotPage,
+  RecentOperationsPage,
+  MovementHistoryPage,
+  ClientManagementPage,
+} from './pages';
 
 function App() {
   return (
-    <ThemeProvider theme={industrialTheme}>
-      <CssBaseline />
-      <AuthProvider>
-      <Box
-        sx={{
-          minHeight: '100vh',
-          bgcolor: 'background.default',
-          pb: 4,
-        }}
-      >
-        <Box
-          component="header"
-          sx={{
-            py: 2,
-            px: 2,
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            mb: 3,
-          }}
-        >
-          <Container maxWidth="xl" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-            <Box>
-              <Typography
-                variant="h5"
-                sx={{
-                  fontFamily: 'monospace',
-                  fontWeight: 700,
-                  letterSpacing: '0.15em',
-                  color: 'primary.main',
-                }}
-              >
-                PORT OPERATIONS — MONITORING
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Terminal KPIs · Throughput · Vessel schedule · Container tracking
-              </Typography>
-            </Box>
-            <AuthHeader />
-          </Container>
-        </Box>
-
-        <Container maxWidth="xl">
-          <Box sx={{ mb: 3 }}>
-            <KPICards />
-          </Box>
-
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2, mb: 3 }}>
-            <ThroughputChart />
-            <ContainerSearch />
-          </Box>
-
-          <Box>
-            <VesselScheduleTable />
-          </Box>
-        </Container>
-      </Box>
-      </AuthProvider>
-    </ThemeProvider>
+    <ThemeModeProvider>
+      <AppThemeProvider>
+        <AuthProvider>
+          <OperationsEventProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<AppLayout />}>
+                  <Route index element={<DashboardPage />} />
+                  <Route path="operations" element={<OperationsPage />} />
+                  <Route path="containers" element={<ContainerManagementPage />} />
+                  <Route path="vessels" element={<VesselSchedulePage />} />
+                  <Route path="yard" element={<YardSlotPage />} />
+                  <Route path="activity" element={<RecentOperationsPage />} />
+                  <Route path="movements" element={<MovementHistoryPage />} />
+                  <Route path="clients" element={<ClientManagementPage />} />
+                </Route>
+              </Routes>
+            </BrowserRouter>
+          </OperationsEventProvider>
+        </AuthProvider>
+      </AppThemeProvider>
+    </ThemeModeProvider>
   );
 }
 

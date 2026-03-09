@@ -13,7 +13,10 @@ Production-grade microservices backend for port logistics. Built with Java 17, S
 | planning-service    | 8083 | Planning & scheduling          |
 | analytics-service   | 8084 | Analytics & reporting          |
 
-Each service is **independently deployable** and uses **clean architecture** (domain, application, infrastructure layers).
+Each service is **independently deployable** and uses **clean architecture** (domain, application, infrastructure layers).  
+**Full architecture** (microservices, APIs, databases, communication, frontend, and gaps for a complete demo): **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.  
+**Senior review and production-like improvements** (new pages, API integration, analytics): **[docs/REVIEW-AND-IMPROVEMENTS.md](docs/REVIEW-AND-IMPROVEMENTS.md)**.  
+**Dashboard guide** (what each page shows and how it works): **[docs/DASHBOARD-GUIDE.md](docs/DASHBOARD-GUIDE.md)**.
 
 ## Prerequisites
 
@@ -99,15 +102,22 @@ docker-compose up --build
 
 To build images without starting: `docker-compose build`. To run in background: `docker-compose up -d`.
 
-**Seed data (optional)** — To load sample containers, slots, vessels, and movements so the dashboard shows non-zero KPIs, run after the stack is up (e.g. wait 1–2 min after `docker compose up -d`):
+**Seed data (optional)** — To load sample data so **all dashboard pages** show data (KPIs, yard grid, vessel schedule, container search, movement history), run after the stack is up (wait 1–2 min after `docker compose up -d`):
+
+```powershell
+# From project root — Windows PowerShell (run both)
+Get-Content docker/seed-data.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
+Get-Content docker/seed-planning.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_planning
+```
 
 ```bash
-# From project root (Windows PowerShell)
-Get-Content docker/seed-data.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
-
-# Or (Git Bash / WSL / Linux)
+# Git Bash / WSL / Linux (run both)
 docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations < docker/seed-data.sql
+docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_planning < docker/seed-planning.sql
 ```
+
+- **seed-data.sql** — Operations DB: location slots (yard grid), vessels, containers, movements (gate-in/out, load, relocate). Powers Dashboard KPIs, Yard Slots page, Container search, Movement history, Operations dropdowns.
+- **seed-planning.sql** — Planning DB: vessel schedules and planned loads. Powers Vessel Schedule page (table with load % and assign/unassign).
 
 If your MySQL password is not `root`, replace `-proot` with `-pYOUR_PASSWORD`.
 
@@ -146,8 +156,11 @@ All operations create **Movement** records and update container/slot/assignment 
 | POST | `/api/operations/assign-container-to-vessel` | Assign container to vessel (LOAD or DISCHARGE). |
 | POST | `/api/operations/move-container` | Execute move: RELOCATE (yard-to-yard), LOAD (to vessel), DISCHARGE (from vessel to slot). |
 | POST | `/api/operations/gate-out` | Container leaves terminal; frees slot if in yard. |
+| GET | `/api/operations/events/stream` | **SSE**: real-time stream of operations events (gate-in, gate-out, move, assign). Use `?token=<JWT>` for auth (EventSource cannot send headers). |
 
 Via gateway: `POST http://localhost:8080/api/operations/gate-in` (body: JSON, see DTOs in `application.dto`).
+
+**Real-time updates**: After each gate-in, gate-out, move-container, or assign-container-to-vessel, the operations-service broadcasts an event over SSE. The dashboard subscribes to `GET /api/operations/events/stream?token=<JWT>`, refetches KPIs and throughput when events arrive, and shows a live activity feed of container movements.
 
 ## Planning (planning-service)
 
@@ -198,7 +211,7 @@ Example: `GET http://localhost:8080/api/analytics/dashboard`
 
 ## Dashboard (React)
 
-A **React** monitoring dashboard lives in `dashboard/`: Material UI, industrial dark theme, KPI cards, throughput chart (Recharts), vessel schedule table, and container tracking search. It talks to the gateway (`/api/analytics`, `/api/planning`, `/api/operations`).
+A **React** monitoring dashboard lives in `dashboard/`: Material UI, industrial dark theme, KPI cards, throughput chart (Recharts), vessel schedule table, container tracking search, and **live activity feed**. It talks to the gateway (`/api/analytics`, `/api/planning`, `/api/operations`). **Real-time**: the dashboard subscribes to Server-Sent Events (`/api/operations/events/stream`) so KPIs and the activity feed update automatically when new operations occur.
 
 - **Login**: Use **Login** or **Register** in the header; the app stores the JWT and sends it on every API request. **KPIs and other data require you to be logged in.** If you see "Failed to load KPIs", ensure the backend is running (e.g. `docker compose up -d`) and that you are logged in. If you get 401, log in again.
 - **Run**: `cd dashboard && npm install && npm run dev`, then open http://localhost:5173. Requires the backend (and gateway) running so the Vite proxy can forward `/api` to port 8080.
