@@ -15,6 +15,9 @@ public class ContainerTrackingResponse {
     private String size;
     private String type;
     private ContainerStatus status;
+    private String owner;
+    private Long clientId;
+    private String clientName;
     private String currentSlotCode;
     private Instant receivedAt;
     private Instant gatedOutAt;
@@ -59,6 +62,19 @@ public class ContainerTrackingResponse {
     public void setStatus(ContainerStatus status) {
         this.status = status;
     }
+
+    public String getOwner() {
+        return owner;
+    }
+
+    public void setOwner(String owner) {
+        this.owner = owner;
+    }
+
+    public Long getClientId() { return clientId; }
+    public void setClientId(Long clientId) { this.clientId = clientId; }
+    public String getClientName() { return clientName; }
+    public void setClientName(String clientName) { this.clientName = clientName; }
 
     public String getCurrentSlotCode() {
         return currentSlotCode;

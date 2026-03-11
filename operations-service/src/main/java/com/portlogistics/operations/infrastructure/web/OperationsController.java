@@ -1,9 +1,11 @@
 package com.portlogistics.operations.infrastructure.web;
 
 import com.portlogistics.operations.application.dto.*;
+import com.portlogistics.operations.application.service.AllMovementsService;
 import com.portlogistics.operations.application.service.ContainerTrackingService;
 import com.portlogistics.operations.application.service.TerminalOperationsService;
 import com.portlogistics.operations.application.dto.OperationsEventDto;
+import com.portlogistics.operations.application.service.VesselService;
 import com.portlogistics.operations.application.service.YardSlotService;
 import com.portlogistics.operations.infrastructure.persistence.VesselEntity;
 import com.portlogistics.operations.infrastructure.persistence.VesselRepository;
@@ -12,8 +14,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.portlogistics.operations.domain.MovementType;
+import org.springframework.data.domain.Page;
 
 /**
  * Action-driven terminal endpoints. Each action creates Movement records and updates
@@ -26,20 +32,26 @@ public class OperationsController {
 
     private final TerminalOperationsService terminalOperationsService;
     private final ContainerTrackingService containerTrackingService;
+    private final AllMovementsService allMovementsService;
     private final YardSlotService yardSlotService;
     private final OperationsEventBroadcaster eventBroadcaster;
     private final VesselRepository vesselRepository;
+    private final VesselService vesselService;
 
     public OperationsController(TerminalOperationsService terminalOperationsService,
                                 ContainerTrackingService containerTrackingService,
+                                AllMovementsService allMovementsService,
                                 YardSlotService yardSlotService,
                                 OperationsEventBroadcaster eventBroadcaster,
-                                VesselRepository vesselRepository) {
+                                VesselRepository vesselRepository,
+                                VesselService vesselService) {
         this.terminalOperationsService = terminalOperationsService;
         this.containerTrackingService = containerTrackingService;
+        this.allMovementsService = allMovementsService;
         this.yardSlotService = yardSlotService;
         this.eventBroadcaster = eventBroadcaster;
         this.vesselRepository = vesselRepository;
+        this.vesselService = vesselService;
     }
 
     @GetMapping("/vessels")
@@ -48,6 +60,29 @@ public class OperationsController {
                 .map(this::toVesselListItem)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("/vessels/{id}")
+    public ResponseEntity<VesselDetailDto> getVessel(@PathVariable Long id) {
+        return ResponseEntity.ok(vesselService.getById(id));
+    }
+
+    @PostMapping("/vessels")
+    public ResponseEntity<VesselListItemDto> createVessel(@Valid @RequestBody VesselRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(vesselService.create(request));
+    }
+
+    @PutMapping("/vessels/{id}")
+    public ResponseEntity<VesselListItemDto> updateVessel(
+            @PathVariable Long id,
+            @Valid @RequestBody VesselRequest request) {
+        return ResponseEntity.ok(vesselService.update(id, request));
+    }
+
+    @DeleteMapping("/vessels/{id}")
+    public ResponseEntity<Void> deleteVessel(@PathVariable Long id) {
+        vesselService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     private VesselListItemDto toVesselListItem(VesselEntity v) {
@@ -69,6 +104,37 @@ public class OperationsController {
     public ResponseEntity<ContainerTrackingResponse> containerSearch(
             @RequestParam String containerNumber) {
         return ResponseEntity.ok(containerTrackingService.searchByContainerNumber(containerNumber));
+    }
+
+    @GetMapping("/movements")
+    public ResponseEntity<Page<MovementListItemDto>> listAllMovements(
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to,
+            @RequestParam(required = false) String type,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        Instant fromInst = parseInstant(from);
+        Instant toInst = parseInstant(to);
+        MovementType movementType = parseMovementType(type);
+        return ResponseEntity.ok(allMovementsService.findAll(fromInst, toInst, movementType, page, size));
+    }
+
+    private static Instant parseInstant(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return Instant.parse(value);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static MovementType parseMovementType(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return MovementType.valueOf(value.toUpperCase());
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @PostMapping("/gate-in")
@@ -111,5 +177,19 @@ public class OperationsController {
                 response.getContainerNumber(),
                 response.getContainerId()));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PatchMapping("/containers/{containerNumber}")
+    public ResponseEntity<ContainerTrackingResponse> updateContainer(
+            @PathVariable String containerNumber,
+            @Valid @RequestBody com.portlogistics.operations.application.dto.UpdateContainerRequest request) {
+        terminalOperationsService.updateContainer(containerNumber, request);
+        return ResponseEntity.ok(containerTrackingService.searchByContainerNumber(containerNumber));
+    }
+
+    @DeleteMapping("/containers/{containerNumber}")
+    public ResponseEntity<Void> deleteContainer(@PathVariable String containerNumber) {
+        terminalOperationsService.deleteContainer(containerNumber);
+        return ResponseEntity.noContent().build();
     }
 }

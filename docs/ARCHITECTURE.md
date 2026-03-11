@@ -125,7 +125,8 @@ Init script `docker/init/01-create-databases.sql` creates the three DBs. Schema 
 ### 4.3 port_logistics_operations
 | Table | Description |
 |-------|-------------|
-| **container** | id, version, container_number (unique), size, type, status, current_location_slot_id (FK), received_at, gated_out_at, created_at, last_modified_at |
+| **client** | id, version, name, type, contact, status, created_at, last_modified_at |
+| **container** | id, version, container_number (unique), size, type, owner, client_id (FK), status, current_location_slot_id (FK), received_at, gated_out_at, created_at, last_modified_at |
 | **movement** | id, version, container_id (FK), from_slot_id (FK), to_slot_id (FK), vessel_id (FK), movement_type, status, completed_at, created_at, last_modified_at |
 | **vessel** | id, version, vessel_name, imo_number, voyage_number, berth_id, eta, ata, etd, atd, status, created_at, last_modified_at |
 | **assignment** | id, version, container_id (FK), vessel_id (FK), assignment_type, status, planned_at, completed_at, created_at, last_modified_at |
@@ -155,10 +156,10 @@ Init script `docker/init/01-create-databases.sql` creates the three DBs. Schema 
 - **Proxy:** Vite proxies `/api` to `http://localhost:8080` so the app calls the gateway without CORS.
 - **Auth flow:** Login/Register via `AuthContext`; JWT and user stored in `localStorage`; `dashboard/src/api/auth.ts` for login/register; all other API calls use `dashboard/src/api/client.ts` which attaches `Authorization: Bearer <token>` and clears auth on 401.
 - **API usage:**
-  - **Analytics:** `getDashboard`, `getContainersInside`, `getDailyThroughput`, `getYardOccupancy`, `getVesselLoadFactor`, `getAverageDwellTime` → KPICards, ThroughputChart.
-  - **Planning:** `getVesselSchedules` → VesselScheduleTable.
-  - **Operations:** `searchContainer` → ContainerSearch.
-- **No frontend calls to:** gate-in, gate-out, move-container, assign-container-to-vessel, or planning POST/PUT/DELETE. The dashboard is **read-only** except for login/register.
+  - **Analytics:** `getDashboard` (KPIs, throughput, vessel load, dwell time), `getDailyThroughput`, `getYardOccupancy`, `getVesselLoadFactor` → Dashboard, KPICards, ThroughputChart, VesselLoadChart, Reports.
+  - **Planning:** `getVesselSchedules`, `getVesselSchedule`, `createVesselSchedule`, `assignContainerToSchedule`, `unassignContainer` → Vessel Schedule page.
+  - **Operations:** `searchContainer`, `getYardSlots`, `getVessels`, `getVessel`, vessel CRUD, `gateIn`, `gateOut`, `assignContainerToVessel`, `moveContainer`, container update/delete, `getMovements`, clients CRUD, `getClientsStats` → Operations, Container Management, Movement History, Vessel Management, Client Management, Reports.
+- The dashboard is **read-write**: users perform gate-in, gate-out, move, assign, vessel and client CRUD, container update/delete; only the **CLIENT** role is restricted to read-only on operations, clients, and vessel management.
 
 ---
 

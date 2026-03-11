@@ -50,7 +50,7 @@
 
 - **Assign container to vessel (operations)**: UI to select vessel (from GET /vessels) and container number + assignment type (LOAD/DISCHARGE), calling `operationsApi.assignContainerToVessel`. Can be added as a section on Operations page or a separate “Assign to vessel” dialog.
 - **Move container**: Done. Operations page has a Move container card (container number, type RELOCATE/LOAD/DISCHARGE, slot/vessel dropdowns); calls `operationsApi.moveContainer`.
-- **Client Management**: Done (in-memory for demo). Add/Edit/Delete clients; data in localStorage. Can be replaced with a backend API later.
+- **Client Management**: Done. Add/Edit/Delete clients; data persisted in **operations-service** (backend CRUD). Containers can be linked to clients via Gate-in and Edit container; stats by client on dashboard.
 - **Tests**: Unit and integration tests for backend and frontend.
 - **Error handling**: Consistent API error shape and user-facing messages.
 - **Pagination**: For vessel schedules, yard slots, or movement history if lists grow large.

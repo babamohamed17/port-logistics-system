@@ -1,5 +1,6 @@
 import { Paper, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   BarChart,
@@ -13,6 +14,7 @@ import { analyticsApi, type VesselLoadFactorKpi } from '../api/client';
 import { useOperationsEvents } from '../context/OperationsEventContext';
 
 export function VesselLoadChart() {
+  const { t } = useTranslation();
   const { lastEventAt } = useOperationsEvents();
   const [data, setData] = useState<VesselLoadFactorKpi[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,12 +39,12 @@ export function VesselLoadChart() {
   return (
     <Paper variant="outlined" sx={{ p: 2, height: 280 }}>
       <Typography variant="h6" gutterBottom sx={{ letterSpacing: '0.05em' }}>
-        Vessel load (TEU)
+        {t('vesselLoadChart.title')}
       </Typography>
       {loading ? (
-        <Typography color="text.secondary">Loading...</Typography>
+        <Typography color="text.secondary">{t('common.loading')}</Typography>
       ) : chartData.length === 0 ? (
-        <Typography color="text.secondary">No vessel load data yet.</Typography>
+        <Typography color="text.secondary">{t('vessels.noVessels')}</Typography>
       ) : (
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>

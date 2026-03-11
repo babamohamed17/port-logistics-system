@@ -11,20 +11,20 @@ The **dashboard** is a **React web application** (in the `dashboard/` folder) th
 - **View** terminal KPIs, yard occupancy, vessel schedules, and container data.
 - **Perform** operations: gate-in, gate-out, move containers, assign containers to vessels or schedules.
 - **Track** containers by number and see their movement history.
-- **Manage** vessel schedules (create, assign/unassign containers) and clients (local list).
+- **Manage** vessel schedules (create, assign/unassign containers) and **clients** (backend CRUD; clients are linked to containers).
 
 The dashboard talks to your **backend** (running in Docker) through the **API Gateway** at `http://localhost:8080`. You must **log in** (or register) to see most data; the app sends a JWT token with every request.
 
 **Run the dashboard:** From the project root, run `cd dashboard && npm install && npm run dev`, then open **http://localhost:5173**. Ensure the backend is running (`docker-compose up -d`).
 
-**To see data on every page**, run both seed scripts after the stack is up (see README “Seed data”): `docker/seed-data.sql` (operations: slots, vessels, containers, movements) and `docker/seed-planning.sql` (planning: vessel schedules and planned loads). Then log in and open each page.
+**To see data on every page**, run the seed scripts after the stack is up (see README “Seed data”): `docker/seed-auth.sql` (users and roles: admin/agent1/client1, password **password**), `docker/create-client.sql` and `docker/seed-data.sql` (operations: clients, slots, vessels, containers, movements), and `docker/seed-planning.sql` (planning: vessel schedules and planned loads). Then log in and open each page.
 
 ---
 
 ## Layout (same on every page)
 
 - **Sidebar (left)**  
-  Navigation: Dashboard, Operations, Container Management, Vessel Schedule, Yard Slots, Recent Operations, Movement History, Client Management. Click an item to open that page.
+  Navigation: Dashboard, Operations, Container Management, Vessel Schedule, Yard Slots, Recent Operations, Movement History, Client Management, Reports. Click an item to open that page.
 
 - **Header (top)**  
   - **Theme switcher** (sun/moon icon): switch between light and dark mode.  
@@ -63,6 +63,9 @@ The dashboard talks to your **backend** (running in Docker) through the **API Ga
 - **Vessel schedule table**:  
   List of vessel schedules (vessel name, voyage, arrival, departure, load %, TEU). From **planning-service** (`GET /api/planning/vessel-schedules`). No assign/unassign here; use the “Vessel Schedule” page for that.
 
+- **Stats by client**:  
+  Table of clients with **container count** and **TEU** per client. From **operations-service** `GET /api/operations/clients/stats`. Only clients that have at least one container linked appear with non-zero counts.
+
 **How it works:**  
 The page loads dashboard KPIs and throughput when you are logged in. The **OperationsEventProvider** keeps an SSE connection to the operations service; when an event is received, `lastEventAt` updates and the KPI cards, throughput chart, and vessel load chart refetch so the dashboard stays up to date.
 
@@ -77,7 +80,7 @@ The page loads dashboard KPIs and throughput when you are logged in. The **Opera
 Four **forms** (cards):
 
 1. **Gate In**  
-   - Container number, size (20/40 ft), type (DRY/REEFER/TANK), optional target slot code.  
+   - Container number, size (20/40 ft), type (DRY/REEFER/TANK), optional **client** (dropdown from backend), optional owner free text, optional target slot code.  
    - **Action:** Registers a container entering the terminal; optionally assigns it to a yard slot.  
    - **API:** `POST /api/operations/gate-in`.  
    - After success, an event is broadcast over SSE, so the dashboard and live feed update.
@@ -183,11 +186,11 @@ The page calls `GET /api/analytics/dashboard?days=7` and turns that into a list 
 
 **What it has:**
 
-- A **search box** (container number) and a **Search** button.  
-- **Result:** Container number, status, current slot, received at / gated out at, and a **table of all movements** for that container (movement type, status, from slot, to slot, completed at).
+1. **Search by container** — Input container number and Search. Result: container details and a table of that container's movements (type, status, from/to slot, completed). API: `GET /api/operations/containers/search?containerNumber=...`.
+2. **Tous les mouvements (terminal)** — Filters: From date, To date, Type (GATE_IN, GATE_OUT, LOAD, DISCHARGE, RELOCATE or All). Table of all movements with pagination; **Export CSV** downloads the current page. API: `GET /api/operations/movements?from=...&to=...&type=...&page=0&size=50`.
 
 **How it works:**  
-Same backend as Container Management: **operations-service** `GET /api/operations/containers/search?containerNumber=...`. The response includes a `movements` array; the page displays it in a table. So “Movement History” is **container-centric**: one container’s full movement list.
+Container search uses the same API as Container Management. The "Tous les mouvements" section uses **operations-service** `GET /api/operations/movements?from=...&to=...&type=...&page=...&size=...`. The response includes a `movements` array; the page displays it in a table. So “Movement History” is **two modes**: one container’s full movement list.
 
 ---
 
@@ -202,7 +205,26 @@ Same backend as Container Management: **operations-service** `GET /api/operation
 - **Pagination** at the bottom (rows per page: 5, 10, 25, 50).
 
 **How it works:**  
-**No backend API.** Data is stored in the browser’s **localStorage** under the key `port-logistics-clients`. Add/Edit/Delete only update that local list. So clients are for **demo or local use**; to make them persistent across devices you would need a backend client API and switch this page to use it.
+Clients are stored in the **backend** (operations-service). The page uses **operations-service** `GET /api/operations/clients`, `POST /api/operations/clients`, `PUT /api/operations/clients/{id}`, `DELETE /api/operations/clients/{id}`. Containers can be **linked to a client** via the Gate-in form or the Edit container dialog (client dropdown). You cannot delete a client that still has containers assigned; reassign or remove those containers first.
+
+---
+
+## Page 9 — Rapports (Reports)
+
+**Path:** `/reports`
+
+**What it has:**
+
+- **Période** : champs « Du » et « Au » (date) pour filtrer les rapports par période.
+- **Export des données (CSV)** :  
+  - **Export CSV — Mouvements (période)** : télécharge tous les mouvements entre les deux dates (ou tous si période vide).  
+  - **Export CSV — Clients** : liste des clients (ID, nom, type, contact, statut).  
+  - **Export CSV — Navires** : liste des navires (ID, nom, IMO, voyage, statut).
+- **Génération de rapports PDF** :  
+  - **Générer rapport PDF** : produit un PDF avec le titre « Port Logistics — Rapport », la période, la date de génération, un résumé des KPIs (conteneurs dans le terminal, taux d’occupation, temps de séjour moyen), puis un tableau des mouvements sur la période.
+
+**How it works:**  
+The page uses **operations-service** `GET /api/operations/movements` (with optional `from`/`to` for the period) and **analytics-service** `GET /api/analytics/dashboard?days=...` for the PDF summary. CSV is built in the browser from the same APIs. PDF is generated in the browser with **jsPDF** and **jspdf-autotable**.
 
 ---
 
@@ -216,8 +238,9 @@ Same backend as Container Management: **operations-service** `GET /api/operation
 | Vessel Schedule   | `/vessels`  | Planning                            | Create schedule, assign/unassign containers       |
 | Yard Slots        | `/yard`     | Analytics + Operations              | View occupancy + clickable slot grid              |
 | Recent Operations | `/activity` | Analytics (dashboard 7 days)       | View derived activity summary                     |
-| Movement History  | `/movements` | Operations (search)               | Search container, view full movement table        |
-| Client Management | `/clients`  | localStorage (no backend)          | Add, edit, delete clients                         |
+| Movement History  | `/movements` | Operations (search + list)       | Search by container; list all movements (filters, export CSV) |
+| Client Management | `/clients`  | Operations (clients CRUD)          | Add, edit, delete clients (linked to containers)   |
+| Rapports / Reports | `/reports` | Operations + Analytics              | PDF report by period, CSV export (movements, clients, vessels) |
 
 ---
 

@@ -6,6 +6,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
   TextField,
   Typography,
 } from '@mui/material';
@@ -19,12 +23,14 @@ export function AuthHeader() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [registerRole, setRegisterRole] = useState<string>('AGENT');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const resetForm = () => {
     setUsername('');
     setPassword('');
+    setRegisterRole('AGENT');
     setError('');
     setLoading(false);
   };
@@ -47,7 +53,7 @@ export function AuthHeader() {
     setError('');
     setLoading(true);
     try {
-      await register(username, password);
+      await register(username, password, registerRole);
       resetForm();
       setRegisterOpen(false);
     } catch (e) {
@@ -130,6 +136,17 @@ export function AuthHeader() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <FormControl fullWidth margin="dense">
+            <InputLabel>{t('auth.role')}</InputLabel>
+            <Select
+              value={registerRole}
+              label={t('auth.role')}
+              onChange={(e) => setRegisterRole(e.target.value)}
+            >
+              <MenuItem value="AGENT">{t('auth.roleAgent')}</MenuItem>
+              <MenuItem value="CLIENT">{t('auth.roleClient')}</MenuItem>
+            </Select>
+          </FormControl>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setRegisterOpen(false)}>{t('auth.cancel')}</Button>

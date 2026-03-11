@@ -102,21 +102,27 @@ docker-compose up --build
 
 To build images without starting: `docker-compose build`. To run in background: `docker-compose up -d`.
 
-**Seed data (optional)** — To load sample data so **all dashboard pages** show data (KPIs, yard grid, vessel schedule, container search, movement history), run after the stack is up (wait 1–2 min after `docker compose up -d`):
+**Seed data (optional)** — To load sample data so **all dashboard pages** show data (KPIs, yard grid, vessel schedule, container search, movement history) and to have **users with roles** (ADMIN, AGENT, CLIENT), run after the stack is up (wait 1–2 min after `docker compose up -d`):
 
 ```powershell
-# From project root — Windows PowerShell (run both)
+# From project root — Windows PowerShell (run all three)
+Get-Content docker/seed-auth.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_auth
+Get-Content docker/create-client.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
 Get-Content docker/seed-data.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
 Get-Content docker/seed-planning.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_planning
 ```
 
 ```bash
-# Git Bash / WSL / Linux (run both)
+# Git Bash / WSL / Linux (run all four)
+docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_auth < docker/seed-auth.sql
+docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations < docker/create-client.sql
 docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations < docker/seed-data.sql
 docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_planning < docker/seed-planning.sql
 ```
 
-- **seed-data.sql** — Operations DB: location slots (yard grid), vessels, containers, movements (gate-in/out, load, relocate). Powers Dashboard KPIs, Yard Slots page, Container search, Movement history, Operations dropdowns.
+- **seed-auth.sql** — Auth DB: users **admin** (ADMIN), **agent1** (AGENT), **client1** (CLIENT). Default password for all: **password**. Run after auth-service has started so `app_user` exists.
+- **create-client.sql** — Operations DB: creates `client` table and `container.client_id` if not present. Run before seed-data if you use client-linked containers.
+- **seed-data.sql** — Operations DB: clients, location slots (yard grid), vessels, containers, movements (gate-in/out, load, relocate). Powers Dashboard KPIs, Yard Slots page, Container search, Movement history, Operations dropdowns.
 - **seed-planning.sql** — Planning DB: vessel schedules and planned loads. Powers Vessel Schedule page (table with load % and assign/unassign).
 
 If your MySQL password is not `root`, replace `-proot` with `-pYOUR_PASSWORD`.

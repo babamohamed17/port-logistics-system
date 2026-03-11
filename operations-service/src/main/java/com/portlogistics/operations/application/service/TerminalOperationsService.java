@@ -22,17 +22,20 @@ public class TerminalOperationsService {
     private final LocationSlotRepository locationSlotRepository;
     private final AssignmentRepository assignmentRepository;
     private final VesselRepository vesselRepository;
+    private final ClientRepository clientRepository;
 
     public TerminalOperationsService(ContainerRepository containerRepository,
                                     MovementRepository movementRepository,
                                     LocationSlotRepository locationSlotRepository,
                                     AssignmentRepository assignmentRepository,
-                                    VesselRepository vesselRepository) {
+                                    VesselRepository vesselRepository,
+                                    ClientRepository clientRepository) {
         this.containerRepository = containerRepository;
         this.movementRepository = movementRepository;
         this.locationSlotRepository = locationSlotRepository;
         this.assignmentRepository = assignmentRepository;
         this.vesselRepository = vesselRepository;
+        this.clientRepository = clientRepository;
     }
 
     @Transactional
@@ -61,6 +64,14 @@ public class TerminalOperationsService {
             container.setStatus(ContainerStatus.RECEIVED);
             container.setReceivedAt(now);
             container = containerRepository.save(container);
+        }
+        if (request.getClientId() != null) {
+            ClientEntity client = clientRepository.findById(request.getClientId())
+                    .orElseThrow(() -> new InvalidOperationException("Client not found: " + request.getClientId()));
+            container.setClient(client);
+        }
+        if (container.getClient() == null && request.getOwner() != null) {
+            container.setOwner(request.getOwner());
         }
 
         LocationSlotEntity toSlot = null;
@@ -330,6 +341,49 @@ public class TerminalOperationsService {
         response.setContainerStatus(container.getStatus());
         response.setGatedOutAt(container.getGatedOutAt());
         return response;
+    }
+
+    @Transactional
+    public ContainerEntity updateContainer(String containerNumber, UpdateContainerRequest request) {
+        ContainerEntity container = containerRepository.findByContainerNumber(containerNumber.trim())
+                .orElseThrow(() -> new InvalidOperationException("Container not found: " + containerNumber));
+        if (request.getType() != null && !request.getType().isBlank()) {
+            container.setType(request.getType());
+        }
+        if (request.getSize() != null && !request.getSize().isBlank()) {
+            container.setSize(request.getSize());
+        }
+        if (request.getOwner() != null) {
+            container.setOwner(request.getOwner().isBlank() ? null : request.getOwner().trim());
+        }
+        if (request.getWeightKg() != null) {
+            container.setWeightKg(request.getWeightKg());
+        }
+        if (request.getClientId() != null) {
+            if (request.getClientId() == 0) {
+                container.setClient(null);
+            } else {
+                ClientEntity client = clientRepository.findById(request.getClientId())
+                        .orElseThrow(() -> new InvalidOperationException("Client not found: " + request.getClientId()));
+                container.setClient(client);
+            }
+        }
+        return containerRepository.save(container);
+    }
+
+    @Transactional
+    public void deleteContainer(String containerNumber) {
+        ContainerEntity container = containerRepository.findByContainerNumber(containerNumber.trim())
+                .orElseThrow(() -> new InvalidOperationException("Container not found: " + containerNumber));
+        Long containerId = container.getId();
+        assignmentRepository.findByContainerId(containerId).forEach(assignmentRepository::delete);
+        movementRepository.findByContainerIdOrderByCompletedAtAsc(containerId).forEach(movementRepository::delete);
+        LocationSlotEntity slot = container.getCurrentLocationSlot();
+        if (slot != null) {
+            slot.setStatus(SlotStatus.FREE);
+            locationSlotRepository.save(slot);
+        }
+        containerRepository.delete(container);
     }
 
     private ContainerEntity resolveContainer(Long containerId, String containerNumber) {

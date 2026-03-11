@@ -1,11 +1,22 @@
 import { Box, Container } from '@mui/material';
-import { Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthHeader } from '../AuthHeader';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { Sidebar } from './Sidebar';
+import { useAuth } from '../../context/AuthContext';
+
+const CLIENT_FORBIDDEN_PATHS = ['/operations', '/clients', '/vessel-management'];
 
 export function AppLayout() {
+  const { user } = useAuth();
+  const location = useLocation();
+  const role = (user?.role ?? '').toUpperCase();
+  const isClient = role === 'CLIENT';
+  const isForbidden = isClient && CLIENT_FORBIDDEN_PATHS.some((p) => location.pathname.startsWith(p));
+  if (isForbidden) {
+    return <Navigate to="/" replace />;
+  }
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
       <Sidebar />

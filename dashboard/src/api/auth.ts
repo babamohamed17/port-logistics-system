@@ -50,11 +50,15 @@ export async function login(username: string, password: string): Promise<LoginRe
   return data as LoginResponse;
 }
 
-export async function register(username: string, password: string): Promise<LoginResponse> {
+export async function register(
+  username: string,
+  password: string,
+  role?: string
+): Promise<LoginResponse> {
   const res = await fetch(`${API_BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, role: role || 'AGENT' }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

@@ -9,10 +9,12 @@ import {
   OperationsPage,
   ContainerManagementPage,
   VesselSchedulePage,
+  VesselManagementPage,
   YardSlotPage,
   RecentOperationsPage,
   MovementHistoryPage,
   ClientManagementPage,
+  ReportsPage,
 } from './pages';
 
 function App() {
@@ -28,10 +30,12 @@ function App() {
                   <Route path="operations" element={<OperationsPage />} />
                   <Route path="containers" element={<ContainerManagementPage />} />
                   <Route path="vessels" element={<VesselSchedulePage />} />
+                  <Route path="vessel-management" element={<VesselManagementPage />} />
                   <Route path="yard" element={<YardSlotPage />} />
                   <Route path="activity" element={<RecentOperationsPage />} />
                   <Route path="movements" element={<MovementHistoryPage />} />
                   <Route path="clients" element={<ClientManagementPage />} />
+                  <Route path="reports" element={<ReportsPage />} />
                 </Route>
               </Routes>
             </BrowserRouter>

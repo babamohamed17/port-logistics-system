@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { planningApi, type VesselScheduleResponse } from '../api/client';
 
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 25, 50];
@@ -22,6 +23,7 @@ interface VesselScheduleTableProps {
 }
 
 export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: VesselScheduleTableProps) {
+  const { t } = useTranslation();
   const [schedules, setSchedules] = useState<VesselScheduleResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -55,24 +57,24 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
       <Typography variant="h6" sx={{ p: 2, letterSpacing: '0.05em' }}>
-        Vessel schedule
+        {t('vesselScheduleTable.title')}
       </Typography>
       <TableContainer sx={{ maxHeight: 400 }}>
         <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>Vessel</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>Voyage</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>Arrival</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>Departure</TableCell>
+              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>{t('vesselScheduleTable.vessel')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>{t('vesselScheduleTable.voyage')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>{t('vesselScheduleTable.arrival')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>{t('vesselScheduleTable.departure')}</TableCell>
               <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }} align="right">
-                Load
+                {t('vesselScheduleTable.load')}
               </TableCell>
               <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }} align="right">
-                TEU
+                {t('vesselScheduleTable.teu')}
               </TableCell>
               {(onAssign || onUnassign) && (
-                <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>Actions</TableCell>
+                <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>{t('vesselScheduleTable.actions')}</TableCell>
               )}
             </TableRow>
           </TableHead>
@@ -84,7 +86,7 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
             ) : paginated.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={(onAssign || onUnassign) ? 7 : 6}>
-                  {schedules.length === 0 ? 'No schedules' : 'No rows on this page'}
+                  {schedules.length === 0 ? t('vesselScheduleTable.noSchedules') : t('common.noData')}
                 </TableCell>
               </TableRow>
             ) : (

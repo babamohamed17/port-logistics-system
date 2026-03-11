@@ -6,6 +6,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/layout/PageHeader';
 import { analyticsApi } from '../api/client';
 
@@ -128,17 +129,18 @@ function ActivityFeedItem({ item }: { item: ActivityItem }) {
 }
 
 export function RecentOperationsPage() {
+  const { t } = useTranslation();
   const { items, loading } = useRecentActivity();
 
   return (
     <>
       <PageHeader
-        title="Recent Operations"
-        subtitle="Activity feed: terminal state, yard occupancy, throughput, and vessel loads"
+        title={t('activity.title')}
+        subtitle={t('activity.subtitle')}
       />
       <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
         <Typography variant="body2" color="text.secondary" sx={{ p: 2, pb: 0 }}>
-          Derived from current analytics KPIs (dashboard data). For a full operations log, a dedicated recent-movements API can be integrated.
+          {t('activity.subtitle')}
         </Typography>
         <Box sx={{ p: 2 }}>
           {loading ? (

@@ -14,7 +14,8 @@ import java.time.Instant;
 @Table(name = "container", indexes = {
     @Index(name = "idx_container_number", unique = true, columnList = "container_number"),
     @Index(name = "idx_container_status", columnList = "status"),
-    @Index(name = "idx_container_current_slot", columnList = "current_location_slot_id")
+    @Index(name = "idx_container_current_slot", columnList = "current_location_slot_id"),
+    @Index(name = "idx_container_client", columnList = "client_id")
 })
 public class ContainerEntity extends AuditableEntity {
 
@@ -39,6 +40,10 @@ public class ContainerEntity extends AuditableEntity {
 
     @Column(length = 64)
     private String owner;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id")
+    private ClientEntity client;
 
     @Column
     private Integer weightKg;
@@ -107,6 +112,14 @@ public class ContainerEntity extends AuditableEntity {
 
     public void setOwner(String owner) {
         this.owner = owner;
+    }
+
+    public ClientEntity getClient() {
+        return client;
+    }
+
+    public void setClient(ClientEntity client) {
+        this.client = client;
     }
 
     public Integer getWeightKg() {

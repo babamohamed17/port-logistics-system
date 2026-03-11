@@ -1,5 +1,6 @@
 import { Paper, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   BarChart,
@@ -14,6 +15,7 @@ import { analyticsApi, type DailyThroughputKpi } from '../api/client';
 import { useOperationsEvents } from '../context/OperationsEventContext';
 
 export function ThroughputChart() {
+  const { t } = useTranslation();
   const { lastEventAt } = useOperationsEvents();
   const [data, setData] = useState<DailyThroughputKpi[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,10 +35,10 @@ export function ThroughputChart() {
   return (
     <Paper variant="outlined" sx={{ p: 2, height: 360 }}>
       <Typography variant="h6" gutterBottom sx={{ letterSpacing: '0.05em' }}>
-        Daily throughput (TEU)
+        {t('throughputChart.title')}
       </Typography>
       {loading ? (
-        <Typography color="text.secondary">Loading...</Typography>
+        <Typography color="text.secondary">{t('common.loading')}</Typography>
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <BarChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -52,8 +54,8 @@ export function ThroughputChart() {
               labelFormatter={(v) => new Date(v).toLocaleDateString()}
             />
             <Legend />
-            <Bar dataKey="teuIn" name="TEU In" fill="#4caf50" radius={[2, 2, 0, 0]} />
-            <Bar dataKey="teuOut" name="TEU Out" fill="#ff9800" radius={[2, 2, 0, 0]} />
+            <Bar dataKey="teuIn" name={t('throughputChart.teuIn')} fill="#4caf50" radius={[2, 2, 0, 0]} />
+            <Bar dataKey="teuOut" name={t('throughputChart.teuOut')} fill="#ff9800" radius={[2, 2, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       )}

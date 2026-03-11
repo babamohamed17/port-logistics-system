@@ -22,6 +22,7 @@ async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
       : '';
     throw new Error(msg + hint);
   }
+  if (res.status === 204) return undefined as T;
   return res.json();
 }
 
@@ -67,6 +68,13 @@ export const operationsApi = {
     ),
   getYardSlots: () => fetchApi<YardSlotResponse[]>('/api/operations/yard-slots'),
   getVessels: () => fetchApi<VesselListItemResponse[]>('/api/operations/vessels'),
+  getVessel: (id: number) => fetchApi<VesselDetailResponse>(`/api/operations/vessels/${id}`),
+  createVessel: (body: VesselRequest) =>
+    fetchApi<VesselListItemResponse>('/api/operations/vessels', { method: 'POST', body: JSON.stringify(body) }),
+  updateVessel: (id: number, body: VesselRequest) =>
+    fetchApi<VesselListItemResponse>(`/api/operations/vessels/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteVessel: (id: number) =>
+    fetchApi<void>(`/api/operations/vessels/${id}`, { method: 'DELETE' }),
   gateIn: (body: GateInRequest) =>
     fetchApi<GateInResponse>('/api/operations/gate-in', { method: 'POST', body: JSON.stringify(body) }),
   gateOut: (body: GateOutRequest) =>
@@ -75,6 +83,34 @@ export const operationsApi = {
     fetchApi<AssignContainerToVesselResponse>('/api/operations/assign-container-to-vessel', { method: 'POST', body: JSON.stringify(body) }),
   moveContainer: (body: MoveContainerRequest) =>
     fetchApi<MoveContainerResponse>('/api/operations/move-container', { method: 'POST', body: JSON.stringify(body) }),
+  updateContainer: (containerNumber: string, body: UpdateContainerRequest) =>
+    fetchApi<ContainerTrackingResponse>(
+      `/api/operations/containers/${encodeURIComponent(containerNumber)}`,
+      { method: 'PATCH', body: JSON.stringify(body) }
+    ),
+  deleteContainer: (containerNumber: string) =>
+    fetchApi<void>(
+      `/api/operations/containers/${encodeURIComponent(containerNumber)}`,
+      { method: 'DELETE' }
+    ),
+  getMovements: (params: { from?: string; to?: string; type?: string; page?: number; size?: number }) => {
+    const sp = new URLSearchParams();
+    if (params.from) sp.set('from', params.from);
+    if (params.to) sp.set('to', params.to);
+    if (params.type) sp.set('type', params.type);
+    sp.set('page', String(params.page ?? 0));
+    sp.set('size', String(params.size ?? 50));
+    return fetchApi<MovementsPageResponse>(`/api/operations/movements?${sp.toString()}`);
+  },
+  getClients: () => fetchApi<ClientResponse[]>('/api/operations/clients'),
+  getClientsStats: () => fetchApi<ClientStatsDto[]>('/api/operations/clients/stats'),
+  getClient: (id: number) => fetchApi<ClientResponse>(`/api/operations/clients/${id}`),
+  createClient: (body: ClientRequest) =>
+    fetchApi<ClientResponse>('/api/operations/clients', { method: 'POST', body: JSON.stringify(body) }),
+  updateClient: (id: number, body: ClientRequest) =>
+    fetchApi<ClientResponse>(`/api/operations/clients/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteClient: (id: number) =>
+    fetchApi<void>(`/api/operations/clients/${id}`, { method: 'DELETE' }),
 };
 
 // Types (match backend DTOs)
@@ -123,12 +159,34 @@ export interface VesselScheduleResponse {
   loadPercentage: number;
   plannedLoads: { id: number; containerNumber: string; teu: number }[];
 }
+export interface ClientResponse {
+  id: number;
+  name: string;
+  type: string;
+  contact?: string;
+  status: string;
+  createdAt?: string;
+}
+export interface ClientStatsDto extends ClientResponse {
+  containerCount: number;
+  teuCount: number;
+}
+export interface ClientRequest {
+  name: string;
+  type?: string;
+  contact?: string;
+  status?: string;
+}
+
 export interface ContainerTrackingResponse {
   containerId: number;
   containerNumber: string;
   size: string;
   type: string;
   status: string;
+  owner?: string;
+  clientId?: number;
+  clientName?: string;
   currentSlotCode?: string;
   receivedAt?: string;
   gatedOutAt?: string;
@@ -165,10 +223,32 @@ export interface VesselListItemResponse {
   status: string;
 }
 
+export interface VesselDetailResponse extends VesselListItemResponse {
+  berthId?: string;
+  eta?: string;
+  ata?: string;
+  etd?: string;
+  atd?: string;
+}
+
+export interface VesselRequest {
+  vesselName: string;
+  imoNumber: string;
+  voyageNumber: string;
+  berthId?: string;
+  eta?: string;
+  ata?: string;
+  etd?: string;
+  atd?: string;
+  status?: string;
+}
+
 export interface GateInRequest {
   containerNumber: string;
   size?: string;
   type?: string;
+  owner?: string;
+  clientId?: number;
   targetSlotCode?: string;
 }
 export interface GateInResponse {
@@ -241,4 +321,31 @@ export interface MoveContainerResponse {
   containerStatus: string;
   fromSlotCode?: string;
   toSlotCode?: string;
+}
+
+export interface UpdateContainerRequest {
+  type?: string;
+  size?: string;
+  owner?: string;
+  clientId?: number;
+  weightKg?: number;
+}
+
+export interface MovementListItemDto {
+  id: number;
+  containerNumber: string;
+  movementType: string;
+  status: string;
+  fromSlotCode?: string;
+  toSlotCode?: string;
+  vesselName?: string;
+  completedAt?: string;
+}
+
+export interface MovementsPageResponse {
+  content: MovementListItemDto[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
 }

@@ -13,4 +13,6 @@ public interface ContainerRepository extends JpaRepository<ContainerEntity, Long
     List<ContainerEntity> findByStatus(ContainerStatus status);
 
     List<ContainerEntity> findByCurrentLocationSlotId(Long slotId);
+
+    List<ContainerEntity> findByClientId(Long clientId);
 }

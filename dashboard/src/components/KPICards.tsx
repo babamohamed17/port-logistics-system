@@ -1,10 +1,12 @@
 import { Card, CardContent, Grid, Skeleton, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { analyticsApi, type DashboardKpis } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useOperationsEvents } from '../context/OperationsEventContext';
 
 export function KPICards() {
+  const { t } = useTranslation();
   const { token, logout } = useAuth();
   const { lastEventAt } = useOperationsEvents();
   const [data, setData] = useState<DashboardKpis | null>(null);
@@ -39,19 +41,19 @@ export function KPICards() {
     return (
       <Typography color="error" sx={{ py: 2 }} component="div">
         {isUnauthorized
-          ? 'Log in to view KPIs.'
-          : 'Failed to load KPIs. Are you logged in?'}
+          ? t('kpi.loginToView')
+          : t('kpi.failedToLoad')}
         <br />
         <Typography component="span" variant="body2" color="text.secondary">
           {isUnauthorized
-            ? 'Use LOGIN or REGISTER above. If you see this while logged in, click LOGOUT then LOGIN again to refresh your token.'
+            ? t('kpi.useLoginRegister')
             : error}
         </Typography>
         {!isUnauthorized && (
           <>
             <br />
             <Typography component="span" variant="body2" sx={{ mt: 1, display: 'block' }}>
-              If the backend is not running, start it with Docker from the project root:{' '}
+              {t('kpi.backendHint')}{' '}
               <code>docker-compose up -d</code>
             </Typography>
           </>
@@ -62,24 +64,24 @@ export function KPICards() {
 
   const kpis = [
     {
-      label: 'Containers in terminal',
+      label: t('kpi.containersInTerminal'),
       value: data?.containersInside?.count ?? 0,
       sub: data ? `${data.containersInside.teu} TEU` : '',
       color: '#00bcd4',
     },
     {
-      label: 'Yard occupancy',
+      label: t('kpi.yardOccupancy'),
       value: data?.yardOccupancy?.occupancyRatePercent ?? 0,
       sub: data
-        ? `${data.yardOccupancy.occupiedSlots} / ${data.yardOccupancy.totalSlots} slots`
+        ? t('kpi.occupancySub', { occupied: data.yardOccupancy.occupiedSlots, total: data.yardOccupancy.totalSlots })
         : '',
       suffix: '%',
       color: '#ff9800',
     },
     {
-      label: 'Avg dwell time (h)',
+      label: t('kpi.avgDwellTime'),
       value: data?.averageDwellTime?.averageDwellTimeHours ?? 0,
-      sub: data ? `from ${data.averageDwellTime.containersMeasured} containers` : '',
+      sub: data ? t('kpi.fromContainers', { count: data.averageDwellTime.containersMeasured }) : '',
       color: '#4caf50',
     },
   ];

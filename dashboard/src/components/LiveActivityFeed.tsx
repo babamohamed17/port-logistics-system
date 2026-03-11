@@ -4,6 +4,7 @@ import {
   Paper,
   Typography,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import type { OperationsEvent } from '../context/OperationsEventContext';
 import { useOperationsEvents } from '../context/OperationsEventContext';
 
@@ -32,17 +33,18 @@ function eventSummary(ev: OperationsEvent): string {
 }
 
 export function LiveActivityFeed() {
+  const { t } = useTranslation();
   const { events, connected } = useOperationsEvents();
 
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography variant="h6" sx={{ letterSpacing: '0.05em' }}>
-          Live activity
+          {t('liveActivity.title')}
         </Typography>
         <Chip
           size="small"
-          label={connected ? 'Live' : 'Disconnected'}
+          label={connected ? t('liveActivity.live') : t('liveActivity.disconnected')}
           color={connected ? 'success' : 'default'}
           sx={{ fontFamily: 'monospace', fontSize: '0.7rem' }}
         />
@@ -50,7 +52,7 @@ export function LiveActivityFeed() {
       <Box sx={{ flex: 1, overflow: 'auto', maxHeight: 320, p: 1 }}>
         {events.length === 0 ? (
           <Typography variant="body2" color="text.secondary" sx={{ py: 2, px: 1 }}>
-            No recent operations. Events appear here when containers are gated in/out, moved, or assigned.
+            {t('liveActivity.noRecent')}
           </Typography>
         ) : (
           events.map((ev) => (

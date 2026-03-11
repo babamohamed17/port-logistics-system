@@ -12,6 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/layout/PageHeader';
 import { operationsApi, getApiErrorMessage } from '../api/client';
 import type {
@@ -22,13 +23,17 @@ import type {
   YardSlotResponse,
   MoveContainerRequest,
   MoveContainerMovementType,
+  ClientResponse,
 } from '../api/client';
 
 export function OperationsPage() {
-  const [gateInForm, setGateInForm] = useState<GateInRequest>({
+  const { t } = useTranslation();
+  const [gateInForm, setGateInForm] = useState<GateInRequest & { clientId?: number }>({
     containerNumber: '',
     size: '40',
     type: 'DRY',
+    owner: '',
+    clientId: undefined,
     targetSlotCode: '',
   });
   const [gateOutForm, setGateOutForm] = useState<GateOutRequest>({ containerNumber: '' });
@@ -52,6 +57,7 @@ export function OperationsPage() {
   });
   const [vessels, setVessels] = useState<VesselListItemResponse[]>([]);
   const [yardSlots, setYardSlots] = useState<YardSlotResponse[]>([]);
+  const [clients, setClients] = useState<ClientResponse[]>([]);
   const [gateInLoading, setGateInLoading] = useState(false);
   const [gateOutLoading, setGateOutLoading] = useState(false);
   const [assignLoading, setAssignLoading] = useState(false);
@@ -68,6 +74,7 @@ export function OperationsPage() {
   useEffect(() => {
     operationsApi.getVessels().then(setVessels).catch(() => setVessels([]));
     operationsApi.getYardSlots().then(setYardSlots).catch(() => setYardSlots([]));
+    operationsApi.getClients().then(setClients).catch(() => setClients([]));
   }, []);
 
   const handleGateIn = () => {
@@ -80,11 +87,13 @@ export function OperationsPage() {
         containerNumber: gateInForm.containerNumber.trim(),
         size: gateInForm.size || '40',
         type: gateInForm.type || 'DRY',
+        owner: gateInForm.owner?.trim() || undefined,
+        clientId: gateInForm.clientId && gateInForm.clientId > 0 ? gateInForm.clientId : undefined,
         targetSlotCode: gateInForm.targetSlotCode?.trim() || undefined,
       })
       .then((res) => {
         setGateInSuccess(`Container ${res.containerNumber} gated in. Status: ${res.containerStatus}.${res.slotCode ? ` Slot: ${res.slotCode}` : ''}`);
-        setGateInForm((p) => ({ ...p, containerNumber: '', targetSlotCode: '' }));
+        setGateInForm((p) => ({ ...p, containerNumber: '', targetSlotCode: '', owner: '', clientId: undefined }));
       })
       .catch((e) => setGateInError(getApiErrorMessage(e)))
       .finally(() => setGateInLoading(false));
@@ -179,21 +188,21 @@ export function OperationsPage() {
   return (
     <>
       <PageHeader
-        title="Operations"
-        subtitle="Gate-in, gate-out, assign to vessel, and move containers. Changes appear in real time on the dashboard."
+        title={t('operations.title')}
+        subtitle={t('operations.subtitle')}
       />
       <Grid container spacing={2}>
         <Grid item xs={12} md={6}>
           <Paper variant="outlined" sx={{ p: 2 }}>
             <Typography variant="h6" gutterBottom sx={{ letterSpacing: '0.05em' }}>
-              Gate In
+              {t('operations.gateIn')}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Register a container entering the terminal. Optionally assign a yard slot.
+              {t('operations.gateIn')} — register container entering; optionally assign yard slot.
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <TextField
-                label="Container number"
+                label={t('containers.containerNumber')}
                 value={gateInForm.containerNumber}
                 onChange={(e) => setGateInForm((p) => ({ ...p, containerNumber: e.target.value }))}
                 required
@@ -203,7 +212,7 @@ export function OperationsPage() {
               />
               <Box sx={{ display: 'flex', gap: 2 }}>
                 <TextField
-                  label="Size (ft)"
+                  label={t('containers.size')}
                   value={gateInForm.size}
                   onChange={(e) => setGateInForm((p) => ({ ...p, size: e.target.value }))}
                   size="small"
@@ -215,8 +224,8 @@ export function OperationsPage() {
                   <option value="40">40</option>
                 </TextField>
                 <TextField
-                  label="Type"
-                  value={gateInForm.type}
+label={t('containers.type')}
+              value={gateInForm.type}
                   onChange={(e) => setGateInForm((p) => ({ ...p, type: e.target.value }))}
                   size="small"
                   select
@@ -229,7 +238,28 @@ export function OperationsPage() {
                 </TextField>
               </Box>
               <TextField
-                label="Target slot (optional)"
+                label={t('operations.clientOptional')}
+                value={gateInForm.clientId ?? ''}
+                onChange={(e) => setGateInForm((p) => ({ ...p, clientId: e.target.value === '' ? undefined : Number(e.target.value) }))}
+                size="small"
+                fullWidth
+                select
+                SelectProps={{ displayEmpty: true }}
+              >
+                <MenuItem value="">{t('operations.noClient')}</MenuItem>
+                {clients.map((c) => (
+                  <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                label={t('operations.ownerOptional')}
+                value={gateInForm.owner ?? ''}
+                onChange={(e) => setGateInForm((p) => ({ ...p, owner: e.target.value }))}
+                size="small"
+                placeholder="If no client selected"
+              />
+              <TextField
+                label={t('operations.targetSlot')}
                 value={gateInForm.targetSlotCode}
                 onChange={(e) => setGateInForm((p) => ({ ...p, targetSlotCode: e.target.value }))}
                 size="small"
@@ -239,7 +269,7 @@ export function OperationsPage() {
               {gateInError && <Alert severity="error">{gateInError}</Alert>}
               {gateInSuccess && <Alert severity="success">{gateInSuccess}</Alert>}
               <Button variant="contained" onClick={handleGateIn} disabled={gateInLoading || !gateInForm.containerNumber.trim()}>
-                {gateInLoading ? 'Processing…' : 'Gate In'}
+                {gateInLoading ? t('common.loading') : t('operations.gateIn')}
               </Button>
             </Box>
           </Paper>
@@ -247,14 +277,14 @@ export function OperationsPage() {
         <Grid item xs={12} md={6}>
           <Paper variant="outlined" sx={{ p: 2 }}>
             <Typography variant="h6" gutterBottom sx={{ letterSpacing: '0.05em' }}>
-              Gate Out
+              {t('operations.gateOut')}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Record a container leaving the terminal.
+              {t('operations.gateOut')} — record container leaving.
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <TextField
-                label="Container number"
+                label={t('containers.containerNumber')}
                 value={gateOutForm.containerNumber ?? ''}
                 onChange={(e) => setGateOutForm({ containerNumber: e.target.value })}
                 required
@@ -265,7 +295,7 @@ export function OperationsPage() {
               {gateOutError && <Alert severity="error">{gateOutError}</Alert>}
               {gateOutSuccess && <Alert severity="success">{gateOutSuccess}</Alert>}
               <Button variant="contained" color="secondary" onClick={handleGateOut} disabled={gateOutLoading || !gateOutForm.containerNumber?.trim()}>
-                {gateOutLoading ? 'Processing…' : 'Gate Out'}
+                {gateOutLoading ? t('common.loading') : t('operations.gateOut')}
               </Button>
             </Box>
           </Paper>
@@ -273,14 +303,14 @@ export function OperationsPage() {
         <Grid item xs={12} md={6}>
           <Paper variant="outlined" sx={{ p: 2 }}>
             <Typography variant="h6" gutterBottom sx={{ letterSpacing: '0.05em' }}>
-              Assign to vessel
+              {t('operations.assignToVessel')}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Assign a yard container to a vessel for loading or discharge.
+              {t('operations.assignToVessel')} — assign yard container for load or discharge.
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <TextField
-                label="Container number"
+                label={t('containers.containerNumber')}
                 value={assignForm.containerNumber}
                 onChange={(e) => setAssignForm((p) => ({ ...p, containerNumber: e.target.value }))}
                 required
@@ -289,10 +319,10 @@ export function OperationsPage() {
                 sx={{ '& .MuiInputBase-input': { fontFamily: 'monospace' } }}
               />
               <FormControl size="small" fullWidth required>
-                <InputLabel>Vessel</InputLabel>
+                <InputLabel>{t('operations.vessel')}</InputLabel>
                 <Select
                   value={assignForm.vesselId || ''}
-                  label="Vessel"
+                  label={t('operations.vessel')}
                   onChange={(e) => setAssignForm((p) => ({ ...p, vesselId: Number(e.target.value) }))}
                 >
                   <MenuItem value="">
@@ -309,7 +339,7 @@ export function OperationsPage() {
                 <InputLabel>Assignment type</InputLabel>
                 <Select
                   value={assignForm.assignmentType}
-                  label="Assignment type"
+                  label={t('operations.assignmentType')}
                   onChange={(e) =>
                     setAssignForm((p) => ({
                       ...p,
@@ -332,7 +362,7 @@ export function OperationsPage() {
                   !assignForm.vesselId
                 }
               >
-                {assignLoading ? 'Assigning…' : 'Assign to vessel'}
+                {assignLoading ? t('common.loading') : t('operations.assignToVessel')}
               </Button>
             </Box>
           </Paper>
@@ -340,14 +370,14 @@ export function OperationsPage() {
         <Grid item xs={12} md={6}>
           <Paper variant="outlined" sx={{ p: 2 }}>
             <Typography variant="h6" gutterBottom sx={{ letterSpacing: '0.05em' }}>
-              Move container
+              {t('operations.moveContainer')}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               Relocate within yard, or load to / discharge from vessel. Container is looked up by number.
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <TextField
-                label="Container number"
+                label={t('containers.containerNumber')}
                 value={moveForm.containerNumber}
                 onChange={(e) => setMoveForm((p) => ({ ...p, containerNumber: e.target.value }))}
                 required
@@ -496,7 +526,7 @@ export function OperationsPage() {
                   (moveForm.movementType === 'DISCHARGE' && (!moveForm.vesselId || !moveForm.toSlotId))
                 }
               >
-                {moveLoading ? 'Moving…' : 'Move container'}
+                {moveLoading ? t('common.loading') : t('operations.moveContainer')}
               </Button>
             </Box>
           </Paper>

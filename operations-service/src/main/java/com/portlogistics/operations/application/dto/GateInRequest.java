@@ -23,6 +23,9 @@ public class GateInRequest {
     @Size(max = 64)
     private String owner;
 
+    /** Optional: client ID to associate the container with a client. */
+    private Long clientId;
+
     /**
      * Optional: target yard slot to stack the container. If omitted, container remains RECEIVED (no slot).
      */
@@ -67,6 +70,14 @@ public class GateInRequest {
 
     public void setOwner(String owner) {
         this.owner = owner;
+    }
+
+    public Long getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(Long clientId) {
+        this.clientId = clientId;
     }
 
     public String getTargetSlotCode() {

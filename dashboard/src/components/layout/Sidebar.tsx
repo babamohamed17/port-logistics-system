@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../context/AuthContext';
 
 function DashboardIcon() {
   return (
@@ -82,16 +83,30 @@ function PeopleIcon() {
     </Box>
   );
 }
+function ReportIcon() {
+  return (
+    <Box component="span" sx={{ display: 'flex', width: 24, height: 24 }} aria-hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor" width="100%" height="100%">
+        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+      </svg>
+    </Box>
+  );
+}
+
+/** Routes that only ADMIN and AGENT can see; CLIENT cannot. */
+const WRITE_ONLY_PATHS = ['/operations', '/clients', '/vessel-management'];
 
 const navItems: { path: string; labelKey: string; icon: React.ReactNode }[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: <DashboardIcon /> },
   { path: '/operations', labelKey: 'nav.operations', icon: <OperationsIcon /> },
   { path: '/containers', labelKey: 'nav.containerManagement', icon: <ContainerIcon /> },
   { path: '/vessels', labelKey: 'nav.vesselSchedule', icon: <ScheduleIcon /> },
+  { path: '/vessel-management', labelKey: 'nav.vesselManagement', icon: <ScheduleIcon /> },
   { path: '/yard', labelKey: 'nav.yardSlots', icon: <YardIcon /> },
   { path: '/activity', labelKey: 'nav.recentOperations', icon: <ActivityIcon /> },
   { path: '/movements', labelKey: 'nav.movementHistory', icon: <MovementIcon /> },
   { path: '/clients', labelKey: 'nav.clientManagement', icon: <PeopleIcon /> },
+  { path: '/reports', labelKey: 'nav.reports', icon: <ReportIcon /> },
 ];
 
 export function Sidebar() {
@@ -99,7 +114,13 @@ export function Sidebar() {
   const navigate = useNavigate();
   const theme = useTheme();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const isRtl = theme.direction === 'rtl';
+  const role = (user?.role ?? '').toUpperCase();
+  const isClient = role === 'CLIENT';
+  const visibleItems = isClient
+    ? navItems.filter((item) => !WRITE_ONLY_PATHS.includes(item.path))
+    : navItems;
 
   return (
     <Box
@@ -131,7 +152,7 @@ export function Sidebar() {
         </Typography>
       </Box>
       <List component="nav" dense sx={{ py: 1, flex: 1 }}>
-        {navItems.map((item) => {
+        {visibleItems.map((item) => {
           const active = location.pathname === item.path;
           return (
             <ListItemButton

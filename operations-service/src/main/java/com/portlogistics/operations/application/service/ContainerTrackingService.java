@@ -44,6 +44,11 @@ public class ContainerTrackingService {
         response.setSize(container.getSize());
         response.setType(container.getType());
         response.setStatus(container.getStatus());
+        response.setOwner(container.getOwner());
+        if (container.getClient() != null) {
+            response.setClientId(container.getClient().getId());
+            response.setClientName(container.getClient().getName());
+        }
         response.setReceivedAt(container.getReceivedAt());
         response.setGatedOutAt(container.getGatedOutAt());
         if (container.getCurrentLocationSlot() != null) {

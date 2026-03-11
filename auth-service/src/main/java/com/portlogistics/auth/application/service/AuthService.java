@@ -47,7 +47,11 @@ public class AuthService {
         UserEntity user = new UserEntity();
         user.setUsername(request.getUsername().trim());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-        user.setRole(request.getRole() != null ? request.getRole() : "USER");
+        String role = request.getRole() != null ? request.getRole().trim().toUpperCase() : "AGENT";
+        if (!"AGENT".equals(role) && !"CLIENT".equals(role)) {
+            role = "AGENT"; // only AGENT and CLIENT can self-register; ADMIN is created manually
+        }
+        user.setRole(role);
         user = userRepository.save(user);
         String token = jwtUtil.generateToken(user.getUsername(), user.getRole());
         LoginResponse response = new LoginResponse();

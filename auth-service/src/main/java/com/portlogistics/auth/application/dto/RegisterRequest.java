@@ -13,7 +13,7 @@ public class RegisterRequest {
     @Size(min = 4, max = 72)
     private String password;
 
-    private String role = "USER";
+    private String role = "AGENT";
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }

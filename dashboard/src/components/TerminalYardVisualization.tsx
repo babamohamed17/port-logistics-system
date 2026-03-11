@@ -9,13 +9,14 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { operationsApi, type YardSlotResponse } from '../api/client';
 
-const SLOT_STATUS_COLORS: Record<string, { bg: string; border: string; label: string }> = {
-  FREE: { bg: 'rgba(76, 175, 80, 0.35)', border: '#4caf50', label: 'Free' },
-  OCCUPIED: { bg: 'rgba(255, 152, 0, 0.4)', border: '#ff9800', label: 'Occupied' },
-  BLOCKED: { bg: 'rgba(244, 67, 54, 0.4)', border: '#f44336', label: 'Blocked' },
-  MAINTENANCE: { bg: 'rgba(244, 67, 54, 0.25)', border: '#e57373', label: 'Maintenance' },
+const SLOT_STATUS_COLORS: Record<string, { bg: string; border: string }> = {
+  FREE: { bg: 'rgba(76, 175, 80, 0.35)', border: '#4caf50' },
+  OCCUPIED: { bg: 'rgba(255, 152, 0, 0.4)', border: '#ff9800' },
+  BLOCKED: { bg: 'rgba(244, 67, 54, 0.4)', border: '#f44336' },
+  MAINTENANCE: { bg: 'rgba(244, 67, 54, 0.25)', border: '#e57373' },
 };
 
 function getSlotStyle(status: string) {
@@ -25,9 +26,10 @@ function getSlotStyle(status: string) {
 interface SlotCellProps {
   slot: YardSlotResponse;
   onClick: () => void;
+  statusLabel: string;
 }
 
-function SlotCell({ slot, onClick }: SlotCellProps) {
+function SlotCell({ slot, onClick, statusLabel }: SlotCellProps) {
   const style = getSlotStyle(slot.status);
   return (
     <Paper
@@ -59,7 +61,7 @@ function SlotCell({ slot, onClick }: SlotCellProps) {
           outlineColor: 'primary.main',
         },
       }}
-      aria-label={`Slot ${slot.slotCode}, ${style.label}`}
+      aria-label={`Slot ${slot.slotCode}, ${statusLabel}`}
     >
       <Typography variant="caption" sx={{ fontFamily: 'monospace', fontWeight: 600, lineHeight: 1.2 }} noWrap>
         {slot.slotCode}
@@ -77,31 +79,33 @@ interface SlotDetailDialogProps {
   slot: YardSlotResponse | null;
   open: boolean;
   onClose: () => void;
+  statusLabel: string;
+  t: (key: string) => string;
 }
 
-function SlotDetailDialog({ slot, open, onClose }: SlotDetailDialogProps) {
+function SlotDetailDialog({ slot, open, onClose, statusLabel, t }: SlotDetailDialogProps) {
   if (!slot) return null;
   const style = getSlotStyle(slot.status);
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ variant: 'outlined' }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 0 }}>
         <Typography variant="h6" sx={{ fontFamily: 'monospace' }}>
-          Slot {slot.slotCode}
+          {t('yard.slotDetails')} {slot.slotCode}
         </Typography>
-        <IconButton onClick={onClose} size="small" aria-label="Close">
+        <IconButton onClick={onClose} size="small" aria-label={t('common.close')}>
           <Box component="span" sx={{ fontSize: 20, lineHeight: 1 }}>×</Box>
         </IconButton>
       </DialogTitle>
       <DialogContent>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1 }}>
           <Box>
-            <Typography variant="caption" color="text.secondary">Position</Typography>
+            <Typography variant="caption" color="text.secondary">{t('yard.position')}</Typography>
             <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>
               Zone {slot.zone} · Stack {slot.stack} · Tier {slot.tier} · Row {slot.row}
             </Typography>
           </Box>
           <Box>
-            <Typography variant="caption" color="text.secondary">Status</Typography>
+            <Typography variant="caption" color="text.secondary">{t('containers.status')}</Typography>
             <Typography
               variant="body2"
               sx={{
@@ -110,13 +114,13 @@ function SlotDetailDialog({ slot, open, onClose }: SlotDetailDialogProps) {
                 fontWeight: 600,
               }}
             >
-              {style.label}
+              {statusLabel}
             </Typography>
           </Box>
         </Box>
         {slot.status === 'OCCUPIED' && (slot.containerNumber ?? slot.containerId) && (
           <Paper variant="outlined" sx={{ p: 2, mt: 2, bgcolor: 'action.hover' }}>
-            <Typography variant="subtitle2" sx={{ mb: 1 }}>Container</Typography>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>{t('movements.container')}</Typography>
             <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '0.25rem 1.5rem' }}>
               {slot.containerNumber != null && (
                 <>
@@ -147,7 +151,7 @@ function SlotDetailDialog({ slot, open, onClose }: SlotDetailDialogProps) {
         )}
         {slot.status === 'OCCUPIED' && !slot.containerNumber && !slot.containerId && (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-            No container details available for this slot.
+            {t('yard.noContainer')}
           </Typography>
         )}
       </DialogContent>
@@ -155,7 +159,15 @@ function SlotDetailDialog({ slot, open, onClose }: SlotDetailDialogProps) {
   );
 }
 
+const STATUS_KEYS: Record<string, string> = {
+  FREE: 'yard.free',
+  OCCUPIED: 'yard.occupied',
+  BLOCKED: 'yard.blocked',
+  MAINTENANCE: 'yard.maintenance',
+};
+
 export function TerminalYardVisualization() {
+  const { t } = useTranslation();
   const [slots, setSlots] = useState<YardSlotResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -195,19 +207,19 @@ export function TerminalYardVisualization() {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, flexWrap: 'wrap' }}>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           <Box sx={{ width: 12, height: 12, borderRadius: 0.5, bgcolor: SLOT_STATUS_COLORS.FREE.border }} />
-          <Typography variant="caption">Free</Typography>
+          <Typography variant="caption">{t('yard.free')}</Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           <Box sx={{ width: 12, height: 12, borderRadius: 0.5, bgcolor: SLOT_STATUS_COLORS.OCCUPIED.border }} />
-          <Typography variant="caption">Occupied</Typography>
+          <Typography variant="caption">{t('yard.occupied')}</Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           <Box sx={{ width: 12, height: 12, borderRadius: 0.5, bgcolor: SLOT_STATUS_COLORS.BLOCKED.border }} />
-          <Typography variant="caption">Blocked</Typography>
+          <Typography variant="caption">{t('yard.blocked')}</Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           <Box sx={{ width: 12, height: 12, borderRadius: 0.5, bgcolor: SLOT_STATUS_COLORS.MAINTENANCE.border }} />
-          <Typography variant="caption">Maintenance</Typography>
+          <Typography variant="caption">{t('yard.maintenance')}</Typography>
         </Box>
       </Box>
 
@@ -225,7 +237,7 @@ export function TerminalYardVisualization() {
         </Box>
       ) : slots.length === 0 ? (
         <Typography color="text.secondary">
-          No yard slots found. Add location slots to the operations database to see the grid.
+          {t('yard.noSlots')}
         </Typography>
       ) : (
         <Box
@@ -236,12 +248,23 @@ export function TerminalYardVisualization() {
           }}
         >
           {slots.map((slot) => (
-            <SlotCell key={slot.id} slot={slot} onClick={() => handleSlotClick(slot)} />
+            <SlotCell
+              key={slot.id}
+              slot={slot}
+              onClick={() => handleSlotClick(slot)}
+              statusLabel={t(STATUS_KEYS[slot.status] ?? 'yard.free')}
+            />
           ))}
         </Box>
       )}
 
-      <SlotDetailDialog slot={selectedSlot} open={dialogOpen} onClose={handleCloseDialog} />
+      <SlotDetailDialog
+        slot={selectedSlot}
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        statusLabel={selectedSlot ? t(STATUS_KEYS[selectedSlot.status] ?? 'yard.free') : ''}
+        t={t}
+      />
     </Box>
   );
 }
