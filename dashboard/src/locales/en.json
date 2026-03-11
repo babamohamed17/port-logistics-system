@@ -9,7 +9,8 @@
     "recentOperations": "Recent Operations",
     "movementHistory": "Movement History",
     "clientManagement": "Client Management",
-    "reports": "Reports"
+    "reports": "Reports",
+    "userManagement": "User Management"
   },
   "app": {
     "title": "PORT OPS",
@@ -25,7 +26,8 @@
     "role": "Account type",
     "roleAgent": "Port agent",
     "roleClient": "Client",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "pendingApproval": "Account created. Your account is pending approval by an administrator. You will be able to log in once approved."
   },
   "theme": {
     "lightMode": "Switch to light mode",
@@ -257,5 +259,34 @@
   },
   "vesselLoadChart": {
     "title": "Vessel load (TEU)"
+  },
+  "userManagement": {
+    "title": "User Management",
+    "subtitle": "List users, approve pending registrations, and add new users (admin, agent, client)",
+    "addUser": "Add user",
+    "username": "Username",
+    "password": "Password",
+    "role": "Role",
+    "status": "Status",
+    "approved": "Approved",
+    "pending": "Pending",
+    "approve": "Approve",
+    "roleAdmin": "Administrator",
+    "roleAgent": "Port agent",
+    "roleClient": "Client",
+    "noUsers": "No users.",
+    "loading": "Loading…",
+    "createSuccess": "User created.",
+    "approveSuccess": "User approved.",
+    "adminOnly": "This page is for administrators only.",
+    "deleteSuccess": "User deleted.",
+    "deleteConfirmTitle": "Delete user?",
+    "deleteConfirmText": "This will permanently delete the user \"{{username}}\". They will no longer be able to log in.",
+    "editUser": "Edit user",
+    "usernameReadOnly": "Username cannot be changed.",
+    "newPassword": "New password",
+    "newPasswordPlaceholder": "Leave blank to keep current password",
+    "updateSuccess": "User updated.",
+    "passwordMin4": "Password must be at least 4 characters."
   }
 }

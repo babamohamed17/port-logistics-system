@@ -33,6 +33,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = useCallback(async (username: string, password: string, role?: string) => {
     const res = await apiRegister(username, password, role);
+    if (res.pendingApproval) {
+      throw new Error('Account pending approval');
+    }
+    if (!res.token) {
+      throw new Error('Account pending approval');
+    }
     setStoredAuth(res.token, { username: res.username, role: res.role });
     setToken(res.token);
     setUser({ username: res.username, role: res.role });

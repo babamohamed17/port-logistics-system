@@ -43,7 +43,8 @@ export function AuthHeader() {
       resetForm();
       setLoginOpen(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Login failed');
+      const msg = e instanceof Error ? e.message : 'Login failed';
+      setError(msg === 'Account pending approval' ? t('auth.pendingApproval') : msg);
     } finally {
       setLoading(false);
     }
@@ -57,7 +58,8 @@ export function AuthHeader() {
       resetForm();
       setRegisterOpen(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Registration failed');
+      const msg = e instanceof Error ? e.message : 'Registration failed';
+      setError(msg === 'Account pending approval' ? t('auth.pendingApproval') : msg);
     } finally {
       setLoading(false);
     }

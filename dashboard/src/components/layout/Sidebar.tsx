@@ -96,7 +96,7 @@ function ReportIcon() {
 /** Routes that only ADMIN and AGENT can see; CLIENT cannot. */
 const WRITE_ONLY_PATHS = ['/operations', '/clients', '/vessel-management'];
 
-const navItems: { path: string; labelKey: string; icon: React.ReactNode }[] = [
+const navItems: { path: string; labelKey: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: <DashboardIcon /> },
   { path: '/operations', labelKey: 'nav.operations', icon: <OperationsIcon /> },
   { path: '/containers', labelKey: 'nav.containerManagement', icon: <ContainerIcon /> },
@@ -107,6 +107,7 @@ const navItems: { path: string; labelKey: string; icon: React.ReactNode }[] = [
   { path: '/movements', labelKey: 'nav.movementHistory', icon: <MovementIcon /> },
   { path: '/clients', labelKey: 'nav.clientManagement', icon: <PeopleIcon /> },
   { path: '/reports', labelKey: 'nav.reports', icon: <ReportIcon /> },
+  { path: '/user-management', labelKey: 'nav.userManagement', icon: <PeopleIcon />, adminOnly: true },
 ];
 
 export function Sidebar() {
@@ -118,9 +119,12 @@ export function Sidebar() {
   const isRtl = theme.direction === 'rtl';
   const role = (user?.role ?? '').toUpperCase();
   const isClient = role === 'CLIENT';
-  const visibleItems = isClient
-    ? navItems.filter((item) => !WRITE_ONLY_PATHS.includes(item.path))
-    : navItems;
+  const isAdmin = role === 'ADMIN';
+  const visibleItems = navItems.filter((item) => {
+    if (item.adminOnly) return isAdmin;
+    if (isClient) return !WRITE_ONLY_PATHS.includes(item.path);
+    return true;
+  });
 
   return (
     <Box

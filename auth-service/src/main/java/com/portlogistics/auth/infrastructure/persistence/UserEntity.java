@@ -24,6 +24,9 @@ public class UserEntity {
     @Column(length = 32)
     private String role = "AGENT";
 
+    @Column(nullable = false, columnDefinition = "tinyint(1) default 1")
+    private boolean approved = true;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getUsername() { return username; }
@@ -32,4 +35,6 @@ public class UserEntity {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+    public boolean isApproved() { return approved; }
+    public void setApproved(boolean approved) { this.approved = approved; }
 }

@@ -9,7 +9,8 @@
     "recentOperations": "العمليات الأخيرة",
     "movementHistory": "سجل الحركة",
     "clientManagement": "إدارة العملاء",
-    "reports": "التقارير"
+    "reports": "التقارير",
+    "userManagement": "إدارة المستخدمين"
   },
   "app": {
     "title": "عمليات الميناء",
@@ -25,7 +26,8 @@
     "role": "نوع الحساب",
     "roleAgent": "وكيل الميناء",
     "roleClient": "العميل",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "pendingApproval": "تم إنشاء الحساب. حسابك في انتظار الموافقة من المسؤول. ستتمكن من تسجيل الدخول بعد الموافقة."
   },
   "theme": {
     "lightMode": "التبديل إلى الوضع الفاتح",
@@ -257,5 +259,34 @@
   },
   "vesselLoadChart": {
     "title": "تحميل السفن (TEU)"
+  },
+  "userManagement": {
+    "title": "إدارة المستخدمين",
+    "subtitle": "عرض المستخدمين والموافقة على التسجيلات المعلقة وإضافة مستخدمين (مسؤول، وكيل، عميل)",
+    "addUser": "إضافة مستخدم",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "role": "الدور",
+    "status": "الحالة",
+    "approved": "موافق عليه",
+    "pending": "معلق",
+    "approve": "موافقة",
+    "roleAdmin": "مسؤول",
+    "roleAgent": "وكيل الميناء",
+    "roleClient": "العميل",
+    "noUsers": "لا مستخدمين.",
+    "loading": "جاري التحميل…",
+    "createSuccess": "تم إنشاء المستخدم.",
+    "approveSuccess": "تمت الموافقة على المستخدم.",
+    "adminOnly": "هذه الصفحة للمسؤولين فقط.",
+    "deleteSuccess": "تم حذف المستخدم.",
+    "deleteConfirmTitle": "حذف المستخدم؟",
+    "deleteConfirmText": "سيتم حذف المستخدم «{{username}}» نهائياً ولن يتمكن من تسجيل الدخول.",
+    "editUser": "تعديل المستخدم",
+    "usernameReadOnly": "لا يمكن تغيير اسم المستخدم.",
+    "newPassword": "كلمة المرور الجديدة",
+    "newPasswordPlaceholder": "اتركه فارغاً للإبقاء على كلمة المرور الحالية",
+    "updateSuccess": "تم تحديث المستخدم.",
+    "passwordMin4": "كلمة المرور يجب أن تحتوي على 4 أحرف على الأقل."
   }
 }

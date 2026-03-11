@@ -8,3 +8,4 @@ export { RecentOperationsPage } from './RecentOperationsPage';
 export { MovementHistoryPage } from './MovementHistoryPage';
 export { ClientManagementPage } from './ClientManagementPage';
 export { ReportsPage } from './ReportsPage';
+export { UserManagementPage } from './UserManagementPage';

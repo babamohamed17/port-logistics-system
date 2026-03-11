@@ -9,7 +9,8 @@
     "recentOperations": "Opérations récentes",
     "movementHistory": "Historique des mouvements",
     "clientManagement": "Gestion des clients",
-    "reports": "Rapports"
+    "reports": "Rapports",
+    "userManagement": "Gestion des utilisateurs"
   },
   "app": {
     "title": "PORT OPS",
@@ -25,7 +26,8 @@
     "role": "Type de compte",
     "roleAgent": "Agent portuaire",
     "roleClient": "Client",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "pendingApproval": "Compte créé. Votre compte est en attente d'approbation par un administrateur. Vous pourrez vous connecter une fois approuvé."
   },
   "theme": {
     "lightMode": "Passer en mode clair",
@@ -257,5 +259,34 @@
   },
   "vesselLoadChart": {
     "title": "Chargement navires (TEU)"
+  },
+  "userManagement": {
+    "title": "Gestion des utilisateurs",
+    "subtitle": "Lister les utilisateurs, approuver les inscriptions en attente et ajouter des utilisateurs (admin, agent, client)",
+    "addUser": "Ajouter un utilisateur",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "role": "Rôle",
+    "status": "Statut",
+    "approved": "Approuvé",
+    "pending": "En attente",
+    "approve": "Approuver",
+    "roleAdmin": "Administrateur",
+    "roleAgent": "Agent portuaire",
+    "roleClient": "Client",
+    "noUsers": "Aucun utilisateur.",
+    "loading": "Chargement…",
+    "createSuccess": "Utilisateur créé.",
+    "approveSuccess": "Utilisateur approuvé.",
+    "adminOnly": "Cette page est réservée aux administrateurs.",
+    "deleteSuccess": "Utilisateur supprimé.",
+    "deleteConfirmTitle": "Supprimer l'utilisateur ?",
+    "deleteConfirmText": "L'utilisateur « {{username}} » sera définitivement supprimé et ne pourra plus se connecter.",
+    "editUser": "Modifier l'utilisateur",
+    "usernameReadOnly": "Le nom d'utilisateur ne peut pas être modifié.",
+    "newPassword": "Nouveau mot de passe",
+    "newPasswordPlaceholder": "Laisser vide pour conserver le mot de passe actuel",
+    "updateSuccess": "Utilisateur mis à jour.",
+    "passwordMin4": "Le mot de passe doit contenir au moins 4 caractères."
   }
 }

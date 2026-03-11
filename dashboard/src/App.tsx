@@ -15,6 +15,7 @@ import {
   MovementHistoryPage,
   ClientManagementPage,
   ReportsPage,
+  UserManagementPage,
 } from './pages';
 
 function App() {
@@ -36,6 +37,7 @@ function App() {
                   <Route path="movements" element={<MovementHistoryPage />} />
                   <Route path="clients" element={<ClientManagementPage />} />
                   <Route path="reports" element={<ReportsPage />} />
+                  <Route path="user-management" element={<UserManagementPage />} />
                 </Route>
               </Routes>
             </BrowserRouter>

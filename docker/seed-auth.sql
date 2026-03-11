@@ -12,8 +12,9 @@ USE port_logistics_auth;
 -- BCrypt hash for "password" (strength 10)
 SET @pwd = '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG';
 
-INSERT INTO app_user (username, password_hash, role) VALUES
-('admin',  @pwd, 'ADMIN'),
-('agent1', @pwd, 'AGENT'),
-('client1', @pwd, 'CLIENT')
-ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = VALUES(role);
+-- Ensure approved column exists (auth-service adds it via JPA; for manual runs set it)
+INSERT INTO app_user (username, password_hash, role, approved) VALUES
+('admin',  @pwd, 'ADMIN',  1),
+('agent1', @pwd, 'AGENT',  1),
+('client1', @pwd, 'CLIENT', 1)
+ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = VALUES(role), approved = VALUES(approved);

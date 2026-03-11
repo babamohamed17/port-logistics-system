@@ -8,8 +8,22 @@ export interface AuthUser {
 }
 
 export interface LoginResponse {
-  token: string;
+  token: string | null;
   username: string;
+  role: string;
+  pendingApproval?: boolean;
+}
+
+export interface UserListItem {
+  id: number;
+  username: string;
+  role: string;
+  approved: boolean;
+}
+
+export interface CreateUserRequest {
+  username: string;
+  password: string;
   role: string;
 }
 
@@ -48,6 +62,71 @@ export async function login(username: string, password: string): Promise<LoginRe
     throw new Error((data as { error?: string }).error || res.statusText || 'Login failed');
   }
   return data as LoginResponse;
+}
+
+function authHeaders(): Record<string, string> {
+  const t = getStoredToken();
+  return {
+    'Content-Type': 'application/json',
+    ...(t ? { Authorization: `Bearer ${t}` } : {}),
+  };
+}
+
+export async function listUsers(): Promise<UserListItem[]> {
+  const res = await fetch(`${API_BASE}/api/auth/admin/users`, {
+    method: 'GET',
+    headers: authHeaders(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { error?: string }).error || res.statusText || 'Failed to list users');
+  return data as UserListItem[];
+}
+
+export async function createUser(req: CreateUserRequest): Promise<UserListItem> {
+  const res = await fetch(`${API_BASE}/api/auth/admin/users`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(req),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { error?: string }).error || res.statusText || 'Failed to create user');
+  return data as UserListItem;
+}
+
+export async function approveUser(id: number): Promise<UserListItem> {
+  const res = await fetch(`${API_BASE}/api/auth/admin/users/${id}/approve`, {
+    method: 'PATCH',
+    headers: authHeaders(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { error?: string }).error || res.statusText || 'Failed to approve user');
+  return data as UserListItem;
+}
+
+export interface UpdateUserRequest {
+  role: string;
+  newPassword?: string;
+}
+
+export async function updateUser(id: number, req: UpdateUserRequest): Promise<UserListItem> {
+  const res = await fetch(`${API_BASE}/api/auth/admin/users/${id}`, {
+    method: 'PATCH',
+    headers: authHeaders(),
+    body: JSON.stringify(req),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { error?: string }).error || res.statusText || 'Failed to update user');
+  return data as UserListItem;
+}
+
+export async function deleteUser(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/auth/admin/users/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (res.status === 204) return;
+  const data = await res.json().catch(() => ({}));
+  throw new Error((data as { error?: string }).error || res.statusText || 'Failed to delete user');
 }
 
 export async function register(

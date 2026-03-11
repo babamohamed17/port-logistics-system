@@ -13,7 +13,8 @@ public class AuthExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Map<String, String>> handleBadCredentials(BadCredentialsException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid username or password"));
+        String message = e.getMessage() != null ? e.getMessage() : "Invalid username or password";
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", message));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

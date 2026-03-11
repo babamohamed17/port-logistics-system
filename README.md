@@ -16,7 +16,8 @@ Production-grade microservices backend for port logistics. Built with Java 17, S
 Each service is **independently deployable** and uses **clean architecture** (domain, application, infrastructure layers).  
 **Full architecture** (microservices, APIs, databases, communication, frontend, and gaps for a complete demo): **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.  
 **Senior review and production-like improvements** (new pages, API integration, analytics): **[docs/REVIEW-AND-IMPROVEMENTS.md](docs/REVIEW-AND-IMPROVEMENTS.md)**.  
-**Dashboard guide** (what each page shows and how it works): **[docs/DASHBOARD-GUIDE.md](docs/DASHBOARD-GUIDE.md)**.
+**Dashboard guide** (what each page shows and how it works): **[docs/DASHBOARD-GUIDE.md](docs/DASHBOARD-GUIDE.md)**.  
+**All commands explained** (build, run, seed, check): **[docs/COMMANDS.md](docs/COMMANDS.md)**.
 
 ## Prerequisites
 
