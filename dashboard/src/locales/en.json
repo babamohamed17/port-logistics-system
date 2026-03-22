@@ -38,6 +38,7 @@
     "error": "Error",
     "save": "Save",
     "add": "Add",
+    "create": "Create",
     "edit": "Edit",
     "delete": "Delete",
     "close": "Close",
@@ -200,7 +201,18 @@
     "slotDetails": "Slot details",
     "position": "Position",
     "noContainer": "No container",
-    "noSlots": "No yard slots found. Add location slots to the operations database to see the grid."
+    "noSlots": "No yard slots found. Add location slots to the operations database to see the grid.",
+    "addSlot": "Add slot",
+    "slotCode": "Slot code",
+    "zone": "Zone",
+    "stack": "Stack",
+    "tier": "Tier",
+    "row": "Row",
+    "status": "Status",
+    "setStatus": "Set status",
+    "applyStatus": "Apply",
+    "deleteSlot": "Delete slot",
+    "deleteSlotConfirm": "Remove this slot permanently?"
   },
   "activity": {
     "title": "Recent Operations",

@@ -67,6 +67,12 @@ export const operationsApi = {
       `/api/operations/containers/search?containerNumber=${encodeURIComponent(containerNumber)}`
     ),
   getYardSlots: () => fetchApi<YardSlotResponse[]>('/api/operations/yard-slots'),
+  createYardSlot: (body: CreateSlotRequest) =>
+    fetchApi<YardSlotResponse>('/api/operations/yard-slots', { method: 'POST', body: JSON.stringify(body) }),
+  updateYardSlotStatus: (id: number, body: UpdateSlotStatusRequest) =>
+    fetchApi<YardSlotResponse>(`/api/operations/yard-slots/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteYardSlot: (id: number) =>
+    fetchApi<void>(`/api/operations/yard-slots/${id}`, { method: 'DELETE' }),
   getVessels: () => fetchApi<VesselListItemResponse[]>('/api/operations/vessels'),
   getVessel: (id: number) => fetchApi<VesselDetailResponse>(`/api/operations/vessels/${id}`),
   createVessel: (body: VesselRequest) =>
@@ -213,6 +219,19 @@ export interface YardSlotResponse {
   containerSize?: string;
   containerType?: string;
   containerStatus?: string;
+}
+
+export interface CreateSlotRequest {
+  slotCode: string;
+  zone: string;
+  stack: string;
+  tier: number;
+  row: string;
+  status?: string; // FREE, BLOCKED, MAINTENANCE
+}
+
+export interface UpdateSlotStatusRequest {
+  status: string; // FREE, BLOCKED, MAINTENANCE
 }
 
 export interface VesselListItemResponse {

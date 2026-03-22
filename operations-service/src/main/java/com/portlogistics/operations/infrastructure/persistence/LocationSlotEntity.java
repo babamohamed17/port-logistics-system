@@ -38,7 +38,7 @@ public class LocationSlotEntity extends AuditableEntity {
     private Integer tier;
 
     @NotBlank
-    @Column(nullable = false, length = 16)
+    @Column(name = "`row`", nullable = false, length = 16)
     private String row;
 
     @NotNull

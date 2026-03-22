@@ -5,15 +5,21 @@ import com.portlogistics.operations.domain.MovementType;
 import com.portlogistics.operations.infrastructure.persistence.MovementEntity;
 import com.portlogistics.operations.infrastructure.persistence.MovementRepository;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Terminal-wide list of movements with optional filters (date range, type).
+ * Uses list + count queries with JOIN FETCH to avoid LazyInitializationException with pagination.
  */
 @Service
 public class AllMovementsService {
@@ -32,19 +38,28 @@ public class AllMovementsService {
         int safeSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
         Pageable pageable = PageRequest.of(Math.max(0, page), safeSize);
 
-        Page<MovementEntity> entities;
+        List<Long> ids;
+        long total;
         if (type != null && from != null && to != null) {
-            entities = movementRepository.findByMovementTypeAndCompletedAtBetweenOrderByCompletedAtDesc(
-                    type, from, to, pageable);
+            ids = movementRepository.findIdsByMovementTypeAndCompletedAtBetweenOrderByCompletedAtDesc(type, from, to, pageable);
+            total = movementRepository.countByMovementTypeAndCompletedAtBetween(type, from, to);
         } else if (type != null) {
-            entities = movementRepository.findByMovementTypeOrderByCompletedAtDesc(type, pageable);
+            ids = movementRepository.findIdsByMovementTypeOrderByCompletedAtDesc(type, pageable);
+            total = movementRepository.countByMovementType(type);
         } else if (from != null && to != null) {
-            entities = movementRepository.findByCompletedAtBetweenOrderByCompletedAtDesc(from, to, pageable);
+            ids = movementRepository.findIdsByCompletedAtBetweenOrderByCompletedAtDesc(from, to, pageable);
+            total = movementRepository.countByCompletedAtBetween(from, to);
         } else {
-            entities = movementRepository.findAllByOrderByCompletedAtDesc(pageable);
+            ids = movementRepository.findIdsAllByOrderByCompletedAtDesc(pageable);
+            total = movementRepository.countAll();
         }
 
-        return entities.map(this::toDto);
+        List<MovementEntity> entities = ids.isEmpty()
+                ? new ArrayList<>()
+                : movementRepository.findAllByIdInOrderByCompletedAtDesc(ids);
+        entities.sort(Comparator.comparingInt(e -> ids.indexOf(e.getId())));
+        List<MovementListItemDto> content = entities.stream().map(this::toDto).collect(Collectors.toList());
+        return new PageImpl<>(content, pageable, total);
     }
 
     private MovementListItemDto toDto(MovementEntity m) {

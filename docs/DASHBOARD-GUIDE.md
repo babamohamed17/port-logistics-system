@@ -1,252 +1,354 @@
-# Dashboard Guide — Every Page Explained
+# Port Logistics Dashboard — Complete Guide
 
-This document explains **what the dashboard is**, **what each page contains**, and **how it works** (including which backend APIs it uses).
-
----
-
-## What is the dashboard?
-
-The **dashboard** is a **React web application** (in the `dashboard/` folder) that lets you:
-
-- **View** terminal KPIs, yard occupancy, vessel schedules, and container data.
-- **Perform** operations: gate-in, gate-out, move containers, assign containers to vessels or schedules.
-- **Track** containers by number and see their movement history.
-- **Manage** vessel schedules (create, assign/unassign containers) and **clients** (backend CRUD; clients are linked to containers).
-
-The dashboard talks to your **backend** (running in Docker) through the **API Gateway** at `http://localhost:8080`. You must **log in** (or register) to see most data; the app sends a JWT token with every request.
-
-**Run the dashboard:** From the project root, run `cd dashboard && npm install && npm run dev`, then open **http://localhost:5173**. Ensure the backend is running (`docker-compose up -d`).
-
-**To see data on every page**, run the seed scripts after the stack is up (see README “Seed data”): `docker/seed-auth.sql` (users and roles: admin/agent1/client1, password **password**), `docker/create-client.sql` and `docker/seed-data.sql` (operations: clients, slots, vessels, containers, movements), and `docker/seed-planning.sql` (planning: vessel schedules and planned loads). Then log in and open each page.
+This guide is for **anyone receiving or using this project** and explains the system from scratch: what it is, how to run it, and **what every page does**.
 
 ---
 
-## Layout (same on every page)
+## 1. What is this project?
 
-- **Sidebar (left)**  
-  Navigation: Dashboard, Operations, Container Management, Vessel Schedule, Yard Slots, Recent Operations, Movement History, Client Management, Reports. Click an item to open that page.
+**Port Logistics** is a **terminal management system** for a port. It helps:
 
-- **Header (top)**  
-  - **Theme switcher** (sun/moon icon): switch between light and dark mode.  
-  - **Language** (EN / FR / العربية): change language; Arabic switches the layout to RTL and uses the Tajawal font.  
-  - **Login / Register / Logout**: authenticate. You must be logged in to load KPIs and most API data.
+- **Track containers** (where they are, when they entered or left, which ship they go on).
+- **Manage the yard** (storage slots where containers sit).
+- **Plan vessel (ship) schedules** and assign containers to ships for loading.
+- **Manage clients** (shipping lines, trucking companies) linked to containers.
+- **View statistics** (how many containers, yard occupancy, movements over time).
+- **Manage users** (admins can add agents and clients, approve registrations, edit or delete accounts).
 
-- **Main content**  
-  The current page content is shown below the header. Each page has a **title** and **subtitle** at the top.
+The system has:
 
----
+- A **backend** (Java microservices + MySQL) that stores data and runs the logic.
+- A **web dashboard** (React) that you open in a browser to view data and perform actions.
 
-## Page 1 — Dashboard (home)
-
-**Path:** `/` (home)
-
-**What it has:**
-
-- **KPI cards** (top):  
-  - Containers inside terminal (count + TEU)  
-  - Yard occupancy (%)  
-  - Average dwell time (hours)  
-  Data comes from **analytics-service** (`GET /api/analytics/dashboard`). Cards refresh when you log in and when a new **operations event** arrives (SSE).
-
-- **Throughput chart**:  
-  Line chart of TEU in/out per day (last 30 days). Same analytics API. Refreshes on login and on operations events.
-
-- **Vessel load chart**:  
-  Bar chart: TEU loaded per vessel. From analytics (`/api/analytics/kpis/vessel-load-factor`). Refreshes on events.
-
-- **Container search**:  
-  Same as the “Container Management” page: type a container number and click Search to see status, slot, and movement list. Uses **operations-service** (`GET /api/operations/containers/search`).
-
-- **Live activity feed**:  
-  Real-time list of operations events (gate-in, gate-out, move, assign). The app subscribes to **Server-Sent Events** from `GET /api/operations/events/stream?token=<JWT>`. When someone performs an operation, the event appears here and the KPI cards/charts refetch.
-
-- **Vessel schedule table**:  
-  List of vessel schedules (vessel name, voyage, arrival, departure, load %, TEU). From **planning-service** (`GET /api/planning/vessel-schedules`). No assign/unassign here; use the “Vessel Schedule” page for that.
-
-- **Stats by client**:  
-  Table of clients with **container count** and **TEU** per client. From **operations-service** `GET /api/operations/clients/stats`. Only clients that have at least one container linked appear with non-zero counts.
-
-**How it works:**  
-The page loads dashboard KPIs and throughput when you are logged in. The **OperationsEventProvider** keeps an SSE connection to the operations service; when an event is received, `lastEventAt` updates and the KPI cards, throughput chart, and vessel load chart refetch so the dashboard stays up to date.
+**You must log in** to use the dashboard. Data is loaded from the backend; without the backend running, the dashboard cannot show real data.
 
 ---
 
-## Page 2 — Operations
+## 2. Quick start (for someone who has never run it)
 
-**Path:** `/operations`
+### Step 1 — Start the backend
 
-**What it has:**
+From the project root folder, run:
 
-Four **forms** (cards):
+```bash
+docker-compose up --build
+```
 
-1. **Gate In**  
-   - Container number, size (20/40 ft), type (DRY/REEFER/TANK), optional **client** (dropdown from backend), optional owner free text, optional target slot code.  
-   - **Action:** Registers a container entering the terminal; optionally assigns it to a yard slot.  
-   - **API:** `POST /api/operations/gate-in`.  
-   - After success, an event is broadcast over SSE, so the dashboard and live feed update.
+Wait until all services are up (about 1–2 minutes). You will see MySQL, Eureka, API Gateway, and the application services (auth, operations, planning, analytics) in the logs.
 
-2. **Gate Out**  
-   - Container number only.  
-   - **Action:** Records the container leaving the terminal.  
-   - **API:** `POST /api/operations/gate-out`.
+### Step 2 — Load sample data (optional but recommended)
 
-3. **Assign to vessel**  
-   - Container number, vessel (dropdown from `GET /api/operations/vessels`), assignment type (LOAD or DISCHARGE).  
-   - **Action:** Assigns a yard container to a vessel for loading or discharge.  
-   - **API:** `POST /api/operations/assign-container-to-vessel`.
+Open a **new** terminal, go to the project root, and run these four commands (PowerShell on Windows):
 
-4. **Move container**  
-   - Container number, movement type: **RELOCATE** (yard → yard), **LOAD** (yard → vessel), **DISCHARGE** (vessel → yard).  
-   - Depending on type: from-slot and to-slot (RELOCATE), vessel + optional from-slot (LOAD), vessel + to-slot (DISCHARGE). Slots come from `GET /api/operations/yard-slots`, vessels from `GET /api/operations/vessels`.  
-   - **Action:** The app first resolves the container number to an ID via `GET /api/operations/containers/search`, then calls `POST /api/operations/move-container` with the chosen type and slot/vessel IDs.
+```powershell
+Get-Content docker/seed-auth.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_auth
+Get-Content docker/create-client.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
+Get-Content docker/seed-data.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
+Get-Content docker/seed-planning.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_planning
+```
 
-**How it works:**  
-On load, the page fetches vessels and yard slots for the dropdowns. When you submit a form, the app calls the corresponding API; success/error messages appear under the form. Successful operations trigger SSE events, so the main dashboard and live feed update.
+This creates **users** and **sample data** (clients, containers, vessels, movements, schedules) so every page has something to show.
 
----
+### Step 3 — Start the dashboard
 
-## Page 3 — Container Management
+In a **new** terminal:
 
-**Path:** `/containers`
+```bash
+cd dashboard
+npm install
+npm run dev
+```
 
-**What it has:**
+Then open in your browser: **http://localhost:5173**
 
-- A short description and the **Container search** component: input for container number + Search button.  
-- **Result:** Container number, status, current slot, received/gated-out dates, and a **table of movements** (type, status, from slot, to slot, completed time).
+### Step 4 — Log in
 
-**How it works:**  
-Same as the container search on the Dashboard: **operations-service** `GET /api/operations/containers/search?containerNumber=...`. No data is stored in the dashboard; it only displays what the backend returns.
+After the seeds, you can log in with:
 
----
+| Username | Password | Role     |
+|----------|----------|----------|
+| admin    | password | Admin    |
+| agent1   | password | Agent    |
+| client1  | password | Client   |
 
-## Page 4 — Vessel Schedule
-
-**Path:** `/vessels`
-
-**What it has:**
-
-- **“Create schedule”** button: opens a dialog to create a new vessel schedule (vessel name, IMO, voyage, planned arrival/departure, TEU capacity, optional berth).  
-  - **API:** `POST /api/planning/vessel-schedules`.
-
-- **Vessel schedule table** (with pagination):  
-  Columns: Vessel, Voyage, Arrival, Departure, Load %, TEU (assigned/capacity), **Actions**.  
-  - **Assign:** Opens a dialog to assign a container to that schedule (container number + size).  
-    - **API:** `POST /api/planning/vessel-schedules/{id}/assign-container`.  
-  - **Unassign:** Opens a dialog listing containers assigned to that schedule; each has an “Unassign” button.  
-    - **API:** `DELETE /api/planning/vessel-schedules/{id}/assignments/{containerNumber}`.
-
-**How it works:**  
-Schedules are loaded with `GET /api/planning/vessel-schedules`. After create/assign/unassign, the table refetches. Load % and TEU come from the planning service (TEU assigned / TEU capacity).
+Use **admin** to see all pages, including User Management.
 
 ---
 
-## Page 5 — Yard Slots
+## 3. Roles: who can see and do what?
 
-**Path:** `/yard`
+| Role    | Who is it for?        | What they see / can do |
+|---------|------------------------|-------------------------|
+| **Admin**  | Port administrator     | All pages. Can **add, edit, delete, and approve users** (User Management). Can do everything an Agent can do. |
+| **Agent**  | Port operator          | All pages **except User Management**. Can run operations (gate-in, gate-out, move containers, assign to vessels), manage clients, vessels, reports. |
+| **Client** | External client (e.g. shipping line) | **Read-only**: Dashboard, Container Management, Vessel Schedule, Yard Slots, Recent Operations, Movement History, Reports. **Cannot** open Operations, Client Management, or Vessel Management. |
 
-**What it has:**
-
-- **Yard occupancy** (top-left card): Percentage and “X occupied / Y total slots”. From **analytics-service** `GET /api/analytics/kpis/yard-occupancy`.
-
-- **Terminal grid**:  
-  A grid of yard slots. Each slot is a colored cell:  
-  - **Green** = FREE  
-  - **Orange** = OCCUPIED  
-  - **Red** = BLOCKED or MAINTENANCE  
-  Clicking a slot opens a dialog with slot code, zone, stack, tier, row, status, and (if occupied) container number, size, type, status.  
-  Slot list from **operations-service** `GET /api/operations/yard-slots`.
-
-**How it works:**  
-Occupancy is fetched once on load. The grid is built from the yard-slots API; the dialog only shows the data of the clicked slot (no extra API call).
+- **User Management** (`/user-management`) appears in the sidebar **only for Admin**.
+- **Operations**, **Client Management**, and **Vessel Management** are **hidden from Client** (they only see the rest).
 
 ---
 
-## Page 6 — Recent Operations
+## 4. Layout (same on every page)
 
-**Path:** `/activity`
+- **Left sidebar**  
+  List of pages. Click a name to open that page. The list depends on your role (see above).
 
-**What it has:**
+- **Top header**  
+  - **Theme**: switch between light and dark mode.  
+  - **Language**: EN (English), FR (French), العربية (Arabic; layout becomes right-to-left).  
+  - **Login / Register / Logout**: sign in, create an account (pending approval), or sign out.
 
-- An **activity feed** built from **current analytics data** (not from a dedicated “recent operations” API):  
-  - Containers inside terminal (count + TEU)  
-  - Yard occupancy summary  
-  - Last day’s throughput (TEU in/out)  
-  - First two vessels from vessel load factor  
-
-If there is no data, a single message explains that gate-in, gate-out, or load operations will produce activity.
-
-**How it works:**  
-The page calls `GET /api/analytics/dashboard?days=7` and turns that into a list of “activity” items (terminal state, yard, throughput, vessel load). So it’s a **summary view** of analytics, not a live operations log. The **Dashboard** page’s “Live activity” feed is the one that shows real-time operations via SSE.
+- **Main area**  
+  The current page: title, short description, then content (tables, forms, charts, etc.).
 
 ---
 
-## Page 7 — Movement History
+## 5. Every page, one by one
 
-**Path:** `/movements`
+### Page 1 — Dashboard (home)
 
-**What it has:**
+**Path:** `/`  
+**Sidebar:** “Dashboard” or “Tableau de bord”  
+**Who can see it:** Everyone (Admin, Agent, Client).
 
-1. **Search by container** — Input container number and Search. Result: container details and a table of that container's movements (type, status, from/to slot, completed). API: `GET /api/operations/containers/search?containerNumber=...`.
-2. **Tous les mouvements (terminal)** — Filters: From date, To date, Type (GATE_IN, GATE_OUT, LOAD, DISCHARGE, RELOCATE or All). Table of all movements with pagination; **Export CSV** downloads the current page. API: `GET /api/operations/movements?from=...&to=...&type=...&page=0&size=50`.
+**What it is:**  
+The main overview: key numbers (KPIs), charts, container search, live activity, vessel schedule summary, and stats by client.
 
-**How it works:**  
-Container search uses the same API as Container Management. The "Tous les mouvements" section uses **operations-service** `GET /api/operations/movements?from=...&to=...&type=...&page=...&size=...`. The response includes a `movements` array; the page displays it in a table. So “Movement History” is **two modes**: one container’s full movement list.
+**What you see:**
 
----
+- **KPI cards** (top): containers inside the terminal (count + TEU), yard occupancy %, average dwell time.  
+  *TEU = “twenty-foot equivalent unit” (one 20 ft container = 1 TEU; one 40 ft = 2 TEU).*
+- **Throughput chart**: TEU in and out per day (last 30 days).
+- **Vessel load chart**: how much TEU is loaded per vessel.
+- **Container search**: type a container number and search to see its status, current slot, and movement history.
+- **Live activity feed**: last operations (gate-in, gate-out, move, assign) in real time.
+- **Vessel schedule table**: list of vessel schedules with load % and TEU (no assign/unassign here; that’s on the Vessel Schedule page).
+- **Stats by client**: table of clients with container count and TEU per client.
 
-## Page 8 — Client Management
-
-**Path:** `/clients`
-
-**What it has:**
-
-- **“Add client”** button: opens a dialog (name, type: Shipping line / Trucking / B2B, contact, status: Active/Inactive).  
-- **Table** of clients: ID, Name, Type, Contact, Status, **Actions** (Edit, Delete). Delete shows Confirm/Cancel.  
-- **Pagination** at the bottom (rows per page: 5, 10, 25, 50).
-
-**How it works:**  
-Clients are stored in the **backend** (operations-service). The page uses **operations-service** `GET /api/operations/clients`, `POST /api/operations/clients`, `PUT /api/operations/clients/{id}`, `DELETE /api/operations/clients/{id}`. Containers can be **linked to a client** via the Gate-in form or the Edit container dialog (client dropdown). You cannot delete a client that still has containers assigned; reassign or remove those containers first.
+**What you can do:**  
+View everything; use container search; no forms to submit on this page.
 
 ---
 
-## Page 9 — Rapports (Reports)
+### Page 2 — Operations
 
-**Path:** `/reports`
+**Path:** `/operations`  
+**Sidebar:** “Operations” / “Opérations”  
+**Who can see it:** Admin, Agent. **Not** Client.
 
-**What it has:**
+**What it is:**  
+Forms to record what happens to containers: enter terminal, leave terminal, assign to a vessel, or move between yard and vessel.
 
-- **Période** : champs « Du » et « Au » (date) pour filtrer les rapports par période.
-- **Export des données (CSV)** :  
-  - **Export CSV — Mouvements (période)** : télécharge tous les mouvements entre les deux dates (ou tous si période vide).  
-  - **Export CSV — Clients** : liste des clients (ID, nom, type, contact, statut).  
-  - **Export CSV — Navires** : liste des navires (ID, nom, IMO, voyage, statut).
-- **Génération de rapports PDF** :  
-  - **Générer rapport PDF** : produit un PDF avec le titre « Port Logistics — Rapport », la période, la date de génération, un résumé des KPIs (conteneurs dans le terminal, taux d’occupation, temps de séjour moyen), puis un tableau des mouvements sur la période.
+**What you see:**  
+Four forms (cards):
 
-**How it works:**  
-The page uses **operations-service** `GET /api/operations/movements` (with optional `from`/`to` for the period) and **analytics-service** `GET /api/analytics/dashboard?days=...` for the PDF summary. CSV is built in the browser from the same APIs. PDF is generated in the browser with **jsPDF** and **jspdf-autotable**.
+1. **Gate In** — A container **enters** the terminal. You enter: container number, size (20/40 ft), type (e.g. DRY), optional client, optional yard slot. Submit to register the container and optionally place it in a slot.
+2. **Gate Out** — A container **leaves** the terminal. You enter the container number and submit.
+3. **Assign to vessel** — Link a container (in the yard) to a vessel for **loading or discharge**. You choose container, vessel, and type (LOAD or DISCHARGE).
+4. **Move container** — Perform a move: **RELOCATE** (yard → yard), **LOAD** (yard → vessel), or **DISCHARGE** (vessel → yard). You choose container, type, and slots/vessel.
 
----
-
-## Summary table
-
-| Page              | Path         | Main data source                    | Main actions                                      |
-|-------------------|-------------|-------------------------------------|---------------------------------------------------|
-| Dashboard         | `/`         | Analytics + Planning + Operations   | View KPIs, charts, search container, see live feed |
-| Operations        | `/operations` | Operations (vessels, yard-slots)  | Gate in/out, assign to vessel, move container     |
-| Container Management | `/containers` | Operations (search)              | Search container, view status and movements       |
-| Vessel Schedule   | `/vessels`  | Planning                            | Create schedule, assign/unassign containers       |
-| Yard Slots        | `/yard`     | Analytics + Operations              | View occupancy + clickable slot grid              |
-| Recent Operations | `/activity` | Analytics (dashboard 7 days)       | View derived activity summary                     |
-| Movement History  | `/movements` | Operations (search + list)       | Search by container; list all movements (filters, export CSV) |
-| Client Management | `/clients`  | Operations (clients CRUD)          | Add, edit, delete clients (linked to containers)   |
-| Rapports / Reports | `/reports` | Operations + Analytics              | PDF report by period, CSV export (movements, clients, vessels) |
+**What you can do:**  
+Fill and submit any of these forms. Successful actions update the database and appear in the live activity feed and KPI charts.
 
 ---
 
-## Authentication and real-time updates
+### Page 3 — Container Management
 
-- **Login/Register** (header): **auth-service** via gateway (`POST /api/auth/login`, `POST /api/auth/register`). The returned JWT is stored and sent as `Authorization: Bearer <token>` on API requests.  
-- **SSE (live activity):** The app connects to `GET /api/operations/events/stream?token=<JWT>`. The gateway forwards the token so the stream is authenticated. When operations (gate-in, gate-out, move, assign) occur, the backend pushes events and the dashboard updates KPIs and the live feed.
+**Path:** `/containers`  
+**Sidebar:** “Container Management” / “Gestion des conteneurs”  
+**Who can see it:** Everyone.
 
-If you need more detail on a specific page or API, say which one and we can go step by step.
+**What it is:**  
+A dedicated page to **search for a container** by number and see its details and full movement history.
+
+**What you see:**  
+A search box and, after search, the container’s status, current yard slot, dates (received, gated out), and a **table of all movements** for that container (type, status, from/to slot, completed time). You can also **edit** or **delete** the container from the result (if your role allows).
+
+**What you can do:**  
+Type a container number, click Search, then view (and optionally edit/delete) the container.
+
+---
+
+### Page 4 — Vessel Schedule
+
+**Path:** `/vessels`  
+**Sidebar:** “Vessel Schedule” / “Plan des navires”  
+**Who can see it:** Everyone.
+
+**What it is:**  
+Manage **vessel schedules** (planned arrival/departure, TEU capacity) and **assign or unassign containers** to a schedule (for loading).
+
+**What you see:**  
+- A button to **create a new schedule** (vessel name, IMO, voyage, arrival/departure dates, TEU capacity, optional berth).  
+- A **table** of schedules with: vessel, voyage, arrival, departure, **load %**, TEU (assigned/capacity), and **Actions** (Assign, Unassign).
+
+**What you can do:**  
+- **Create schedule**: open the dialog, fill the form, save.  
+- **Assign**: choose a schedule, click Assign, enter container number and size; the container is linked to that schedule and load % updates.  
+- **Unassign**: from a schedule’s actions, open the list of assigned containers and click Unassign for one.
+
+---
+
+### Page 5 — Vessel Management
+
+**Path:** `/vessel-management`  
+**Sidebar:** “Vessel Management” / “Gestion des navires”  
+**Who can see it:** Admin, Agent. **Not** Client.
+
+**What it is:**  
+Add, edit, and delete **vessels** (ships) used in operations. These vessels appear in dropdowns on the Operations page (e.g. “Assign to vessel”, “Move container”).
+
+**What you see:**  
+A table of vessels (name, IMO, voyage, status, etc.) and buttons to **Add vessel** or **Edit** / **Delete** each row.
+
+**What you can do:**  
+Create new vessels, change vessel data, or remove vessels (if they have no assignments or movements).
+
+---
+
+### Page 6 — Yard Slots
+
+**Path:** `/yard`  
+**Sidebar:** “Yard Slots” / “Emplacements de parc”  
+**Who can see it:** Everyone.
+
+**What it is:**  
+A **visual map of the yard**: each cell is a slot. Colors show FREE (green), OCCUPIED (orange), or BLOCKED/MAINTENANCE (red).
+
+**What you see:**  
+- A small **occupancy summary** (e.g. “X occupied / Y total slots”).  
+- A **grid**: click a cell to open a dialog with slot code, zone, stack, status, and (if occupied) container number, size, type.
+
+**What you can do:**  
+Only view and click for details; no create/delete of slots from this page.
+
+---
+
+### Page 7 — Recent Operations
+
+**Path:** `/activity`  
+**Sidebar:** “Recent Operations” / “Opérations récentes”  
+**Who can see it:** Everyone.
+
+**What it is:**  
+A **summary of recent activity** built from analytics: how many containers in the terminal, yard occupancy, last days’ throughput (TEU in/out), and vessel load info.
+
+**What you see:**  
+A list of summary lines (e.g. “X containers in terminal”, “Yard occupancy Z%”, “Throughput date: TEU in/out”, “Vessel — TEU loaded”). If there is no data, a message explains that gate-in, gate-out, or load operations will produce activity.
+
+**What you can do:**  
+View only. For **live** operation-by-operation events, use the **Live activity** block on the **Dashboard** page.
+
+---
+
+### Page 8 — Movement History
+
+**Path:** `/movements`  
+**Sidebar:** “Movement History” / “Historique des mouvements”  
+**Who can see it:** Everyone.
+
+**What it is:**  
+Two ways to look at **movements** (every time a container is gated in/out, moved, or loaded/discharged).
+
+**What you see:**  
+1. **Search by container** — Input a container number and search. Result: that container’s details and a table of **all its movements**.  
+2. **All movements (terminal)** — Set filters (from date, to date, type: Gate In, Gate Out, Load, Discharge, Relocate, or All). A **paginated table** of all movements in the terminal. Button to **Export CSV** for the current result.
+
+**What you can do:**  
+Search by container; filter and browse all movements; export CSV.
+
+---
+
+### Page 9 — Client Management
+
+**Path:** `/clients`  
+**Sidebar:** “Client Management” / “Gestion des clients”  
+**Who can see it:** Admin, Agent. **Not** Client.
+
+**What it is:**  
+Manage **clients** (companies: shipping lines, trucking, B2B). Clients can be linked to containers (e.g. when gate-in or when editing a container).
+
+**What you see:**  
+- **Add client** button.  
+- **Table** of clients: name, type, contact, status (Active/Inactive), and **Actions** (Edit, Delete).  
+- **Pagination** at the bottom.
+
+**What you can do:**  
+Add a client (name, type, contact, status); edit or delete existing clients. You cannot delete a client that still has containers linked; reassign or remove those first.
+
+---
+
+### Page 10 — Reports
+
+**Path:** `/reports`  
+**Sidebar:** “Reports” / “Rapports”  
+**Who can see it:** Everyone.
+
+**What it is:**  
+**Export data** (CSV) and **generate a PDF report** for a chosen period.
+
+**What you see:**  
+- **Period**: “From” and “To” date (for filtering movements and the PDF).  
+- **Data export (CSV)**: buttons to download  
+  - Movements (in the selected period),  
+  - Clients list,  
+  - Vessels list.  
+- **PDF report**: button to generate a PDF with title, period, generation date, **KPI summary** (containers in terminal, yard occupancy, average dwell time), and a **table of movements** in the period.
+
+**What you can do:**  
+Set dates, then export CSV (movements, clients, vessels) or generate the PDF. Exports run in the browser using the data from the APIs.
+
+---
+
+### Page 11 — User Management
+
+**Path:** `/user-management`  
+**Sidebar:** “User Management” / “Gestion des utilisateurs”  
+**Who can see it:** **Admin only.** Other roles do not see this item.
+
+**What it is:**  
+Manage **user accounts**: list all users, approve pending registrations, **add** new users (admin, agent, or client), **edit** (change role or reset password), and **delete** users.
+
+**What you see:**  
+- **Add user** button (top right).  
+- **Table** of users: username, role (Administrator, Port agent, Client), status (Approved / Pending), and **Actions**: **Edit**, **Approve** (only for Pending), **Delete** (not for your own account).
+
+**What you can do:**  
+- **Add user**: open the dialog, enter username, password, role (Admin, Agent, or Client). The new user is **approved immediately** and can log in.  
+- **Approve**: for users who registered via the public **Register** (they start as Pending), click Approve so they can log in.  
+- **Edit**: change a user’s role or set a new password (leave password blank to keep the current one). Username cannot be changed.  
+- **Delete**: remove a user (you cannot delete your own account).
+
+**Two ways to create accounts:**  
+1. **Register** (header): anyone can register as Agent or Client; the account is **pending** until an admin approves it in User Management.  
+2. **User Management → Add user**: only Admin; the new user is **approved immediately** and can log in right away.
+
+---
+
+## 6. Summary table (all pages)
+
+| #  | Page               | Path              | Who can see      | Main purpose |
+|----|--------------------|-------------------|------------------|--------------|
+| 1  | Dashboard          | `/`               | All              | KPIs, charts, container search, live feed, vessel summary, client stats |
+| 2  | Operations         | `/operations`     | Admin, Agent     | Gate in/out, assign to vessel, move container |
+| 3  | Container Management | `/containers`   | All              | Search container, view/edit/delete, movement history |
+| 4  | Vessel Schedule    | `/vessels`        | All              | Create schedules, assign/unassign containers to schedules |
+| 5  | Vessel Management  | `/vessel-management` | Admin, Agent | Add, edit, delete vessels (used in Operations) |
+| 6  | Yard Slots         | `/yard`           | All              | View yard grid and slot details |
+| 7  | Recent Operations  | `/activity`       | All              | Summary of recent activity (analytics) |
+| 8  | Movement History   | `/movements`      | All              | Search by container or list all movements; export CSV |
+| 9  | Client Management  | `/clients`        | Admin, Agent     | Add, edit, delete clients (linked to containers) |
+| 10 | Reports            | `/reports`        | All              | Export CSV (movements, clients, vessels); generate PDF report |
+| 11 | User Management    | `/user-management`| **Admin only**   | List users; add, edit, approve, delete accounts |
+
+---
+
+## 7. Technical details (for developers)
+
+- **Backend**: Java 17, Spring Boot, microservices (auth, operations, planning, analytics), MySQL, API Gateway, Eureka.  
+- **Dashboard**: React, Vite, Material UI, i18n (EN/FR/AR).  
+- **APIs**: All requests go through the gateway at `http://localhost:8080`. Login/register use `POST /api/auth/login` and `POST /api/auth/register`; other endpoints are under `/api/operations`, `/api/planning`, `/api/analytics`.  
+- **Real-time**: The dashboard subscribes to Server-Sent Events from `GET /api/operations/events/stream` so the live activity feed and KPI/chart refreshes happen when operations occur.
+
+For **all commands** (build, run, seed, check), see **docs/COMMANDS.md**.  
+For **architecture and APIs**, see **README.md** and **docs/ARCHITECTURE.md**.

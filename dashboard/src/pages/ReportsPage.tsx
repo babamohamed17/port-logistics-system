@@ -151,10 +151,8 @@ export function ReportsPage() {
         ? Math.max(1, Math.ceil((new Date(periodTo).getTime() - new Date(periodFrom).getTime()) / (24 * 60 * 60 * 1000)))
         : 30;
 
-      const [movementsRes, kpis] = await Promise.all([
-        operationsApi.getMovements({ from, to, page: 0, size: 500 }),
-        analyticsApi.getDashboard(days).catch(() => null),
-      ]);
+      const movementsRes = await operationsApi.getMovements({ from, to, page: 0, size: 500 });
+      const kpis = await analyticsApi.getDashboard(days).catch(() => null);
 
       const movements = movementsRes?.content ?? [];
       buildReportPdf(periodFrom, periodTo, kpis, movements);

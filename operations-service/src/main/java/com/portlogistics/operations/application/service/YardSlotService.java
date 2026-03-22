@@ -1,6 +1,9 @@
 package com.portlogistics.operations.application.service;
 
+import com.portlogistics.operations.application.dto.CreateSlotRequest;
+import com.portlogistics.operations.application.dto.UpdateSlotStatusRequest;
 import com.portlogistics.operations.application.dto.YardSlotResponse;
+import com.portlogistics.operations.domain.SlotStatus;
 import com.portlogistics.operations.infrastructure.persistence.ContainerEntity;
 import com.portlogistics.operations.infrastructure.persistence.LocationSlotEntity;
 import com.portlogistics.operations.infrastructure.persistence.LocationSlotRepository;
@@ -24,6 +27,57 @@ public class YardSlotService {
         return locationSlotRepository.findAllWithContainer().stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public YardSlotResponse createSlot(CreateSlotRequest request) {
+        if (locationSlotRepository.findBySlotCode(request.getSlotCode().trim()).isPresent()) {
+            throw new IllegalArgumentException("Slot code already exists: " + request.getSlotCode());
+        }
+        SlotStatus status = parseEditableStatus(request.getStatus());
+        LocationSlotEntity e = new LocationSlotEntity();
+        e.setSlotCode(request.getSlotCode().trim());
+        e.setZone(request.getZone().trim());
+        e.setStack(request.getStack().trim());
+        e.setTier(request.getTier());
+        e.setRow(request.getRow().trim());
+        e.setStatus(status);
+        e = locationSlotRepository.save(e);
+        return toResponse(e);
+    }
+
+    @Transactional
+    public void deleteSlot(Long id) {
+        LocationSlotEntity slot = locationSlotRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Slot not found: " + id));
+        if (slot.getStatus() == SlotStatus.OCCUPIED) {
+            throw new IllegalArgumentException("Cannot delete slot that is occupied. Move or gate-out the container first.");
+        }
+        locationSlotRepository.delete(slot);
+    }
+
+    @Transactional
+    public YardSlotResponse updateSlotStatus(Long id, UpdateSlotStatusRequest request) {
+        LocationSlotEntity slot = locationSlotRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Slot not found: " + id));
+        SlotStatus newStatus = parseEditableStatus(request.getStatus());
+        if (slot.getStatus() == SlotStatus.OCCUPIED && newStatus == SlotStatus.FREE) {
+            throw new IllegalArgumentException("Cannot set slot to Free while occupied. Move or gate-out the container first.");
+        }
+        slot.setStatus(newStatus);
+        slot = locationSlotRepository.save(slot);
+        return toResponse(slot);
+    }
+
+    private static SlotStatus parseEditableStatus(String value) {
+        if (value == null || value.isBlank()) return SlotStatus.FREE;
+        try {
+            SlotStatus s = SlotStatus.valueOf(value.trim().toUpperCase());
+            if (s == SlotStatus.OCCUPIED) return SlotStatus.FREE;
+            return s;
+        } catch (IllegalArgumentException e) {
+            return SlotStatus.FREE;
+        }
     }
 
     private YardSlotResponse toResponse(LocationSlotEntity s) {

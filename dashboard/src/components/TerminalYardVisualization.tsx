@@ -1,16 +1,22 @@
 import {
   Box,
+  Button,
   Dialog,
   DialogContent,
+  DialogContentText,
   DialogTitle,
+  FormControl,
   IconButton,
+  InputLabel,
+  MenuItem,
   Paper,
+  Select,
   Skeleton,
   Typography,
 } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { operationsApi, type YardSlotResponse } from '../api/client';
+import { operationsApi, getApiErrorMessage, type YardSlotResponse } from '../api/client';
 
 const SLOT_STATUS_COLORS: Record<string, { bg: string; border: string }> = {
   FREE: { bg: 'rgba(76, 175, 80, 0.35)', border: '#4caf50' },
@@ -75,17 +81,70 @@ function SlotCell({ slot, onClick, statusLabel }: SlotCellProps) {
   );
 }
 
+const EDITABLE_STATUSES = ['FREE', 'BLOCKED', 'MAINTENANCE'] as const;
+
 interface SlotDetailDialogProps {
   slot: YardSlotResponse | null;
   open: boolean;
   onClose: () => void;
+  onSlotUpdated?: () => void;
   statusLabel: string;
   t: (key: string) => string;
 }
 
-function SlotDetailDialog({ slot, open, onClose, statusLabel, t }: SlotDetailDialogProps) {
+function SlotDetailDialog({ slot, open, onClose, onSlotUpdated, statusLabel, t }: SlotDetailDialogProps) {
+  const [statusValue, setStatusValue] = useState(slot?.status ?? 'FREE');
+  const [statusLoading, setStatusLoading] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (slot) {
+      setStatusValue(slot.status);
+      setStatusError(null);
+      setDeleteConfirm(false);
+      setDeleteError(null);
+    }
+  }, [slot]);
+
+  const handleStatusChange = useCallback(() => {
+    if (!slot || statusValue === slot.status) return;
+    setStatusLoading(true);
+    setStatusError(null);
+    operationsApi
+      .updateYardSlotStatus(slot.id, { status: statusValue })
+      .then(() => {
+        onSlotUpdated?.();
+        onClose();
+      })
+      .catch((e) => setStatusError(getApiErrorMessage(e)))
+      .finally(() => setStatusLoading(false));
+  }, [slot?.id, slot?.status, statusValue, onSlotUpdated, onClose]);
+
+  const handleDelete = useCallback(() => {
+    if (!slot) return;
+    setDeleteLoading(true);
+    setDeleteError(null);
+    operationsApi
+      .deleteYardSlot(slot.id)
+      .then(() => {
+        onSlotUpdated?.();
+        onClose();
+      })
+      .catch((e) => setDeleteError(getApiErrorMessage(e)))
+      .finally(() => setDeleteLoading(false));
+  }, [slot?.id, onSlotUpdated, onClose]);
+
   if (!slot) return null;
+
   const style = getSlotStyle(slot.status);
+  const isOccupied = slot.status === 'OCCUPIED';
+  const statusOptions = isOccupied
+    ? (['OCCUPIED', 'BLOCKED', 'MAINTENANCE'] as const)
+    : EDITABLE_STATUSES;
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ variant: 'outlined' }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 0 }}>
@@ -118,6 +177,40 @@ function SlotDetailDialog({ slot, open, onClose, statusLabel, t }: SlotDetailDia
             </Typography>
           </Box>
         </Box>
+
+        {onSlotUpdated && (
+          <Box sx={{ mt: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>{t('yard.setStatus')}</Typography>
+            {statusError && (
+              <Typography variant="caption" color="error" sx={{ display: 'block', mb: 1 }}>{statusError}</Typography>
+            )}
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+              <FormControl size="small" sx={{ minWidth: 140 }}>
+                <InputLabel>{t('yard.status')}</InputLabel>
+                <Select
+                  label={t('yard.status')}
+                  value={statusValue}
+                  onChange={(e) => setStatusValue(e.target.value as string)}
+                >
+                  {statusOptions.map((s) => (
+                    <MenuItem key={s} value={s} disabled={s === 'OCCUPIED' && isOccupied}>
+                      {t(`yard.${s.toLowerCase()}`)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={handleStatusChange}
+                disabled={statusLoading || statusValue === slot.status}
+              >
+                {statusLoading ? t('common.loading') : t('yard.applyStatus')}
+              </Button>
+            </Box>
+          </Box>
+        )}
+
         {slot.status === 'OCCUPIED' && (slot.containerNumber ?? slot.containerId) && (
           <Paper variant="outlined" sx={{ p: 2, mt: 2, bgcolor: 'action.hover' }}>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>{t('movements.container')}</Typography>
@@ -154,6 +247,32 @@ function SlotDetailDialog({ slot, open, onClose, statusLabel, t }: SlotDetailDia
             {t('yard.noContainer')}
           </Typography>
         )}
+
+        {onSlotUpdated && slot.status !== 'OCCUPIED' && (
+          <Box sx={{ mt: 2 }}>
+            <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>{t('yard.deleteSlot')}</Typography>
+            {deleteError && (
+              <Typography variant="caption" color="error" sx={{ display: 'block', mb: 1 }}>{deleteError}</Typography>
+            )}
+            {!deleteConfirm ? (
+              <Button size="small" color="error" variant="outlined" onClick={() => setDeleteConfirm(true)}>
+                {t('yard.deleteSlot')}
+              </Button>
+            ) : (
+              <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                <DialogContentText component="span" variant="body2">
+                  {t('yard.deleteSlotConfirm')}
+                </DialogContentText>
+                <Button size="small" color="error" variant="contained" onClick={handleDelete} disabled={deleteLoading}>
+                  {deleteLoading ? t('common.loading') : t('common.delete')}
+                </Button>
+                <Button size="small" onClick={() => setDeleteConfirm(false)} disabled={deleteLoading}>
+                  {t('common.cancel')}
+                </Button>
+              </Box>
+            )}
+          </Box>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -166,7 +285,12 @@ const STATUS_KEYS: Record<string, string> = {
   MAINTENANCE: 'yard.maintenance',
 };
 
-export function TerminalYardVisualization() {
+interface TerminalYardVisualizationProps {
+  refreshTrigger?: number;
+  onSlotUpdated?: () => void;
+}
+
+export function TerminalYardVisualization({ refreshTrigger = 0, onSlotUpdated }: TerminalYardVisualizationProps) {
   const { t } = useTranslation();
   const [slots, setSlots] = useState<YardSlotResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -176,13 +300,14 @@ export function TerminalYardVisualization() {
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
     operationsApi
       .getYardSlots()
       .then((data) => !cancelled && setSlots(data))
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : String(e)))
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
-  }, []);
+  }, [refreshTrigger]);
 
   const handleSlotClick = (slot: YardSlotResponse) => {
     setSelectedSlot(slot);
@@ -262,6 +387,7 @@ export function TerminalYardVisualization() {
         slot={selectedSlot}
         open={dialogOpen}
         onClose={handleCloseDialog}
+        onSlotUpdated={onSlotUpdated}
         statusLabel={selectedSlot ? t(STATUS_KEYS[selectedSlot.status] ?? 'yard.free') : ''}
         t={t}
       />

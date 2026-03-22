@@ -38,6 +38,7 @@
     "error": "Erreur",
     "save": "Enregistrer",
     "add": "Ajouter",
+    "create": "Créer",
     "edit": "Modifier",
     "delete": "Supprimer",
     "close": "Fermer",
@@ -200,7 +201,18 @@
     "slotDetails": "Détails de l'emplacement",
     "position": "Position",
     "noContainer": "Aucun conteneur",
-    "noSlots": "Aucun emplacement. Ajoutez des emplacements dans la base operations pour afficher la grille."
+    "noSlots": "Aucun emplacement. Ajoutez des emplacements dans la base operations pour afficher la grille.",
+    "addSlot": "Ajouter un emplacement",
+    "slotCode": "Code emplacement",
+    "zone": "Zone",
+    "stack": "Pile",
+    "tier": "Niveau",
+    "row": "Rangée",
+    "status": "Statut",
+    "setStatus": "Définir le statut",
+    "applyStatus": "Appliquer",
+    "deleteSlot": "Supprimer l'emplacement",
+    "deleteSlotConfirm": "Supprimer définitivement cet emplacement ?"
   },
   "activity": {
     "title": "Opérations récentes",

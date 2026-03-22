@@ -100,6 +100,24 @@ public class OperationsController {
         return ResponseEntity.ok(yardSlotService.getAllSlots());
     }
 
+    @PostMapping("/yard-slots")
+    public ResponseEntity<YardSlotResponse> createYardSlot(@Valid @RequestBody com.portlogistics.operations.application.dto.CreateSlotRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(yardSlotService.createSlot(request));
+    }
+
+    @PatchMapping("/yard-slots/{id}")
+    public ResponseEntity<YardSlotResponse> updateYardSlotStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody com.portlogistics.operations.application.dto.UpdateSlotStatusRequest request) {
+        return ResponseEntity.ok(yardSlotService.updateSlotStatus(id, request));
+    }
+
+    @DeleteMapping("/yard-slots/{id}")
+    public ResponseEntity<Void> deleteYardSlot(@PathVariable Long id) {
+        yardSlotService.deleteSlot(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/containers/search")
     public ResponseEntity<ContainerTrackingResponse> containerSearch(
             @RequestParam String containerNumber) {
