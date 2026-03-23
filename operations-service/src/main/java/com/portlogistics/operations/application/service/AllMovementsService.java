@@ -34,24 +34,44 @@ public class AllMovementsService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MovementListItemDto> findAll(Instant from, Instant to, MovementType type, int page, int size) {
+    public Page<MovementListItemDto> findAll(Instant from, Instant to, MovementType type, int page, int size, Long clientScopeId) {
         int safeSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
         Pageable pageable = PageRequest.of(Math.max(0, page), safeSize);
 
         List<Long> ids;
         long total;
         if (type != null && from != null && to != null) {
-            ids = movementRepository.findIdsByMovementTypeAndCompletedAtBetweenOrderByCompletedAtDesc(type, from, to, pageable);
-            total = movementRepository.countByMovementTypeAndCompletedAtBetween(type, from, to);
+            if (clientScopeId != null) {
+                ids = movementRepository.findIdsByClientIdAndMovementTypeAndCompletedAtBetweenOrderByCompletedAtDesc(clientScopeId, type, from, to, pageable);
+                total = movementRepository.countByClientIdAndMovementTypeAndCompletedAtBetween(clientScopeId, type, from, to);
+            } else {
+                ids = movementRepository.findIdsByMovementTypeAndCompletedAtBetweenOrderByCompletedAtDesc(type, from, to, pageable);
+                total = movementRepository.countByMovementTypeAndCompletedAtBetween(type, from, to);
+            }
         } else if (type != null) {
-            ids = movementRepository.findIdsByMovementTypeOrderByCompletedAtDesc(type, pageable);
-            total = movementRepository.countByMovementType(type);
+            if (clientScopeId != null) {
+                ids = movementRepository.findIdsByClientIdAndMovementTypeOrderByCompletedAtDesc(clientScopeId, type, pageable);
+                total = movementRepository.countByClientIdAndMovementType(clientScopeId, type);
+            } else {
+                ids = movementRepository.findIdsByMovementTypeOrderByCompletedAtDesc(type, pageable);
+                total = movementRepository.countByMovementType(type);
+            }
         } else if (from != null && to != null) {
-            ids = movementRepository.findIdsByCompletedAtBetweenOrderByCompletedAtDesc(from, to, pageable);
-            total = movementRepository.countByCompletedAtBetween(from, to);
+            if (clientScopeId != null) {
+                ids = movementRepository.findIdsByClientIdAndCompletedAtBetweenOrderByCompletedAtDesc(clientScopeId, from, to, pageable);
+                total = movementRepository.countByClientIdAndCompletedAtBetween(clientScopeId, from, to);
+            } else {
+                ids = movementRepository.findIdsByCompletedAtBetweenOrderByCompletedAtDesc(from, to, pageable);
+                total = movementRepository.countByCompletedAtBetween(from, to);
+            }
         } else {
-            ids = movementRepository.findIdsAllByOrderByCompletedAtDesc(pageable);
-            total = movementRepository.countAll();
+            if (clientScopeId != null) {
+                ids = movementRepository.findIdsAllByClientIdOrderByCompletedAtDesc(clientScopeId, pageable);
+                total = movementRepository.countAllByClientId(clientScopeId);
+            } else {
+                ids = movementRepository.findIdsAllByOrderByCompletedAtDesc(pageable);
+                total = movementRepository.countAll();
+            }
         }
 
         List<MovementEntity> entities = ids.isEmpty()

@@ -12,6 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -24,6 +25,12 @@ import java.util.List;
 public class JwtValidationGlobalFilter implements GlobalFilter, Ordered {
 
     private static final String BEARER = "Bearer ";
+    private static final List<String> CLIENT_ALLOWED_GET_PATHS = List.of(
+            "/api/operations/yard-slots",
+            "/api/operations/containers/search",
+            "/api/operations/movements",
+            "/api/analytics/kpis/yard-occupancy"
+    );
     private static final List<String> SKIP_PATHS = List.of(
             "/api/auth/login",
             "/api/auth/register",
@@ -57,16 +64,34 @@ public class JwtValidationGlobalFilter implements GlobalFilter, Ordered {
         String token = auth.substring(BEARER.length()).trim();
         try {
             Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+            String username = claims.getSubject();
             String role = claims.get("role", String.class);
-            if (role != null && "CLIENT".equals(role.trim().toUpperCase())) {
+            String normalizedRole = role != null ? role.trim().toUpperCase() : null;
+            Long clientId = claims.get("clientId", Long.class);
+            if (normalizedRole != null && "CLIENT".equals(normalizedRole)) {
+                if (clientId == null) {
+                    return respondForbidden(exchange, "Client account is not linked to a client profile");
+                }
                 HttpMethod method = exchange.getRequest().getMethod();
                 if (method != null && method != HttpMethod.GET && method != HttpMethod.HEAD && method != HttpMethod.OPTIONS) {
-                    if (path.startsWith("/api/operations") || path.startsWith("/api/planning")) {
-                        return respondForbidden(exchange, "Client role can only perform read operations");
-                    }
+                    return respondForbidden(exchange, "Client role can only perform read operations");
+                }
+                boolean allowedPath = CLIENT_ALLOWED_GET_PATHS.stream().anyMatch(path::startsWith);
+                if (!allowedPath) {
+                    return respondForbidden(exchange, "Client role cannot access this resource");
                 }
             }
-            return chain.filter(exchange);
+            ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
+                    .header("X-Auth-Username", username != null ? username : "")
+                    .header("X-User-Role", normalizedRole != null ? normalizedRole : "")
+                    .headers(h -> {
+                        h.remove("X-Client-Id");
+                        if (clientId != null) {
+                            h.add("X-Client-Id", String.valueOf(clientId));
+                        }
+                    })
+                    .build();
+            return chain.filter(exchange.mutate().request(mutatedRequest).build());
         } catch (Exception e) {
             return respondUnauthorized(exchange, "Invalid token");
         }

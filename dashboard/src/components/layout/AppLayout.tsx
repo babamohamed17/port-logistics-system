@@ -6,16 +6,19 @@ import { LanguageSwitcher } from '../LanguageSwitcher';
 import { Sidebar } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
 
-const CLIENT_FORBIDDEN_PATHS = ['/operations', '/clients', '/vessel-management'];
+const CLIENT_ALLOWED_PATHS = ['/yard', '/movements'];
 
 export function AppLayout() {
   const { user } = useAuth();
   const location = useLocation();
   const role = (user?.role ?? '').toUpperCase();
   const isClient = role === 'CLIENT';
-  const isForbidden = isClient && CLIENT_FORBIDDEN_PATHS.some((p) => location.pathname.startsWith(p));
-  if (isForbidden) {
-    return <Navigate to="/" replace />;
+  if (isClient && location.pathname === '/') {
+    return <Navigate to="/yard" replace />;
+  }
+  const isAllowedForClient = CLIENT_ALLOWED_PATHS.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
+  if (isClient && !isAllowedForClient) {
+    return <Navigate to="/yard" replace />;
   }
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>

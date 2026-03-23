@@ -26,9 +26,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     const res = await apiLogin(username, password);
-    setStoredAuth(res.token, { username: res.username, role: res.role });
+    if (!res.token) {
+      throw new Error('Login failed');
+    }
+    setStoredAuth(res.token, { username: res.username, role: res.role, operationsClientId: res.operationsClientId });
     setToken(res.token);
-    setUser({ username: res.username, role: res.role });
+    setUser({ username: res.username, role: res.role, operationsClientId: res.operationsClientId });
   }, []);
 
   const register = useCallback(async (username: string, password: string, role?: string) => {
@@ -39,9 +42,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!res.token) {
       throw new Error('Account pending approval');
     }
-    setStoredAuth(res.token, { username: res.username, role: res.role });
+    setStoredAuth(res.token, { username: res.username, role: res.role, operationsClientId: res.operationsClientId });
     setToken(res.token);
-    setUser({ username: res.username, role: res.role });
+    setUser({ username: res.username, role: res.role, operationsClientId: res.operationsClientId });
   }, []);
 
   const logout = useCallback(() => {

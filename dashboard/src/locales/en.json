@@ -54,6 +54,20 @@
     "title": "Dashboard",
     "subtitle": "Terminal KPIs, throughput, vessel load, and live activity (updates in real time via SSE)"
   },
+  "quick": {
+    "title": "Quick actions",
+    "adminSubtitle": "Administrative shortcuts for daily control and approvals.",
+    "agentSubtitle": "Operational shortcuts for faster terminal workflows.",
+    "pendingApprovals": "{{count}} account(s) pending approval.",
+    "adminUsers": "User Management",
+    "adminClients": "Client Management",
+    "adminVessels": "Vessel Management",
+    "adminReports": "Reports",
+    "agentOperations": "Operations",
+    "agentSearch": "Container Search",
+    "agentYard": "Yard Slots",
+    "agentMovements": "Movement History"
+  },
   "kpi": {
     "containersInTerminal": "Containers in terminal",
     "yardOccupancy": "Yard occupancy",
@@ -176,6 +190,7 @@
   "movements": {
     "title": "Movement History",
     "subtitle": "Search by container or view all terminal movements with filters and export",
+    "clientScopedInfo": "You are viewing only movements linked to your company containers.",
     "searchByContainer": "Search by container",
     "allMovements": "All movements (terminal)",
     "fromDate": "From date",
@@ -190,6 +205,7 @@
   "yard": {
     "title": "Yard Slot Visualization",
     "subtitle": "Terminal grid: click a slot to view details and container information. Data from operations service.",
+    "clientScopedInfo": "You are viewing only yard slots currently occupied by your company containers.",
     "yardOccupancy": "Yard occupancy",
     "occupiedTotal": "{{occupied}} occupied / {{total}} total slots",
     "terminalGrid": "Terminal grid",
@@ -299,6 +315,8 @@
     "newPassword": "New password",
     "newPasswordPlaceholder": "Leave blank to keep current password",
     "updateSuccess": "User updated.",
-    "passwordMin4": "Password must be at least 4 characters."
+    "passwordMin4": "Password must be at least 4 characters.",
+    "linkedClient": "Linked client company",
+    "noLinkedClient": "— No linked company —"
   }
 }

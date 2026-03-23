@@ -8,6 +8,7 @@ import { ContainerSearch } from '../components/ContainerSearch';
 import { VesselScheduleTable } from '../components/VesselScheduleTable';
 import { LiveActivityFeed } from '../components/LiveActivityFeed';
 import { ClientStatsWidget } from '../components/ClientStatsWidget';
+import { RoleQuickActions } from '../components/RoleQuickActions';
 
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -20,6 +21,7 @@ export function DashboardPage() {
       <Box sx={{ mb: 3 }}>
         <KPICards />
       </Box>
+      <RoleQuickActions />
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} lg={6}>
           <ThroughputChart />

@@ -28,11 +28,14 @@ public class ContainerTrackingService {
     }
 
     @Transactional(readOnly = true)
-    public ContainerTrackingResponse searchByContainerNumber(String containerNumber) {
+    public ContainerTrackingResponse searchByContainerNumber(String containerNumber, Long clientScopeId) {
         if (containerNumber == null || containerNumber.isBlank()) {
             throw new InvalidOperationException("containerNumber is required");
         }
-        var container = containerRepository.findByContainerNumber(containerNumber.trim())
+        var containerOpt = clientScopeId != null
+                ? containerRepository.findByContainerNumberAndClientId(containerNumber.trim(), clientScopeId)
+                : containerRepository.findByContainerNumber(containerNumber.trim());
+        var container = containerOpt
                 .orElseThrow(() -> new InvalidOperationException("Container not found: " + containerNumber));
 
         var movements = movementRepository.findByContainerIdOrderByCompletedAtDesc(

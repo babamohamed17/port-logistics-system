@@ -24,7 +24,15 @@ public class YardSlotService {
 
     @Transactional(readOnly = true)
     public List<YardSlotResponse> getAllSlots() {
-        return locationSlotRepository.findAllWithContainer().stream()
+        return getAllSlots(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<YardSlotResponse> getAllSlots(Long clientScopeId) {
+        List<LocationSlotEntity> slots = clientScopeId != null
+                ? locationSlotRepository.findAllWithContainerByClientId(clientScopeId)
+                : locationSlotRepository.findAllWithContainer();
+        return slots.stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
     }

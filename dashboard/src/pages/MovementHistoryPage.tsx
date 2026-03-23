@@ -20,6 +20,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/layout/PageHeader';
+import { useAuth } from '../context/AuthContext';
 import {
   operationsApi,
   getApiErrorMessage,
@@ -41,6 +42,9 @@ function toIsoEndOfDay(dateStr: string): string {
 
 export function MovementHistoryPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const role = (user?.role ?? '').toUpperCase();
+  const isClient = role === 'CLIENT';
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<ContainerTrackingResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -118,6 +122,11 @@ export function MovementHistoryPage() {
         title={t('movements.title')}
         subtitle={t('movements.subtitle')}
       />
+      {isClient && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          {t('movements.clientScopedInfo')}
+        </Alert>
+      )}
       <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
           {t('movements.searchByContainer')}

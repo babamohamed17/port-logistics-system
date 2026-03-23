@@ -28,7 +28,7 @@ services:
       EUREKA_INSTANCE_HOSTNAME: service-discovery
       SPRING_PROFILES_ACTIVE: docker
     ports:
-      - "8761:8761"
+      - "${EUREKA_PORT:-18761}:8761"
     healthcheck:
       # --spider: only check URL (no body download), avoids timeout on large Eureka page
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8761/"]

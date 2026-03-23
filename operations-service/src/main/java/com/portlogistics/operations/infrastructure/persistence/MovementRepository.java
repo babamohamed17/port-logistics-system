@@ -29,28 +29,45 @@ public interface MovementRepository extends JpaRepository<MovementEntity, Long> 
 
     @Query("SELECT m.id FROM MovementEntity m ORDER BY m.completedAt DESC")
     List<Long> findIdsAllByOrderByCompletedAtDesc(Pageable pageable);
+    @Query("SELECT m.id FROM MovementEntity m JOIN m.container c WHERE c.client.id = :clientId ORDER BY m.completedAt DESC")
+    List<Long> findIdsAllByClientIdOrderByCompletedAtDesc(@Param("clientId") Long clientId, Pageable pageable);
 
     @Query("SELECT COUNT(m) FROM MovementEntity m")
     long countAll();
+    @Query("SELECT COUNT(m) FROM MovementEntity m JOIN m.container c WHERE c.client.id = :clientId")
+    long countAllByClientId(@Param("clientId") Long clientId);
 
     @Query("SELECT m.id FROM MovementEntity m WHERE m.completedAt BETWEEN :from AND :to ORDER BY m.completedAt DESC")
     List<Long> findIdsByCompletedAtBetweenOrderByCompletedAtDesc(@Param("from") Instant from, @Param("to") Instant to, Pageable pageable);
+    @Query("SELECT m.id FROM MovementEntity m JOIN m.container c WHERE c.client.id = :clientId AND m.completedAt BETWEEN :from AND :to ORDER BY m.completedAt DESC")
+    List<Long> findIdsByClientIdAndCompletedAtBetweenOrderByCompletedAtDesc(@Param("clientId") Long clientId, @Param("from") Instant from, @Param("to") Instant to, Pageable pageable);
 
     @Query("SELECT COUNT(m) FROM MovementEntity m WHERE m.completedAt BETWEEN :from AND :to")
     long countByCompletedAtBetween(@Param("from") Instant from, @Param("to") Instant to);
+    @Query("SELECT COUNT(m) FROM MovementEntity m JOIN m.container c WHERE c.client.id = :clientId AND m.completedAt BETWEEN :from AND :to")
+    long countByClientIdAndCompletedAtBetween(@Param("clientId") Long clientId, @Param("from") Instant from, @Param("to") Instant to);
 
     @Query("SELECT m.id FROM MovementEntity m WHERE m.movementType = :type ORDER BY m.completedAt DESC")
     List<Long> findIdsByMovementTypeOrderByCompletedAtDesc(@Param("type") MovementType type, Pageable pageable);
+    @Query("SELECT m.id FROM MovementEntity m JOIN m.container c WHERE c.client.id = :clientId AND m.movementType = :type ORDER BY m.completedAt DESC")
+    List<Long> findIdsByClientIdAndMovementTypeOrderByCompletedAtDesc(@Param("clientId") Long clientId, @Param("type") MovementType type, Pageable pageable);
 
     @Query("SELECT COUNT(m) FROM MovementEntity m WHERE m.movementType = :type")
     long countByMovementType(@Param("type") MovementType type);
+    @Query("SELECT COUNT(m) FROM MovementEntity m JOIN m.container c WHERE c.client.id = :clientId AND m.movementType = :type")
+    long countByClientIdAndMovementType(@Param("clientId") Long clientId, @Param("type") MovementType type);
 
     @Query("SELECT m.id FROM MovementEntity m WHERE m.movementType = :type AND m.completedAt BETWEEN :from AND :to ORDER BY m.completedAt DESC")
     List<Long> findIdsByMovementTypeAndCompletedAtBetweenOrderByCompletedAtDesc(
             @Param("type") MovementType type, @Param("from") Instant from, @Param("to") Instant to, Pageable pageable);
+    @Query("SELECT m.id FROM MovementEntity m JOIN m.container c WHERE c.client.id = :clientId AND m.movementType = :type AND m.completedAt BETWEEN :from AND :to ORDER BY m.completedAt DESC")
+    List<Long> findIdsByClientIdAndMovementTypeAndCompletedAtBetweenOrderByCompletedAtDesc(
+            @Param("clientId") Long clientId, @Param("type") MovementType type, @Param("from") Instant from, @Param("to") Instant to, Pageable pageable);
 
     @Query("SELECT COUNT(m) FROM MovementEntity m WHERE m.movementType = :type AND m.completedAt BETWEEN :from AND :to")
     long countByMovementTypeAndCompletedAtBetween(@Param("type") MovementType type, @Param("from") Instant from, @Param("to") Instant to);
+    @Query("SELECT COUNT(m) FROM MovementEntity m JOIN m.container c WHERE c.client.id = :clientId AND m.movementType = :type AND m.completedAt BETWEEN :from AND :to")
+    long countByClientIdAndMovementTypeAndCompletedAtBetween(@Param("clientId") Long clientId, @Param("type") MovementType type, @Param("from") Instant from, @Param("to") Instant to);
 
     @Query("SELECT m FROM MovementEntity m LEFT JOIN FETCH m.container LEFT JOIN FETCH m.fromSlot LEFT JOIN FETCH m.toSlot LEFT JOIN FETCH m.vessel WHERE m.id IN :ids ORDER BY m.completedAt DESC")
     List<MovementEntity> findAllByIdInOrderByCompletedAtDesc(@Param("ids") List<Long> ids);

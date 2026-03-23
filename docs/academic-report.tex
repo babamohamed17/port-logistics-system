@@ -1,0 +1,458 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!50!black,
+  pdftitle={Rapport Academique - Port Logistics Platform},
+  pdfauthor={Etudiant}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Port Logistics Platform}
+\fancyhead[R]{\leftmark}
+\fancyfoot[C]{\thepage}
+
+\lstdefinestyle{bashstyle}{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8}
+}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Huge}
+  {\chaptertitlename\ \thechapter}{15pt}{\Huge}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\scshape\LARGE Universite \par}
+  \vspace{1cm}
+  {\scshape\Large Rapport Academique de Projet \par}
+  \vspace{1.5cm}
+  {\huge\bfseries Port Logistics Platform\\[0.2cm]}
+  {\Large Systeme de gestion logistique portuaire base sur microservices\par}
+  \vspace{2cm}
+
+  \begin{flushleft}
+    \large
+    \textbf{Etudiant :} \underline{\hspace{8cm}}\\[0.4cm]
+    \textbf{Encadrant :} \underline{\hspace{7.7cm}}\\[0.4cm]
+    \textbf{Filiere :} \underline{\hspace{8.2cm}}\\[0.4cm]
+    \textbf{Annee universitaire :} \underline{\hspace{5.9cm}}
+  \end{flushleft}
+
+  \vfill
+  {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\chapter*{Resume}
+\addcontentsline{toc}{chapter}{Resume}
+Ce projet presente une plateforme complete de logistique portuaire permettant la gestion des conteneurs, des navires, des mouvements de terminal et des indicateurs de performance (KPI). L'architecture adoptee est basee sur des microservices Spring Boot, un API Gateway securise par JWT, un service de decouverte (Eureka), et une interface web React. Le systeme couvre les besoins operationnels majeurs : entree/sortie des conteneurs, affectation aux navires, suivi des mouvements, visualisation du parc, gestion des clients, generation de rapports et administration des utilisateurs. Une gestion des roles (ADMIN, AGENT, CLIENT) et un cloisonnement des donnees client ont ete integres pour renforcer la securite fonctionnelle.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This project presents a complete port logistics platform to manage containers, vessels, yard operations, and performance indicators (KPIs). The system is built using Spring Boot microservices, a JWT-secured API Gateway, Eureka service discovery, and a React dashboard. It supports core terminal workflows: gate-in/gate-out, vessel assignment, movement tracking, yard visualization, client management, reporting, and user administration. Role-based access control (ADMIN, AGENT, CLIENT) and client data scoping were implemented to provide a safer and more realistic production-like behavior.
+
+\chapter{Introduction}
+\section{Contexte}
+La gestion d'un terminal portuaire implique plusieurs flux simultanes : reception des conteneurs, stockage dans la zone parc, mouvements internes, chargement/dechargement des navires, et suivi des performances. Dans un contexte pedagogique, il est pertinent de modeliser ces operations avec une architecture moderne et evolutive.
+
+\section{Problematique}
+Les solutions monolithiques rendent difficile la scalabilite, la maintenance et la separation des responsabilites metier. Il est donc necessaire de proposer une architecture distribuee, securisee, et facilement extensible.
+
+\section{Objectifs}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Concevoir une architecture microservices pour la logistique portuaire.
+  \item Implementer les processus metier essentiels du terminal.
+  \item Offrir un tableau de bord web multi-role (Admin, Agent, Client).
+  \item Integrer des KPI analytiques et des exports de rapports.
+  \item Demonstrer une solution proche d'un environnement reel de production.
+\end{itemize}
+
+\chapter{Presentation Generale du Projet}
+\section{Perimetre fonctionnel}
+Le systeme permet notamment :
+\begin{itemize}[leftmargin=1.2cm]
+  \item la gestion des conteneurs (recherche, edition, suppression),
+  \item la gestion des mouvements (GATE\_IN, GATE\_OUT, LOAD, DISCHARGE, RELOCATE),
+  \item la gestion des navires (CRUD) et des plannings navire,
+  \item la visualisation des emplacements du parc (yard slots),
+  \item la gestion des clients et leur liaison aux conteneurs,
+  \item la generation de rapports PDF et exports CSV,
+  \item la gestion des utilisateurs avec validation des inscriptions.
+\end{itemize}
+
+\section{Acteurs du systeme}
+\begin{longtable}{|p{3cm}|p{10.5cm}|}
+\hline
+\textbf{Acteur} & \textbf{Responsabilites principales} \\
+\hline
+Administrateur & Gestion des utilisateurs (creation, edition, suppression, approbation), supervision globale, acces complet aux modules. \\
+\hline
+Agent portuaire & Execution des operations de terminal (entree/sortie, affectation, mouvements), gestion operationnelle quotidienne. \\
+\hline
+Client & Consultation des donnees de sa propre entreprise (conteneurs, mouvements, parc), acces restreint et cloisonne. \\
+\hline
+\end{longtable}
+
+\chapter{Architecture Technique}
+\section{Vue d'ensemble}
+L'application est structuree autour de microservices Java/Spring Boot :
+\begin{itemize}[leftmargin=1.2cm]
+  \item \textbf{service-discovery} (Eureka) : annuaire des services.
+  \item \textbf{api-gateway} : point d'entree unique, routage et validation JWT.
+  \item \textbf{auth-service} : authentification, inscriptions, gestion utilisateurs.
+  \item \textbf{operations-service} : operations metier du terminal.
+  \item \textbf{planning-service} : planification des navires et charges.
+  \item \textbf{analytics-service} : calcul des KPI et statistiques.
+  \item \textbf{dashboard} (React/Vite) : interface utilisateur.
+\end{itemize}
+
+\section{Choix technologiques}
+\begin{longtable}{|p{4cm}|p{9.5cm}|}
+\hline
+\textbf{Technologie} & \textbf{Role dans le projet} \\
+\hline
+Java 17 + Spring Boot & Developpement des microservices backend. \\
+\hline
+Spring Cloud Gateway & Routage centralise et securite d'acces API. \\
+\hline
+Eureka & Service discovery. \\
+\hline
+MySQL 8 & Stockage persistant des donnees metier. \\
+\hline
+React 18 + Vite + MUI & Interface web moderne et reactive. \\
+\hline
+Docker Compose & Orchestration locale de tous les services. \\
+\hline
+JWT + BCrypt & Authentification stateless et securisation des mots de passe. \\
+\hline
+\end{longtable}
+
+\section{Securite}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Authentification basee sur JWT.
+  \item Controle d'acces par role (RBAC) cote frontend et gateway.
+  \item Validation des inscriptions par administrateur (compte en attente).
+  \item Cloisonnement des donnees pour le role CLIENT via \texttt{clientId} dans le token et les requetes backend.
+\end{itemize}
+
+\chapter{Modelisation des Donnees}
+\section{Bases de donnees}
+Le systeme utilise trois bases :
+\begin{itemize}[leftmargin=1.2cm]
+  \item \texttt{port\_logistics\_auth} : table \texttt{app\_user}.
+  \item \texttt{port\_logistics\_operations} : \texttt{client}, \texttt{container}, \texttt{movement}, \texttt{vessel}, \texttt{assignment}, \texttt{location\_slot}.
+  \item \texttt{port\_logistics\_planning} : \texttt{vessel\_schedule}, \texttt{planned\_load}.
+\end{itemize}
+
+\section{Relations principales}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Un \textbf{client} possede plusieurs \textbf{containers}.
+  \item Un \textbf{container} peut avoir plusieurs \textbf{movements}.
+  \item Un \textbf{container} peut etre affecte a un \textbf{vessel}.
+  \item Un \textbf{location\_slot} represente une position physique du parc.
+  \item Un \textbf{vessel\_schedule} contient plusieurs \textbf{planned\_load}.
+\end{itemize}
+
+\chapter{Implementation Fonctionnelle}
+\section{Operations de terminal}
+\begin{itemize}[leftmargin=1.2cm]
+  \item \textbf{Gate In} : entree conteneur + affectation optionnelle a un emplacement.
+  \item \textbf{Gate Out} : sortie du conteneur.
+  \item \textbf{Assign to Vessel} : liaison conteneur-navire (LOAD/DISCHARGE).
+  \item \textbf{Move Container} : deplacement interne ou operation navire.
+\end{itemize}
+
+\section{Dashboard}
+Le dashboard contient les pages principales suivantes :
+\begin{itemize}[leftmargin=1.2cm]
+  \item Tableau de bord KPI,
+  \item Operations,
+  \item Gestion des conteneurs,
+  \item Planning navires,
+  \item Gestion navires,
+  \item Visualisation parc,
+  \item Historique des mouvements,
+  \item Gestion clients,
+  \item Rapports,
+  \item Gestion utilisateurs (admin).
+\end{itemize}
+
+\section{Indicateurs et reporting}
+\begin{itemize}[leftmargin=1.2cm]
+  \item nombre de conteneurs dans le terminal,
+  \item taux d'occupation du parc,
+  \item debit journalier entree/sortie en TEU,
+  \item facteur de charge des navires,
+  \item temps moyen de sejour.
+\end{itemize}
+Les exports CSV et PDF sont disponibles depuis la page Rapports.
+
+\chapter{Description Detaillee du Dashboard (Page par page)}
+\section{Vue globale et logique de navigation}
+Le dashboard est organise autour d'une barre laterale avec navigation par modules metier. La logique de navigation est role-based :
+\begin{itemize}[leftmargin=1.2cm]
+  \item \textbf{ADMIN} : acces complet a tous les modules.
+  \item \textbf{AGENT} : acces operationnel (sans administration avancee des utilisateurs).
+  \item \textbf{CLIENT} : acces restreint a la consultation de ses donnees.
+\end{itemize}
+Chaque page suit la meme structure UI : titre, sous-titre, zone d'actions, contenus (tableaux/cartes/graphiques), gestion des erreurs (Alert), et retours utilisateur (success/error messages).
+
+\section{Page 1 -- Dashboard (Accueil)}
+\textbf{Objectif metier :} fournir une vision synthetique de l'etat du terminal et des operations en cours.
+
+\textbf{Contenu principal :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Cartes KPI : conteneurs presents, taux d'occupation, temps moyen de sejour.
+  \item Graphiques : debit journalier (entree/sortie), charge des navires.
+  \item Recherche rapide de conteneur.
+  \item Flux d'activite recent en temps reel.
+  \item Resume planning navires + statistiques par client.
+\end{itemize}
+
+\textbf{Valeur manageriale :} cette page permet un pilotage quotidien rapide, sans ouvrir chaque module.
+
+\section{Page 2 -- Operations}
+\textbf{Objectif metier :} executer les actions coeur de terminal.
+
+\textbf{Sous-modules :}
+\begin{enumerate}[leftmargin=1.2cm]
+  \item \textbf{Gate In} : enregistrement d'entree d'un conteneur.
+  \item \textbf{Gate Out} : enregistrement de sortie.
+  \item \textbf{Assign to Vessel} : affectation conteneur-navire (LOAD/DISCHARGE).
+  \item \textbf{Move Container} : deplacement intra-yard ou yard-vessel.
+\end{enumerate}
+
+\textbf{Regles metier cle :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Verification des champs obligatoires (numero conteneur, slot/vessel selon mouvement).
+  \item Creation systematique d'un mouvement trace dans l'historique.
+  \item Mise a jour automatique du statut conteneur et des emplacements.
+\end{itemize}
+
+\textbf{Valeur manageriale :} digitalisation complete du cycle operationnel et reduction des erreurs manuelles.
+
+\section{Page 3 -- Container Management}
+\textbf{Objectif metier :} tracer un conteneur de bout en bout.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Recherche par numero de conteneur.
+  \item Consultation du statut courant, slot actuel, client lie.
+  \item Visualisation chronologique des mouvements.
+  \item Edition/suppression (roles autorises).
+\end{itemize}
+
+\textbf{Valeur manageriale :} support direct aux equipes service client et exploitation.
+
+\section{Page 4 -- Vessel Schedule (Plan des navires)}
+\textbf{Objectif metier :} planifier les escales et la charge previsionnelle.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Creation de planning (ETA/ETD, capacite TEU, berth).
+  \item Affectation de conteneurs au planning.
+  \item Calcul automatique du taux de charge.
+  \item Desaffectation si changement de plan.
+\end{itemize}
+
+\textbf{Valeur manageriale :} anticipation des capacites et meilleure coordination quai-yard.
+
+\section{Page 5 -- Vessel Management (Gestion navires)}
+\textbf{Objectif metier :} maintenir le referentiel navires utilise par les operations.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item CRUD navires (nom, IMO, voyage, statut, ETA/ETD).
+  \item Mise a disposition des navires dans les formulaires operationnels.
+\end{itemize}
+
+\textbf{Point important :} cette page est complementaire au planning navire : \textit{gestion} = referentiel, \textit{planning} = orchestration des escales.
+
+\section{Page 6 -- Yard Slots}
+\textbf{Objectif metier :} visualiser l'occupation physique du parc.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Grille graphique des emplacements.
+  \item Codes couleur (FREE/OCCUPIED/BLOCKED/MAINTENANCE).
+  \item Details d'un slot au clic (container, statut, position).
+  \item Indicateur d'occupation global.
+\end{itemize}
+
+\textbf{Valeur manageriale :} aide a la decision rapide pour les mouvements et la capacite restante.
+
+\section{Page 7 -- Recent Operations}
+\textbf{Objectif metier :} suivre les evenements recents sans filtrage complexe.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Resume du trafic recent (in/out TEU).
+  \item Indicateurs instantanes de charge du terminal.
+  \item Synthese des dernieres operations.
+\end{itemize}
+
+\textbf{Valeur manageriale :} supervision tactique du poste de controle.
+
+\section{Page 8 -- Movement History}
+\textbf{Objectif metier :} garantir la tracabilite complete.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Recherche par conteneur (historique detaille).
+  \item Liste globale des mouvements avec filtres date/type.
+  \item Pagination pour volumes eleves.
+  \item Export CSV.
+\end{itemize}
+
+\textbf{Valeur manageriale :} audit, conformite et analyse des performances operationnelles.
+
+\section{Page 9 -- Client Management}
+\textbf{Objectif metier :} administrer les entreprises partenaires.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item CRUD clients (nom, type, contact, statut).
+  \item Liaison client $\leftrightarrow$ conteneur.
+  \item Statistiques par client (TEU, nombre de conteneurs).
+\end{itemize}
+
+\textbf{Valeur manageriale :} meilleure relation client et reporting commercial cible.
+
+\section{Page 10 -- Reports}
+\textbf{Objectif metier :} produire des livrables de pilotage et de communication.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Exports CSV (mouvements, clients, navires).
+  \item Rapport PDF par periode avec resume KPI et mouvements.
+  \item Filtres temporels pour rapports hebdo/mensuels.
+\end{itemize}
+
+\textbf{Valeur manageriale :} facilite les reportings internes, revues de performance et communication management.
+
+\section{Page 11 -- User Management (Admin)}
+\textbf{Objectif metier :} gouvernance des acces applicatifs.
+
+\textbf{Fonctions :}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Liste des utilisateurs et statuts (approved/pending).
+  \item Approbation des comptes inscrits.
+  \item Creation manuelle d'utilisateurs (ADMIN/AGENT/CLIENT).
+  \item Edition (role, reset mot de passe) et suppression.
+  \item Liaison d'un compte CLIENT a une entreprise (\texttt{operationsClientId}).
+\end{itemize}
+
+\textbf{Valeur manageriale :} maitrise de la securite d'acces et separation claire des responsabilites.
+
+\section{Synthese de la valeur business du dashboard}
+\begin{longtable}{|p{4.1cm}|p{8.9cm}|}
+\hline
+\textbf{Dimension} & \textbf{Apport concret pour l'entreprise} \\
+\hline
+Pilotage temps reel & Vision immediate de l'etat du terminal et des priorites operationnelles. \\
+\hline
+Traçabilite & Historique complet des mouvements pour audit et qualite. \\
+\hline
+Productivite & Reduction du temps de traitement grace a des workflows structurees. \\
+\hline
+Securite des donnees & Cloisonnement par role et par client. \\
+\hline
+Reporting & Exports et rapports normalises pour management et partenaires. \\
+\hline
+\end{longtable}
+
+\chapter{Execution et Demonstration}
+\section{Lancement du projet}
+\begin{lstlisting}[style=bashstyle,caption={Demarrage de la plateforme}]
+docker compose up -d --build
+\end{lstlisting}
+
+\section{Chargement des donnees de demonstration}
+\begin{lstlisting}[style=bashstyle,caption={Seed des utilisateurs et donnees}]
+Get-Content docker/seed-auth.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_auth
+Get-Content docker/create-client.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
+Get-Content docker/seed-data.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_operations
+Get-Content docker/seed-planning.sql | docker exec -i port-logistics-mysql mysql -uroot -proot port_logistics_planning
+\end{lstlisting}
+
+\section{Acces au dashboard}
+\begin{itemize}[leftmargin=1.2cm]
+  \item URL : \url{http://localhost:5173}
+  \item Comptes de test : \texttt{admin/password}, \texttt{agent1/password}, \texttt{client1/password}
+\end{itemize}
+
+\chapter{Tests, Validation et Resultats}
+\section{Validation fonctionnelle}
+Les scenarios suivants ont ete verifies :
+\begin{itemize}[leftmargin=1.2cm]
+  \item authentification multi-role,
+  \item creation et suivi des mouvements,
+  \item affectation conteneur-navire,
+  \item consultation des KPI en temps reel,
+  \item generation de rapports et exports.
+\end{itemize}
+
+\section{Resultats obtenus}
+Le systeme est operationnel de bout en bout : de la saisie des operations jusqu'a l'analyse decisionnelle. La separation en microservices facilite la maintenance et permet d'etendre progressivement les fonctionnalites.
+
+\chapter{Limites et Perspectives}
+\section{Limites actuelles}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Tests automatises encore perfectibles (cible : plus de couverture).
+  \item Observabilite a renforcer (tracing distribue, dashboards techniques).
+  \item Processus metier avances (workflow d'approbation operationnelle) a etendre.
+\end{itemize}
+
+\section{Ameliorations futures}
+\begin{itemize}[leftmargin=1.2cm]
+  \item CI/CD complet (build, test, qualite, deploiement),
+  \item notifications multi-canaux (email/webhook),
+  \item optimisation analytique avancee (previsions, anomalies),
+  \item consolidation d'un portail client enrichi (self-service complet).
+\end{itemize}
+
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+Ce projet demontre la realisation d'une plateforme logistique portuaire moderne, modulaire et securisee. L'architecture microservices, la gestion fine des roles et l'integration d'un dashboard analytique permettent de repondre aux besoins essentiels d'un terminal. Le travail realise constitue une base solide pour une industrialisation progressive et pour des evolutions vers des usages reellement operationnels.
+
+\appendix
+\chapter{Liens utiles du projet}
+\begin{itemize}[leftmargin=1.2cm]
+  \item Documentation architecture : \texttt{docs/ARCHITECTURE.md}
+  \item Guide dashboard : \texttt{docs/DASHBOARD-GUIDE.md}
+  \item Schema base de donnees : \texttt{docs/DATABASE-SCHEMA.md}
+  \item Commandes de deploiement : \texttt{docs/COMMANDS.md}
+\end{itemize}
+
+\end{document}

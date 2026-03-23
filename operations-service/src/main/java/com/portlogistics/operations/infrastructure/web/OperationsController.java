@@ -96,8 +96,10 @@ public class OperationsController {
     }
 
     @GetMapping("/yard-slots")
-    public ResponseEntity<List<YardSlotResponse>> getYardSlots() {
-        return ResponseEntity.ok(yardSlotService.getAllSlots());
+    public ResponseEntity<List<YardSlotResponse>> getYardSlots(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        return ResponseEntity.ok(yardSlotService.getAllSlots(resolveClientScopeId(role, clientIdHeader)));
     }
 
     @PostMapping("/yard-slots")
@@ -120,8 +122,11 @@ public class OperationsController {
 
     @GetMapping("/containers/search")
     public ResponseEntity<ContainerTrackingResponse> containerSearch(
-            @RequestParam String containerNumber) {
-        return ResponseEntity.ok(containerTrackingService.searchByContainerNumber(containerNumber));
+            @RequestParam String containerNumber,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        return ResponseEntity.ok(containerTrackingService.searchByContainerNumber(
+                containerNumber, resolveClientScopeId(role, clientIdHeader)));
     }
 
     @GetMapping("/movements")
@@ -130,11 +135,14 @@ public class OperationsController {
             @RequestParam(required = false) String to,
             @RequestParam(required = false) String type,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "50") int size) {
+            @RequestParam(defaultValue = "50") int size,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
         Instant fromInst = parseInstant(from);
         Instant toInst = parseInstant(to);
         MovementType movementType = parseMovementType(type);
-        return ResponseEntity.ok(allMovementsService.findAll(fromInst, toInst, movementType, page, size));
+        return ResponseEntity.ok(allMovementsService.findAll(
+                fromInst, toInst, movementType, page, size, resolveClientScopeId(role, clientIdHeader)));
     }
 
     private static Instant parseInstant(String value) {
@@ -202,12 +210,26 @@ public class OperationsController {
             @PathVariable String containerNumber,
             @Valid @RequestBody com.portlogistics.operations.application.dto.UpdateContainerRequest request) {
         terminalOperationsService.updateContainer(containerNumber, request);
-        return ResponseEntity.ok(containerTrackingService.searchByContainerNumber(containerNumber));
+        return ResponseEntity.ok(containerTrackingService.searchByContainerNumber(containerNumber, null));
     }
 
     @DeleteMapping("/containers/{containerNumber}")
     public ResponseEntity<Void> deleteContainer(@PathVariable String containerNumber) {
         terminalOperationsService.deleteContainer(containerNumber);
         return ResponseEntity.noContent().build();
+    }
+
+    private static Long resolveClientScopeId(String role, String clientIdHeader) {
+        if (role == null || !"CLIENT".equalsIgnoreCase(role.trim())) {
+            return null;
+        }
+        if (clientIdHeader == null || clientIdHeader.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(clientIdHeader.trim());
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 }

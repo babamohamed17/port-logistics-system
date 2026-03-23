@@ -39,11 +39,15 @@ public class AuthService {
         if (!user.isApproved()) {
             throw new BadCredentialsException("Account pending approval");
         }
-        String token = jwtUtil.generateToken(user.getUsername(), user.getRole());
+        if ("CLIENT".equalsIgnoreCase(user.getRole()) && user.getOperationsClientId() == null) {
+            throw new BadCredentialsException("Client account not linked to a company");
+        }
+        String token = jwtUtil.generateToken(user.getUsername(), user.getRole(), user.getOperationsClientId());
         LoginResponse response = new LoginResponse();
         response.setToken(token);
         response.setUsername(user.getUsername());
         response.setRole(user.getRole());
+        response.setOperationsClientId(user.getOperationsClientId());
         return response;
     }
 
@@ -65,6 +69,7 @@ public class AuthService {
         LoginResponse response = new LoginResponse();
         response.setUsername(user.getUsername());
         response.setRole(user.getRole());
+        response.setOperationsClientId(user.getOperationsClientId());
         response.setPendingApproval(true);
         // no token: user cannot use the app until admin approves
         return response;
@@ -91,6 +96,7 @@ public class AuthService {
         user.setUsername(request.getUsername().trim());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(role);
+        user.setOperationsClientId("CLIENT".equals(role) ? request.getOperationsClientId() : null);
         user.setApproved(true); // admin-created users are pre-approved
         user = userRepository.save(user);
         return toListItem(user);
@@ -114,6 +120,7 @@ public class AuthService {
             role = user.getRole();
         }
         user.setRole(role);
+        user.setOperationsClientId("CLIENT".equals(role) ? request.getOperationsClientId() : null);
         if (request.getNewPassword() != null && !request.getNewPassword().isBlank()) {
             if (request.getNewPassword().length() < 4) {
                 throw new IllegalArgumentException("Password must be at least 4 characters");
@@ -140,6 +147,7 @@ public class AuthService {
         dto.setUsername(u.getUsername());
         dto.setRole(u.getRole());
         dto.setApproved(u.isApproved());
+        dto.setOperationsClientId(u.getOperationsClientId());
         return dto;
     }
 }

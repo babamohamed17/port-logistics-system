@@ -13,8 +13,12 @@ USE port_logistics_auth;
 SET @pwd = '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG';
 
 -- Ensure approved column exists (auth-service adds it via JPA; for manual runs set it)
-INSERT INTO app_user (username, password_hash, role, approved) VALUES
-('admin',  @pwd, 'ADMIN',  1),
-('agent1', @pwd, 'AGENT',  1),
-('client1', @pwd, 'CLIENT', 1)
-ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = VALUES(role), approved = VALUES(approved);
+INSERT INTO app_user (username, password_hash, role, approved, operations_client_id) VALUES
+('admin',  @pwd, 'ADMIN',  1, NULL),
+('agent1', @pwd, 'AGENT',  1, NULL),
+('client1', @pwd, 'CLIENT', 1, 1)
+ON DUPLICATE KEY UPDATE
+password_hash = VALUES(password_hash),
+role = VALUES(role),
+approved = VALUES(approved),
+operations_client_id = VALUES(operations_client_id);

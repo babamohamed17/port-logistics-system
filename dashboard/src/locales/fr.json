@@ -54,6 +54,20 @@
     "title": "Tableau de bord",
     "subtitle": "KPI terminal, flux, chargement navires et activité en direct (mise à jour en temps réel via SSE)"
   },
+  "quick": {
+    "title": "Actions rapides",
+    "adminSubtitle": "Raccourcis administratifs pour le pilotage quotidien et les validations.",
+    "agentSubtitle": "Raccourcis opérationnels pour accélérer les tâches terrain.",
+    "pendingApprovals": "{{count}} compte(s) en attente d'approbation.",
+    "adminUsers": "Gestion des utilisateurs",
+    "adminClients": "Gestion des clients",
+    "adminVessels": "Gestion des navires",
+    "adminReports": "Rapports",
+    "agentOperations": "Opérations",
+    "agentSearch": "Recherche conteneur",
+    "agentYard": "Emplacements de parc",
+    "agentMovements": "Historique des mouvements"
+  },
   "kpi": {
     "containersInTerminal": "Conteneurs dans le terminal",
     "yardOccupancy": "Taux d'occupation du parc",
@@ -176,6 +190,7 @@
   "movements": {
     "title": "Historique des mouvements",
     "subtitle": "Recherche par conteneur ou liste de tous les mouvements du terminal avec filtres et export",
+    "clientScopedInfo": "Vous voyez uniquement les mouvements liés aux conteneurs de votre entreprise.",
     "searchByContainer": "Recherche par conteneur",
     "allMovements": "Tous les mouvements (terminal)",
     "fromDate": "Date de début",
@@ -190,6 +205,7 @@
   "yard": {
     "title": "Visualisation des emplacements",
     "subtitle": "Grille du terminal : cliquez sur un emplacement pour les détails et les infos conteneur.",
+    "clientScopedInfo": "Vous voyez uniquement les emplacements occupés par les conteneurs de votre entreprise.",
     "yardOccupancy": "Taux d'occupation du parc",
     "occupiedTotal": "{{occupied}} occupés / {{total}} emplacements au total",
     "terminalGrid": "Grille du terminal",
@@ -299,6 +315,8 @@
     "newPassword": "Nouveau mot de passe",
     "newPasswordPlaceholder": "Laisser vide pour conserver le mot de passe actuel",
     "updateSuccess": "Utilisateur mis à jour.",
-    "passwordMin4": "Le mot de passe doit contenir au moins 4 caractères."
+    "passwordMin4": "Le mot de passe doit contenir au moins 4 caractères.",
+    "linkedClient": "Entreprise client liée",
+    "noLinkedClient": "— Aucune entreprise liée —"
   }
 }

@@ -26,33 +26,59 @@ public class DashboardController {
      */
     @GetMapping("/dashboard")
     public ResponseEntity<DashboardKpis> getDashboard(
-            @RequestParam(required = false) Integer days) {
-        return ResponseEntity.ok(kpiService.getDashboard(days));
+            @RequestParam(required = false) Integer days,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        return ResponseEntity.ok(kpiService.getDashboard(days, resolveClientScopeId(role, clientIdHeader)));
     }
 
     @GetMapping("/kpis/containers-inside")
-    public ResponseEntity<ContainersInsideKpi> getContainersInside() {
-        return ResponseEntity.ok(kpiService.getContainersInside());
+    public ResponseEntity<ContainersInsideKpi> getContainersInside(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        return ResponseEntity.ok(kpiService.getContainersInside(resolveClientScopeId(role, clientIdHeader)));
     }
 
     @GetMapping("/kpis/daily-throughput")
     public ResponseEntity<List<DailyThroughputKpi>> getDailyThroughput(
-            @RequestParam(required = false, defaultValue = "30") Integer days) {
-        return ResponseEntity.ok(kpiService.getDailyThroughput(days));
+            @RequestParam(required = false, defaultValue = "30") Integer days,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        return ResponseEntity.ok(kpiService.getDailyThroughput(days, resolveClientScopeId(role, clientIdHeader)));
     }
 
     @GetMapping("/kpis/yard-occupancy")
-    public ResponseEntity<YardOccupancyKpi> getYardOccupancy() {
-        return ResponseEntity.ok(kpiService.getYardOccupancy());
+    public ResponseEntity<YardOccupancyKpi> getYardOccupancy(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        return ResponseEntity.ok(kpiService.getYardOccupancy(resolveClientScopeId(role, clientIdHeader)));
     }
 
     @GetMapping("/kpis/vessel-load-factor")
-    public ResponseEntity<List<VesselLoadFactorKpi>> getVesselLoadFactor() {
-        return ResponseEntity.ok(kpiService.getVesselLoadFactor());
+    public ResponseEntity<List<VesselLoadFactorKpi>> getVesselLoadFactor(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        return ResponseEntity.ok(kpiService.getVesselLoadFactor(resolveClientScopeId(role, clientIdHeader)));
     }
 
     @GetMapping("/kpis/average-dwell-time")
-    public ResponseEntity<AverageDwellTimeKpi> getAverageDwellTime() {
-        return ResponseEntity.ok(kpiService.getAverageDwellTime());
+    public ResponseEntity<AverageDwellTimeKpi> getAverageDwellTime(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        return ResponseEntity.ok(kpiService.getAverageDwellTime(resolveClientScopeId(role, clientIdHeader)));
+    }
+
+    private static Long resolveClientScopeId(String role, String clientIdHeader) {
+        if (role == null || !"CLIENT".equalsIgnoreCase(role.trim())) {
+            return null;
+        }
+        if (clientIdHeader == null || clientIdHeader.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(clientIdHeader.trim());
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 }

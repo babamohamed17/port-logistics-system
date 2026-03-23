@@ -19,14 +19,16 @@ public class JwtUtil {
         this.key = Keys.hmacShaKeyFor(props.getSecret().getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(String username, String role) {
-        return Jwts.builder()
+    public String generateToken(String username, String role, Long operationsClientId) {
+        JwtBuilder builder = Jwts.builder()
                 .subject(username)
                 .claim("role", role)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + props.getExpirationMs()))
-                .signWith(key)
-                .compact();
+                .expiration(new Date(System.currentTimeMillis() + props.getExpirationMs()));
+        if (operationsClientId != null) {
+            builder.claim("clientId", operationsClientId);
+        }
+        return builder.signWith(key).compact();
     }
 
     public Claims parseToken(String token) {

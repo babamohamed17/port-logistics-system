@@ -4,7 +4,6 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
   Grid,
   Paper,
@@ -16,6 +15,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/layout/PageHeader';
 import { TerminalYardVisualization } from '../components/TerminalYardVisualization';
+import { useAuth } from '../context/AuthContext';
 import {
   analyticsApi,
   operationsApi,
@@ -28,6 +28,9 @@ const SLOT_STATUS_OPTIONS = ['FREE', 'BLOCKED', 'MAINTENANCE'] as const;
 
 export function YardSlotPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const role = (user?.role ?? '').toUpperCase();
+  const isClient = role === 'CLIENT';
   const [occupancy, setOccupancy] = useState<YardOccupancyKpi | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -84,11 +87,18 @@ export function YardSlotPage() {
         title={t('yard.title')}
         subtitle={t('yard.subtitle')}
         action={
-          <Button variant="contained" onClick={openAdd} aria-label={t('yard.addSlot')}>
-            {t('yard.addSlot')}
-          </Button>
+          !isClient ? (
+            <Button variant="contained" onClick={openAdd} aria-label={t('yard.addSlot')}>
+              {t('yard.addSlot')}
+            </Button>
+          ) : undefined
         }
       />
+      {isClient && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          {t('yard.clientScopedInfo')}
+        </Alert>
+      )}
       <Grid container spacing={2}>
         <Grid item xs={12} md={4}>
           <Paper variant="outlined" sx={{ p: 2 }}>

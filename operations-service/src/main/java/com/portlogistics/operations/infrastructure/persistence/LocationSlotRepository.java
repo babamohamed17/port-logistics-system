@@ -20,4 +20,13 @@ public interface LocationSlotRepository extends JpaRepository<LocationSlotEntity
 
     @Query("SELECT DISTINCT s FROM LocationSlotEntity s LEFT JOIN FETCH s.currentContainer ORDER BY s.zone, s.stack, s.tier, s.row")
     List<LocationSlotEntity> findAllWithContainer();
+
+    @Query("""
+        SELECT DISTINCT s
+        FROM LocationSlotEntity s
+        JOIN FETCH s.currentContainer c
+        WHERE c.client.id = :clientId
+        ORDER BY s.zone, s.stack, s.tier, s.row
+        """)
+    List<LocationSlotEntity> findAllWithContainerByClientId(Long clientId);
 }

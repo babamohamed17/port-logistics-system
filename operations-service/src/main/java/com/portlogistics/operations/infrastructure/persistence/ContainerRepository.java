@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface ContainerRepository extends JpaRepository<ContainerEntity, Long> {
 
     Optional<ContainerEntity> findByContainerNumber(String containerNumber);
+    Optional<ContainerEntity> findByContainerNumberAndClientId(String containerNumber, Long clientId);
 
     List<ContainerEntity> findByStatus(ContainerStatus status);
 

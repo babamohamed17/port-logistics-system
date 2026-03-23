@@ -27,6 +27,13 @@ public class UserEntity {
     @Column(nullable = false, columnDefinition = "tinyint(1) default 1")
     private boolean approved = true;
 
+    /**
+     * Client linkage in operations-service (client.id).
+     * Used to scope CLIENT users to their own containers/KPIs.
+     */
+    @Column(name = "operations_client_id")
+    private Long operationsClientId;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getUsername() { return username; }
@@ -37,4 +44,6 @@ public class UserEntity {
     public void setRole(String role) { this.role = role; }
     public boolean isApproved() { return approved; }
     public void setApproved(boolean approved) { this.approved = approved; }
+    public Long getOperationsClientId() { return operationsClientId; }
+    public void setOperationsClientId(Long operationsClientId) { this.operationsClientId = operationsClientId; }
 }

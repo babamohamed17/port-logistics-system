@@ -22,36 +22,46 @@ public class KpiService {
         this.kpiRepository = kpiRepository;
     }
 
-    public ContainersInsideKpi getContainersInside() {
-        return kpiRepository.findContainersInside();
+    public ContainersInsideKpi getContainersInside(Long clientScopeId) {
+        return clientScopeId != null
+                ? kpiRepository.findContainersInsideByClient(clientScopeId)
+                : kpiRepository.findContainersInside();
     }
 
-    public List<DailyThroughputKpi> getDailyThroughput(Integer lastDays) {
+    public List<DailyThroughputKpi> getDailyThroughput(Integer lastDays, Long clientScopeId) {
         int days = lastDays != null && lastDays > 0 ? lastDays : DEFAULT_DAILY_THROUGHPUT_DAYS;
-        return kpiRepository.findDailyThroughput(days);
+        return clientScopeId != null
+                ? kpiRepository.findDailyThroughputByClient(clientScopeId, days)
+                : kpiRepository.findDailyThroughput(days);
     }
 
-    public YardOccupancyKpi getYardOccupancy() {
-        return kpiRepository.findYardOccupancy();
+    public YardOccupancyKpi getYardOccupancy(Long clientScopeId) {
+        return clientScopeId != null
+                ? kpiRepository.findYardOccupancyByClient(clientScopeId)
+                : kpiRepository.findYardOccupancy();
     }
 
-    public List<VesselLoadFactorKpi> getVesselLoadFactor() {
-        return kpiRepository.findVesselLoadFactor();
+    public List<VesselLoadFactorKpi> getVesselLoadFactor(Long clientScopeId) {
+        return clientScopeId != null
+                ? kpiRepository.findVesselLoadFactorByClient(clientScopeId)
+                : kpiRepository.findVesselLoadFactor();
     }
 
-    public AverageDwellTimeKpi getAverageDwellTime() {
-        return kpiRepository.findAverageDwellTime();
+    public AverageDwellTimeKpi getAverageDwellTime(Long clientScopeId) {
+        return clientScopeId != null
+                ? kpiRepository.findAverageDwellTimeByClient(clientScopeId)
+                : kpiRepository.findAverageDwellTime();
     }
 
-    public DashboardKpis getDashboard(Integer dailyThroughputDays) {
+    public DashboardKpis getDashboard(Integer dailyThroughputDays, Long clientScopeId) {
         int days = dailyThroughputDays != null && dailyThroughputDays > 0 ? dailyThroughputDays : DEFAULT_DAILY_THROUGHPUT_DAYS;
         try {
             return new DashboardKpis(
-                kpiRepository.findContainersInside(),
-                kpiRepository.findYardOccupancy(),
-                kpiRepository.findAverageDwellTime(),
-                kpiRepository.findDailyThroughput(days),
-                kpiRepository.findVesselLoadFactor()
+                getContainersInside(clientScopeId),
+                getYardOccupancy(clientScopeId),
+                getAverageDwellTime(clientScopeId),
+                getDailyThroughput(days, clientScopeId),
+                getVesselLoadFactor(clientScopeId)
             );
         } catch (DataAccessException e) {
             // DB empty, schema not ready, or SQL error: return zeros so dashboard still loads

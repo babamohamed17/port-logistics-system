@@ -5,6 +5,7 @@ const USER_KEY = 'port_logistics_user';
 export interface AuthUser {
   username: string;
   role: string;
+  operationsClientId?: number | null;
 }
 
 export interface LoginResponse {
@@ -12,6 +13,7 @@ export interface LoginResponse {
   username: string;
   role: string;
   pendingApproval?: boolean;
+  operationsClientId?: number | null;
 }
 
 export interface UserListItem {
@@ -19,12 +21,14 @@ export interface UserListItem {
   username: string;
   role: string;
   approved: boolean;
+  operationsClientId?: number | null;
 }
 
 export interface CreateUserRequest {
   username: string;
   password: string;
   role: string;
+  operationsClientId?: number | null;
 }
 
 export function getStoredToken(): string | null {
@@ -106,6 +110,7 @@ export async function approveUser(id: number): Promise<UserListItem> {
 export interface UpdateUserRequest {
   role: string;
   newPassword?: string;
+  operationsClientId?: number | null;
 }
 
 export async function updateUser(id: number, req: UpdateUserRequest): Promise<UserListItem> {

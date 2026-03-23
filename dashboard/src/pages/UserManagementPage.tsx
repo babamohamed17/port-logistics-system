@@ -28,11 +28,13 @@ import { useAuth } from '../context/AuthContext';
 import { createUser, listUsers, approveUser, deleteUser, updateUser } from '../api/auth';
 import type { UserListItem, CreateUserRequest, UpdateUserRequest } from '../api/auth';
 import { PageHeader } from '../components/layout/PageHeader';
+import { operationsApi, type ClientResponse } from '../api/client';
 
 const emptyForm = (): CreateUserRequest => ({
   username: '',
   password: '',
   role: 'AGENT',
+  operationsClientId: null,
 });
 
 function roleLabel(role: string, t: (k: string) => string): string {
@@ -67,6 +69,7 @@ export function UserManagementPage() {
   const [editFormError, setEditFormError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [clients, setClients] = useState<ClientResponse[]>([]);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -84,6 +87,7 @@ export function UserManagementPage() {
   useEffect(() => {
     if (!isAuthenticated || !isAdmin) return;
     loadUsers();
+    operationsApi.getClients().then(setClients).catch(() => setClients([]));
   }, [isAuthenticated, isAdmin, loadUsers]);
 
   useEffect(() => {
@@ -111,7 +115,16 @@ export function UserManagementPage() {
     setFormError(null);
     setSaving(true);
     try {
-      await createUser({ username, password: form.password, role: form.role || 'AGENT' });
+      const body: CreateUserRequest = {
+        username,
+        password: form.password,
+        role: form.role || 'AGENT',
+        operationsClientId:
+          (form.role || 'AGENT').toUpperCase() === 'CLIENT'
+            ? (form.operationsClientId ?? null)
+            : null,
+      };
+      await createUser(body);
       setSuccessMessage(t('userManagement.createSuccess'));
       setDialogOpen(false);
       await loadUsers();
@@ -178,6 +191,10 @@ export function UserManagementPage() {
     try {
       const body: UpdateUserRequest = {
         role: editForm.role || 'AGENT',
+        operationsClientId:
+          (editForm.role || 'AGENT').toUpperCase() === 'CLIENT'
+            ? (editUser.operationsClientId ?? null)
+            : null,
         ...(newPassword ? { newPassword } : {}),
       };
       await updateUser(editUser.id, body);
@@ -319,13 +336,38 @@ export function UserManagementPage() {
             <Select
               value={form.role}
               label={t('userManagement.role')}
-              onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  role: e.target.value,
+                  operationsClientId: e.target.value === 'CLIENT' ? f.operationsClientId ?? null : null,
+                }))
+              }
             >
               <MenuItem value="ADMIN">{t('userManagement.roleAdmin')}</MenuItem>
               <MenuItem value="AGENT">{t('userManagement.roleAgent')}</MenuItem>
               <MenuItem value="CLIENT">{t('userManagement.roleClient')}</MenuItem>
             </Select>
           </FormControl>
+          {form.role === 'CLIENT' && (
+            <FormControl fullWidth margin="dense">
+              <InputLabel>{t('userManagement.linkedClient')}</InputLabel>
+              <Select
+                value={form.operationsClientId ?? ''}
+                label={t('userManagement.linkedClient')}
+                onChange={(e) => setForm((f) => ({ ...f, operationsClientId: e.target.value === '' ? null : Number(e.target.value) }))}
+              >
+                <MenuItem value="">
+                  <em>{t('userManagement.noLinkedClient')}</em>
+                </MenuItem>
+                {clients.map((c) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDialogOpen(false)}>{t('common.cancel')}</Button>
@@ -363,6 +405,34 @@ export function UserManagementPage() {
               <MenuItem value="CLIENT">{t('userManagement.roleClient')}</MenuItem>
             </Select>
           </FormControl>
+          {editForm.role === 'CLIENT' && (
+            <FormControl fullWidth margin="dense">
+              <InputLabel>{t('userManagement.linkedClient')}</InputLabel>
+              <Select
+                value={editUser?.operationsClientId ?? ''}
+                label={t('userManagement.linkedClient')}
+                onChange={(e) =>
+                  setEditUser((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          operationsClientId: e.target.value === '' ? null : Number(e.target.value),
+                        }
+                      : prev
+                  )
+                }
+              >
+                <MenuItem value="">
+                  <em>{t('userManagement.noLinkedClient')}</em>
+                </MenuItem>
+                {clients.map((c) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
           <TextField
             margin="dense"
             label={t('userManagement.newPassword')}

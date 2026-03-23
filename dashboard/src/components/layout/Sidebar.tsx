@@ -93,8 +93,8 @@ function ReportIcon() {
   );
 }
 
-/** Routes that only ADMIN and AGENT can see; CLIENT cannot. */
-const WRITE_ONLY_PATHS = ['/operations', '/clients', '/vessel-management'];
+/** Strict client portal: client can only see yard and movement history. */
+const CLIENT_ALLOWED_PATHS = ['/yard', '/movements'];
 
 const navItems: { path: string; labelKey: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: <DashboardIcon /> },
@@ -122,7 +122,7 @@ export function Sidebar() {
   const isAdmin = role === 'ADMIN';
   const visibleItems = navItems.filter((item) => {
     if (item.adminOnly) return isAdmin;
-    if (isClient) return !WRITE_ONLY_PATHS.includes(item.path);
+    if (isClient) return CLIENT_ALLOWED_PATHS.includes(item.path);
     return true;
   });
 
