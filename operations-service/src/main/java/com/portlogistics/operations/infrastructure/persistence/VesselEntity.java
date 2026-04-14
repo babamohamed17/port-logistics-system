@@ -52,6 +52,15 @@ public class VesselEntity extends AuditableEntity {
     @Column(name = "atd")
     private Instant atd;
 
+    @Column(name = "last_eta_predicted_hours")
+    private Double lastEtaPredictedHours;
+
+    @Column(name = "last_eta_confidence_score")
+    private Double lastEtaConfidenceScore;
+
+    @Column(name = "last_eta_predicted_at")
+    private Instant lastEtaPredictedAt;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
@@ -135,6 +144,30 @@ public class VesselEntity extends AuditableEntity {
 
     public void setAtd(Instant atd) {
         this.atd = atd;
+    }
+
+    public Double getLastEtaPredictedHours() {
+        return lastEtaPredictedHours;
+    }
+
+    public void setLastEtaPredictedHours(Double lastEtaPredictedHours) {
+        this.lastEtaPredictedHours = lastEtaPredictedHours;
+    }
+
+    public Double getLastEtaConfidenceScore() {
+        return lastEtaConfidenceScore;
+    }
+
+    public void setLastEtaConfidenceScore(Double lastEtaConfidenceScore) {
+        this.lastEtaConfidenceScore = lastEtaConfidenceScore;
+    }
+
+    public Instant getLastEtaPredictedAt() {
+        return lastEtaPredictedAt;
+    }
+
+    public void setLastEtaPredictedAt(Instant lastEtaPredictedAt) {
+        this.lastEtaPredictedAt = lastEtaPredictedAt;
     }
 
     public VesselStatus getStatus() {

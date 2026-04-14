@@ -69,6 +69,15 @@ public class ContainerEntity extends AuditableEntity {
     @Column(name = "gated_out_at")
     private Instant gatedOutAt;
 
+    @Column(name = "last_eta_predicted_hours")
+    private Double lastEtaPredictedHours;
+
+    @Column(name = "last_eta_confidence_score")
+    private Double lastEtaConfidenceScore;
+
+    @Column(name = "last_eta_predicted_at")
+    private Instant lastEtaPredictedAt;
+
     public Long getId() {
         return id;
     }
@@ -163,5 +172,29 @@ public class ContainerEntity extends AuditableEntity {
 
     public void setGatedOutAt(Instant gatedOutAt) {
         this.gatedOutAt = gatedOutAt;
+    }
+
+    public Double getLastEtaPredictedHours() {
+        return lastEtaPredictedHours;
+    }
+
+    public void setLastEtaPredictedHours(Double lastEtaPredictedHours) {
+        this.lastEtaPredictedHours = lastEtaPredictedHours;
+    }
+
+    public Double getLastEtaConfidenceScore() {
+        return lastEtaConfidenceScore;
+    }
+
+    public void setLastEtaConfidenceScore(Double lastEtaConfidenceScore) {
+        this.lastEtaConfidenceScore = lastEtaConfidenceScore;
+    }
+
+    public Instant getLastEtaPredictedAt() {
+        return lastEtaPredictedAt;
+    }
+
+    public void setLastEtaPredictedAt(Instant lastEtaPredictedAt) {
+        this.lastEtaPredictedAt = lastEtaPredictedAt;
     }
 }

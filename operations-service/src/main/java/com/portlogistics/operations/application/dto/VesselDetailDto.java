@@ -12,6 +12,9 @@ public class VesselDetailDto extends VesselListItemDto {
     private Instant ata;
     private Instant etd;
     private Instant atd;
+    private Double lastEtaPredictedHours;
+    private Double lastEtaConfidenceScore;
+    private Instant lastEtaPredictedAt;
 
     public String getBerthId() { return berthId; }
     public void setBerthId(String berthId) { this.berthId = berthId; }
@@ -23,4 +26,10 @@ public class VesselDetailDto extends VesselListItemDto {
     public void setEtd(Instant etd) { this.etd = etd; }
     public Instant getAtd() { return atd; }
     public void setAtd(Instant atd) { this.atd = atd; }
+    public Double getLastEtaPredictedHours() { return lastEtaPredictedHours; }
+    public void setLastEtaPredictedHours(Double lastEtaPredictedHours) { this.lastEtaPredictedHours = lastEtaPredictedHours; }
+    public Double getLastEtaConfidenceScore() { return lastEtaConfidenceScore; }
+    public void setLastEtaConfidenceScore(Double lastEtaConfidenceScore) { this.lastEtaConfidenceScore = lastEtaConfidenceScore; }
+    public Instant getLastEtaPredictedAt() { return lastEtaPredictedAt; }
+    public void setLastEtaPredictedAt(Instant lastEtaPredictedAt) { this.lastEtaPredictedAt = lastEtaPredictedAt; }
 }

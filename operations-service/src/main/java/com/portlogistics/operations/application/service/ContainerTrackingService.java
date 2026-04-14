@@ -54,6 +54,9 @@ public class ContainerTrackingService {
         }
         response.setReceivedAt(container.getReceivedAt());
         response.setGatedOutAt(container.getGatedOutAt());
+        response.setLastEtaPredictedHours(container.getLastEtaPredictedHours());
+        response.setLastEtaConfidenceScore(container.getLastEtaConfidenceScore());
+        response.setLastEtaPredictedAt(container.getLastEtaPredictedAt());
         if (container.getCurrentLocationSlot() != null) {
             response.setCurrentSlotCode(container.getCurrentLocationSlot().getSlotCode());
         }

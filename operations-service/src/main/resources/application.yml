@@ -50,3 +50,9 @@ portlogistics:
     repair-orphan-slot-fks: true
   ai-eta:
     base-url: ${AI_ETA_BASE_URL:http://localhost:8090}
+    auto-hook:
+      enabled: ${AI_ETA_AUTO_HOOK_ENABLED:true}
+      default-distance-km: ${AI_ETA_AUTO_HOOK_DISTANCE_KM:1200}
+      default-speed-kmh: ${AI_ETA_AUTO_HOOK_SPEED_KMH:30}
+      default-weather: ${AI_ETA_AUTO_HOOK_WEATHER:calm}
+      default-traffic: ${AI_ETA_AUTO_HOOK_TRAFFIC:medium}

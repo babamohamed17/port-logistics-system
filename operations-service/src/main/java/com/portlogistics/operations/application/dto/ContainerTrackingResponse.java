@@ -21,6 +21,9 @@ public class ContainerTrackingResponse {
     private String currentSlotCode;
     private Instant receivedAt;
     private Instant gatedOutAt;
+    private Double lastEtaPredictedHours;
+    private Double lastEtaConfidenceScore;
+    private Instant lastEtaPredictedAt;
     private List<MovementItem> movements;
 
     public Long getContainerId() {
@@ -98,6 +101,30 @@ public class ContainerTrackingResponse {
 
     public void setGatedOutAt(Instant gatedOutAt) {
         this.gatedOutAt = gatedOutAt;
+    }
+
+    public Double getLastEtaPredictedHours() {
+        return lastEtaPredictedHours;
+    }
+
+    public void setLastEtaPredictedHours(Double lastEtaPredictedHours) {
+        this.lastEtaPredictedHours = lastEtaPredictedHours;
+    }
+
+    public Double getLastEtaConfidenceScore() {
+        return lastEtaConfidenceScore;
+    }
+
+    public void setLastEtaConfidenceScore(Double lastEtaConfidenceScore) {
+        this.lastEtaConfidenceScore = lastEtaConfidenceScore;
+    }
+
+    public Instant getLastEtaPredictedAt() {
+        return lastEtaPredictedAt;
+    }
+
+    public void setLastEtaPredictedAt(Instant lastEtaPredictedAt) {
+        this.lastEtaPredictedAt = lastEtaPredictedAt;
     }
 
     public List<MovementItem> getMovements() {

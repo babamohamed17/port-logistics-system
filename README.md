@@ -182,6 +182,7 @@ Via gateway: `POST http://localhost:8080/api/operations/gate-in` (body: JSON, se
 - Direct AI service endpoint: `POST http://localhost:8090/predict-eta`
 - Gateway route endpoint: `POST http://localhost:8080/api/eta/predict-eta`
 - Operations proxy endpoint (authenticated): `POST http://localhost:8080/api/operations/eta/predict-eta`
+- Auto ETA hook in operations flow: `POST /api/operations/assign-container-to-vessel` now enriches response with optional `etaPredictedHours`, `etaConfidenceScore`, and `etaAutoTriggered` (mock inputs configurable via `AI_ETA_AUTO_HOOK_*` env vars). The hook also stores the latest ETA snapshot on both vessel and container details (`lastEtaPredictedHours`, `lastEtaConfidenceScore`, `lastEtaPredictedAt`).
 
 Example request body:
 

@@ -13,6 +13,9 @@ public class AssignContainerToVesselResponse {
     private Long vesselId;
     private AssignmentType assignmentType;
     private AssignmentStatus status;
+    private Boolean etaAutoTriggered;
+    private Double etaPredictedHours;
+    private Double etaConfidenceScore;
 
     public Long getAssignmentId() {
         return assignmentId;
@@ -52,5 +55,29 @@ public class AssignContainerToVesselResponse {
 
     public void setStatus(AssignmentStatus status) {
         this.status = status;
+    }
+
+    public Boolean getEtaAutoTriggered() {
+        return etaAutoTriggered;
+    }
+
+    public void setEtaAutoTriggered(Boolean etaAutoTriggered) {
+        this.etaAutoTriggered = etaAutoTriggered;
+    }
+
+    public Double getEtaPredictedHours() {
+        return etaPredictedHours;
+    }
+
+    public void setEtaPredictedHours(Double etaPredictedHours) {
+        this.etaPredictedHours = etaPredictedHours;
+    }
+
+    public Double getEtaConfidenceScore() {
+        return etaConfidenceScore;
+    }
+
+    public void setEtaConfidenceScore(Double etaConfidenceScore) {
+        this.etaConfidenceScore = etaConfidenceScore;
     }
 }

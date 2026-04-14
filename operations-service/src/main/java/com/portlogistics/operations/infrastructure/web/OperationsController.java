@@ -12,6 +12,7 @@ import com.portlogistics.operations.application.service.GovernancePolicyService;
 import com.portlogistics.operations.application.service.AgentOperationsService;
 import com.portlogistics.operations.application.service.NotificationService;
 import com.portlogistics.operations.application.service.EtaPredictionService;
+import com.portlogistics.operations.application.service.AutoEtaHookService;
 import com.portlogistics.operations.infrastructure.persistence.VesselEntity;
 import com.portlogistics.operations.infrastructure.persistence.VesselRepository;
 import jakarta.validation.Valid;
@@ -47,6 +48,7 @@ public class OperationsController {
     private final AgentOperationsService agentOperationsService;
     private final NotificationService notificationService;
     private final EtaPredictionService etaPredictionService;
+    private final AutoEtaHookService autoEtaHookService;
 
     public OperationsController(TerminalOperationsService terminalOperationsService,
                                 ContainerTrackingService containerTrackingService,
@@ -59,7 +61,8 @@ public class OperationsController {
                                 GovernancePolicyService governancePolicyService,
                                 AgentOperationsService agentOperationsService,
                                 NotificationService notificationService,
-                                EtaPredictionService etaPredictionService) {
+                                EtaPredictionService etaPredictionService,
+                                AutoEtaHookService autoEtaHookService) {
         this.terminalOperationsService = terminalOperationsService;
         this.containerTrackingService = containerTrackingService;
         this.allMovementsService = allMovementsService;
@@ -72,6 +75,7 @@ public class OperationsController {
         this.agentOperationsService = agentOperationsService;
         this.notificationService = notificationService;
         this.etaPredictionService = etaPredictionService;
+        this.autoEtaHookService = autoEtaHookService;
     }
 
     @GetMapping("/vessels")
@@ -368,6 +372,7 @@ public class OperationsController {
     public ResponseEntity<AssignContainerToVesselResponse> assignContainerToVessel(
             @Valid @RequestBody AssignContainerToVesselRequest request) {
         AssignContainerToVesselResponse response = terminalOperationsService.assignContainerToVessel(request);
+        autoEtaHookService.enrichAssignmentWithAutoEta(response);
         eventBroadcaster.broadcast(OperationsEventDto.assign(
                 request.getContainerNumber(),
                 response.getContainerId(),
