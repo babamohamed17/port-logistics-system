@@ -59,7 +59,27 @@
   },
   "dashboard": {
     "title": "لوحة التحكم",
-    "subtitle": "مؤشرات الأداء، التدفق، تحميل السفن والنشاط المباشر (تحديث فوري عبر SSE)"
+    "subtitle": "مؤشرات الأداء، التدفق، تحميل السفن والنشاط المباشر (تحديث فوري عبر SSE)",
+    "etaTitle": "معاينة ETA بالذكاء الاصطناعي",
+    "etaSubtitle": "نموذج غابة عشوائية عبر خدمة العمليات. ETA بالساعات؛ الثقة بين 0 و1 (ليست نسبة مئوية).",
+    "distanceKm": "المسافة (كم)",
+    "speedKmh": "السرعة المتوسطة (كم/س)",
+    "weather": "الطقس",
+    "traffic": "المرور",
+    "weatherCalm": "هادئ",
+    "weatherWindy": "عاصف",
+    "weatherStorm": "عاصفة",
+    "trafficLow": "منخفض",
+    "trafficMedium": "متوسط",
+    "trafficHigh": "مرتفع",
+    "predict": "توقع ETA",
+    "etaHours": "ETA المتوقعة",
+    "confidence": "الثقة",
+    "responseMs": "زمن الاستجابة",
+    "demoCalm": "عرض: هادئ / متوسط",
+    "demoStorm": "عرض: عاصفة / مرور مرتفع",
+    "loginRequired": "سجّل الدخول لاستدعاء واجهة ETA.",
+    "etaInvalidInput": "أدخل مسافة وسرعة موجبتين."
   },
   "quick": {
     "title": "إجراءات سريعة",

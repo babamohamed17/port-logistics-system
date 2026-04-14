@@ -177,6 +177,7 @@ Via gateway: `POST http://localhost:8080/api/operations/gate-in` (body: JSON, se
 
 ### AI ETA prediction integration
 
+- **Assignment report** (dataset rules, Random Forest, metrics, API table, tests, demo scenarios): [`docs/AI-ETA-ASSIGNMENT.md`](docs/AI-ETA-ASSIGNMENT.md)
 - Direct AI service endpoint: `POST http://localhost:8090/predict-eta`
 - Gateway route endpoint: `POST http://localhost:8080/api/eta/predict-eta`
 - Operations proxy endpoint (authenticated): `POST http://localhost:8080/api/operations/eta/predict-eta`

@@ -1,0 +1,14 @@
+# Sample outputs for slides / screenshot substitute
+# Date: 2026-04-14 (local)
+
+## --- PowerShell: gateway + operations (JWT) ---
+# $login = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/auth/login" -ContentType "application/json" -Body (@{username="admin";password="password"} | ConvertTo-Json -Compress)
+# $token = $login.token
+# Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/operations/eta/predict-eta" -Headers @{Authorization="Bearer $token"} -ContentType "application/json" -Body (@{distance=1200;speed=30;weather="calm";traffic="medium"} | ConvertTo-Json -Compress) | ConvertTo-Json -Compress
+
+{"etaPredicted":43.33,"confidenceScore":0.9053}
+
+## --- Direct AI service (localhost:8090), snake_case ---
+# Invoke-RestMethod -Method Post -Uri "http://localhost:8090/predict-eta" -ContentType "application/json" -Body (@{distance=1200;speed=30;weather="calm";traffic="medium"} | ConvertTo-Json -Compress) | ConvertTo-Json -Compress
+
+{"eta_predicted":43.33,"confidence_score":0.9053}

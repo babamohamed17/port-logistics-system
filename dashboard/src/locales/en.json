@@ -59,7 +59,27 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Terminal KPIs, throughput, vessel load, and live activity (updates in real time via SSE)"
+    "subtitle": "Terminal KPIs, throughput, vessel load, and live activity (updates in real time via SSE)",
+    "etaTitle": "AI ETA preview",
+    "etaSubtitle": "Random Forest model via operations service. Predicted ETA is in hours; confidence is 0–1 (not percent).",
+    "distanceKm": "Distance (km)",
+    "speedKmh": "Average speed (km/h)",
+    "weather": "Weather",
+    "traffic": "Traffic",
+    "weatherCalm": "Calm",
+    "weatherWindy": "Windy",
+    "weatherStorm": "Storm",
+    "trafficLow": "Low",
+    "trafficMedium": "Medium",
+    "trafficHigh": "High",
+    "predict": "Predict ETA",
+    "etaHours": "Predicted ETA",
+    "confidence": "Confidence",
+    "responseMs": "Response time",
+    "demoCalm": "Demo: calm / medium",
+    "demoStorm": "Demo: storm / high traffic",
+    "loginRequired": "Log in to call the ETA API.",
+    "etaInvalidInput": "Enter positive distance and speed."
   },
   "quick": {
     "title": "Quick actions",

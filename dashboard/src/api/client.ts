@@ -155,6 +155,11 @@ export const operationsApi = {
     fetchApi<GovernancePolicyDto>('/api/operations/admin/policies'),
   updateGovernancePolicy: (body: GovernancePolicyDto) =>
     fetchApi<GovernancePolicyDto>('/api/operations/admin/policies', { method: 'PUT', body: JSON.stringify(body) }),
+  predictEta: (body: PredictEtaPayload) =>
+    fetchApi<PredictEtaResponse>(
+      '/api/operations/eta/predict-eta',
+      { method: 'POST', body: JSON.stringify(body) }
+    ),
 };
 
 // Types (match backend DTOs)
@@ -515,4 +520,18 @@ export interface MovementsPageResponse {
   totalPages: number;
   size: number;
   number: number;
+}
+
+/** Operations → AI ETA proxy; distance km, speed km/h; weather/traffic lowercase enums. */
+export interface PredictEtaPayload {
+  distance: number;
+  speed: number;
+  weather: string;
+  traffic: string;
+}
+
+/** ETA in hours; confidence in [0, 1] (model agreement, not a percentage). */
+export interface PredictEtaResponse {
+  etaPredicted: number;
+  confidenceScore: number;
 }

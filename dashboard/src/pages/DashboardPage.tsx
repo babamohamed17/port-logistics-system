@@ -10,6 +10,7 @@ import { LiveActivityFeed } from '../components/LiveActivityFeed';
 import { ClientStatsWidget } from '../components/ClientStatsWidget';
 import { RoleQuickActions } from '../components/RoleQuickActions';
 import { DashboardSyncStatus } from '../components/DashboardSyncStatus';
+import { EtaPredictionWidget } from '../components/EtaPredictionWidget';
 
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -48,6 +49,9 @@ export function DashboardPage() {
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} md={6} lg={4}>
           <ClientStatsWidget />
+        </Grid>
+        <Grid item xs={12} md={6} lg={4}>
+          <EtaPredictionWidget />
         </Grid>
       </Grid>
     </>

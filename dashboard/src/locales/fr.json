@@ -59,7 +59,27 @@
   },
   "dashboard": {
     "title": "Tableau de bord",
-    "subtitle": "KPI terminal, flux, chargement navires et activité en direct (mise à jour en temps réel via SSE)"
+    "subtitle": "KPI terminal, flux, chargement navires et activité en direct (mise à jour en temps réel via SSE)",
+    "etaTitle": "Aperçu ETA IA",
+    "etaSubtitle": "Forêt aléatoire via le service opérations. ETA en heures ; confiance entre 0 et 1 (pas un pourcentage).",
+    "distanceKm": "Distance (km)",
+    "speedKmh": "Vitesse moyenne (km/h)",
+    "weather": "Météo",
+    "traffic": "Trafic",
+    "weatherCalm": "Calme",
+    "weatherWindy": "Venteux",
+    "weatherStorm": "Tempête",
+    "trafficLow": "Faible",
+    "trafficMedium": "Moyen",
+    "trafficHigh": "Élevé",
+    "predict": "Prédire l’ETA",
+    "etaHours": "ETA prédite",
+    "confidence": "Confiance",
+    "responseMs": "Temps de réponse",
+    "demoCalm": "Démo : calme / moyen",
+    "demoStorm": "Démo : tempête / trafic élevé",
+    "loginRequired": "Connectez-vous pour appeler l’API ETA.",
+    "etaInvalidInput": "Indiquez une distance et une vitesse positives."
   },
   "quick": {
     "title": "Actions rapides",

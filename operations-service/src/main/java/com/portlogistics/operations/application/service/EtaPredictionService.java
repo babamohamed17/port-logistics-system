@@ -1,5 +1,6 @@
 package com.portlogistics.operations.application.service;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.portlogistics.operations.application.dto.PredictEtaRequestDto;
 import com.portlogistics.operations.application.dto.PredictEtaResponseDto;
 import com.portlogistics.operations.domain.InvalidOperationException;
@@ -48,7 +49,9 @@ public class EtaPredictionService {
     }
 
     private static class AiEtaResponse {
+        @JsonProperty("eta_predicted")
         private Double etaPredicted;
+        @JsonProperty("confidence_score")
         private Double confidenceScore;
 
         public Double getEtaPredicted() {
