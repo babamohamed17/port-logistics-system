@@ -38,6 +38,10 @@ export function VesselSchedulePage() {
     plannedDeparture: toISOLocal(new Date(Date.now() + 86400000)),
     teuCapacity: 500,
     berthId: '',
+    distanceKm: 1200,
+    speedKmh: 30,
+    weather: 'calm',
+    traffic: 'medium',
   });
   const [assignForm, setAssignForm] = useState<AssignContainerToScheduleRequest & { scheduleId: number }>({
     scheduleId: 0,
@@ -65,6 +69,10 @@ export function VesselSchedulePage() {
         plannedDeparture: new Date(createForm.plannedDeparture).toISOString(),
         teuCapacity: createForm.teuCapacity,
         berthId: createForm.berthId || undefined,
+        distanceKm: createForm.distanceKm,
+        speedKmh: createForm.speedKmh,
+        weather: createForm.weather,
+        traffic: createForm.traffic,
       })
       .then(() => {
         setCreateOpen(false);
@@ -77,6 +85,10 @@ export function VesselSchedulePage() {
           plannedDeparture: toISOLocal(new Date(Date.now() + 86400000)),
           teuCapacity: 500,
           berthId: '',
+          distanceKm: 1200,
+          speedKmh: 30,
+          weather: 'calm',
+          traffic: 'medium',
         });
       })
       .catch((e) => setCreateError(e instanceof Error ? e.message : String(e)))
@@ -217,6 +229,50 @@ export function VesselSchedulePage() {
               size="small"
               fullWidth
             />
+            <TextField
+              label={t('dashboard.distanceKm')}
+              type="number"
+              value={createForm.distanceKm}
+              onChange={(e) => setCreateForm((p) => ({ ...p, distanceKm: Number(e.target.value) }))}
+              size="small"
+              fullWidth
+              inputProps={{ min: 1, step: 1 }}
+            />
+            <TextField
+              label={t('dashboard.speedKmh')}
+              type="number"
+              value={createForm.speedKmh}
+              onChange={(e) => setCreateForm((p) => ({ ...p, speedKmh: Number(e.target.value) }))}
+              size="small"
+              fullWidth
+              inputProps={{ min: 1, step: 0.1 }}
+            />
+            <TextField
+              label={t('dashboard.weather')}
+              value={createForm.weather}
+              onChange={(e) => setCreateForm((p) => ({ ...p, weather: e.target.value }))}
+              size="small"
+              select
+              SelectProps={{ native: true }}
+              fullWidth
+            >
+              <option value="calm">{t('dashboard.weatherCalm')}</option>
+              <option value="windy">{t('dashboard.weatherWindy')}</option>
+              <option value="storm">{t('dashboard.weatherStorm')}</option>
+            </TextField>
+            <TextField
+              label={t('dashboard.traffic')}
+              value={createForm.traffic}
+              onChange={(e) => setCreateForm((p) => ({ ...p, traffic: e.target.value }))}
+              size="small"
+              select
+              SelectProps={{ native: true }}
+              fullWidth
+            >
+              <option value="low">{t('dashboard.trafficLow')}</option>
+              <option value="medium">{t('dashboard.trafficMedium')}</option>
+              <option value="high">{t('dashboard.trafficHigh')}</option>
+            </TextField>
             {createError && <Alert severity="error">{createError}</Alert>}
           </Box>
         </DialogContent>

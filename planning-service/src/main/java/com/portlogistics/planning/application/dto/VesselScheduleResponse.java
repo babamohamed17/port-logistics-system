@@ -16,6 +16,14 @@ public class VesselScheduleResponse {
     private Instant plannedDeparture;
     private Integer teuCapacity;
     private String berthId;
+    private Double distanceKm;
+    private Double speedKmh;
+    private String weather;
+    private String traffic;
+    private Double etaPredictedHours;
+    private Double etaConfidenceScore;
+    private Instant etaPredictedAt;
+    private String etaSource;
     private long teuAssigned;
     private double loadPercentage;
     private List<PlannedLoadItem> plannedLoads;
@@ -82,6 +90,70 @@ public class VesselScheduleResponse {
 
     public void setBerthId(String berthId) {
         this.berthId = berthId;
+    }
+
+    public Double getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(Double distanceKm) {
+        this.distanceKm = distanceKm;
+    }
+
+    public Double getSpeedKmh() {
+        return speedKmh;
+    }
+
+    public void setSpeedKmh(Double speedKmh) {
+        this.speedKmh = speedKmh;
+    }
+
+    public String getWeather() {
+        return weather;
+    }
+
+    public void setWeather(String weather) {
+        this.weather = weather;
+    }
+
+    public String getTraffic() {
+        return traffic;
+    }
+
+    public void setTraffic(String traffic) {
+        this.traffic = traffic;
+    }
+
+    public Double getEtaPredictedHours() {
+        return etaPredictedHours;
+    }
+
+    public void setEtaPredictedHours(Double etaPredictedHours) {
+        this.etaPredictedHours = etaPredictedHours;
+    }
+
+    public Double getEtaConfidenceScore() {
+        return etaConfidenceScore;
+    }
+
+    public void setEtaConfidenceScore(Double etaConfidenceScore) {
+        this.etaConfidenceScore = etaConfidenceScore;
+    }
+
+    public Instant getEtaPredictedAt() {
+        return etaPredictedAt;
+    }
+
+    public void setEtaPredictedAt(Instant etaPredictedAt) {
+        this.etaPredictedAt = etaPredictedAt;
+    }
+
+    public String getEtaSource() {
+        return etaSource;
+    }
+
+    public void setEtaSource(String etaSource) {
+        this.etaSource = etaSource;
     }
 
     public long getTeuAssigned() {

@@ -204,6 +204,14 @@ export interface VesselScheduleResponse {
   plannedDeparture: string;
   teuCapacity: number;
   berthId?: string;
+  distanceKm: number;
+  speedKmh: number;
+  weather: string;
+  traffic: string;
+  etaPredictedHours?: number;
+  etaConfidenceScore?: number;
+  etaPredictedAt?: string;
+  etaSource?: string;
   teuAssigned: number;
   loadPercentage: number;
   plannedLoads: { id: number; containerNumber: string; teu: number }[];
@@ -363,6 +371,10 @@ export interface VesselScheduleRequest {
   plannedDeparture: string;
   teuCapacity: number;
   berthId?: string;
+  distanceKm: number;
+  speedKmh: number;
+  weather: string;
+  traffic: string;
 }
 
 export interface AssignContainerToScheduleRequest {

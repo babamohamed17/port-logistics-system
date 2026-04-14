@@ -55,6 +55,30 @@ public class VesselScheduleEntity extends AuditableEntity {
     @Column(name = "berth_id", length = 32)
     private String berthId;
 
+    @Column(name = "distance_km")
+    private Double distanceKm;
+
+    @Column(name = "speed_kmh")
+    private Double speedKmh;
+
+    @Column(name = "weather", length = 16)
+    private String weather;
+
+    @Column(name = "traffic", length = 16)
+    private String traffic;
+
+    @Column(name = "eta_predicted_hours")
+    private Double etaPredictedHours;
+
+    @Column(name = "eta_confidence_score")
+    private Double etaConfidenceScore;
+
+    @Column(name = "eta_predicted_at")
+    private Instant etaPredictedAt;
+
+    @Column(name = "eta_source", length = 32)
+    private String etaSource;
+
     public Long getId() {
         return id;
     }
@@ -125,5 +149,69 @@ public class VesselScheduleEntity extends AuditableEntity {
 
     public void setBerthId(String berthId) {
         this.berthId = berthId;
+    }
+
+    public Double getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(Double distanceKm) {
+        this.distanceKm = distanceKm;
+    }
+
+    public Double getSpeedKmh() {
+        return speedKmh;
+    }
+
+    public void setSpeedKmh(Double speedKmh) {
+        this.speedKmh = speedKmh;
+    }
+
+    public String getWeather() {
+        return weather;
+    }
+
+    public void setWeather(String weather) {
+        this.weather = weather;
+    }
+
+    public String getTraffic() {
+        return traffic;
+    }
+
+    public void setTraffic(String traffic) {
+        this.traffic = traffic;
+    }
+
+    public Double getEtaPredictedHours() {
+        return etaPredictedHours;
+    }
+
+    public void setEtaPredictedHours(Double etaPredictedHours) {
+        this.etaPredictedHours = etaPredictedHours;
+    }
+
+    public Double getEtaConfidenceScore() {
+        return etaConfidenceScore;
+    }
+
+    public void setEtaConfidenceScore(Double etaConfidenceScore) {
+        this.etaConfidenceScore = etaConfidenceScore;
+    }
+
+    public Instant getEtaPredictedAt() {
+        return etaPredictedAt;
+    }
+
+    public void setEtaPredictedAt(Instant etaPredictedAt) {
+        this.etaPredictedAt = etaPredictedAt;
+    }
+
+    public String getEtaSource() {
+        return etaSource;
+    }
+
+    public void setEtaSource(String etaSource) {
+        this.etaSource = etaSource;
     }
 }

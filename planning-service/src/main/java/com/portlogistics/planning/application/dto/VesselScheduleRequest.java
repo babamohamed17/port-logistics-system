@@ -32,6 +32,20 @@ public class VesselScheduleRequest {
 
     private String berthId;
 
+    @NotNull(message = "distanceKm is required")
+    @Positive(message = "distanceKm must be positive")
+    private Double distanceKm;
+
+    @NotNull(message = "speedKmh is required")
+    @Positive(message = "speedKmh must be positive")
+    private Double speedKmh;
+
+    @NotBlank(message = "weather is required")
+    private String weather;
+
+    @NotBlank(message = "traffic is required")
+    private String traffic;
+
     public String getVesselName() {
         return vesselName;
     }
@@ -86,5 +100,37 @@ public class VesselScheduleRequest {
 
     public void setBerthId(String berthId) {
         this.berthId = berthId;
+    }
+
+    public Double getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(Double distanceKm) {
+        this.distanceKm = distanceKm;
+    }
+
+    public Double getSpeedKmh() {
+        return speedKmh;
+    }
+
+    public void setSpeedKmh(Double speedKmh) {
+        this.speedKmh = speedKmh;
+    }
+
+    public String getWeather() {
+        return weather;
+    }
+
+    public void setWeather(String weather) {
+        this.weather = weather;
+    }
+
+    public String getTraffic() {
+        return traffic;
+    }
+
+    public void setTraffic(String traffic) {
+        this.traffic = traffic;
     }
 }

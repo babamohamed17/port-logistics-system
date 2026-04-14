@@ -43,3 +43,7 @@ logging:
   level:
     com.portlogistics: INFO
     org.hibernate.SQL: DEBUG
+
+portlogistics:
+  ai-eta:
+    base-url: ${AI_ETA_BASE_URL:http://localhost:8090}

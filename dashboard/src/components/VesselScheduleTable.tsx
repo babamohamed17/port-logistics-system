@@ -73,6 +73,9 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
               <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }} align="right">
                 {t('vesselScheduleTable.teu')}
               </TableCell>
+              <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }} align="right">
+                {t('dashboard.etaHours')}
+              </TableCell>
               {(onAssign || onUnassign) && (
                 <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>{t('vesselScheduleTable.actions')}</TableCell>
               )}
@@ -81,11 +84,11 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={(onAssign || onUnassign) ? 7 : 6}>Loading...</TableCell>
+                <TableCell colSpan={(onAssign || onUnassign) ? 8 : 7}>Loading...</TableCell>
               </TableRow>
             ) : paginated.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={(onAssign || onUnassign) ? 7 : 6}>
+                <TableCell colSpan={(onAssign || onUnassign) ? 8 : 7}>
                   {schedules.length === 0 ? t('vesselScheduleTable.noSchedules') : t('common.noData')}
                 </TableCell>
               </TableRow>
@@ -109,6 +112,9 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
                   </TableCell>
                   <TableCell align="right" sx={{ fontFamily: 'monospace' }}>
                     {s.teuAssigned} / {s.teuCapacity}
+                  </TableCell>
+                  <TableCell align="right" sx={{ fontFamily: 'monospace' }}>
+                    {s.etaPredictedHours != null ? `${s.etaPredictedHours.toFixed(2)} h` : '—'}
                   </TableCell>
                   {(onAssign || onUnassign) && (
                     <TableCell>

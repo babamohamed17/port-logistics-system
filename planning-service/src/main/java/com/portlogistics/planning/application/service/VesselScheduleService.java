@@ -9,6 +9,7 @@ import com.portlogistics.planning.infrastructure.persistence.VesselScheduleRepos
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,17 +21,21 @@ public class VesselScheduleService {
 
     private final VesselScheduleRepository vesselScheduleRepository;
     private final PlannedLoadRepository plannedLoadRepository;
+    private final PlanningEtaPredictionService planningEtaPredictionService;
 
     public VesselScheduleService(VesselScheduleRepository vesselScheduleRepository,
-                                 PlannedLoadRepository plannedLoadRepository) {
+                                 PlannedLoadRepository plannedLoadRepository,
+                                 PlanningEtaPredictionService planningEtaPredictionService) {
         this.vesselScheduleRepository = vesselScheduleRepository;
         this.plannedLoadRepository = plannedLoadRepository;
+        this.planningEtaPredictionService = planningEtaPredictionService;
     }
 
     @Transactional
     public VesselScheduleResponse createSchedule(VesselScheduleRequest request) {
         VesselScheduleEntity entity = new VesselScheduleEntity();
         mapRequestToEntity(request, entity);
+        refreshScheduleEta(request, entity);
         entity = vesselScheduleRepository.save(entity);
         return toResponse(entity);
     }
@@ -54,6 +59,7 @@ public class VesselScheduleService {
         VesselScheduleEntity entity = vesselScheduleRepository.findById(id)
                 .orElseThrow(() -> new PlanningException("Vessel schedule not found: " + id));
         mapRequestToEntity(request, entity);
+        refreshScheduleEta(request, entity);
         entity = vesselScheduleRepository.save(entity);
         return toResponse(entity);
     }
@@ -122,6 +128,19 @@ public class VesselScheduleService {
         entity.setPlannedDeparture(request.getPlannedDeparture());
         entity.setTeuCapacity(request.getTeuCapacity());
         entity.setBerthId(request.getBerthId());
+        entity.setDistanceKm(request.getDistanceKm());
+        entity.setSpeedKmh(request.getSpeedKmh());
+        entity.setWeather(request.getWeather() != null ? request.getWeather().trim().toLowerCase() : null);
+        entity.setTraffic(request.getTraffic() != null ? request.getTraffic().trim().toLowerCase() : null);
+    }
+
+    private void refreshScheduleEta(VesselScheduleRequest request, VesselScheduleEntity entity) {
+        planningEtaPredictionService.predict(request).ifPresent(prediction -> {
+            entity.setEtaPredictedHours(prediction.etaPredictedHours());
+            entity.setEtaConfidenceScore(prediction.etaConfidenceScore());
+            entity.setEtaPredictedAt(Instant.now());
+            entity.setEtaSource("SCHEDULE_TRIGGER");
+        });
     }
 
     private VesselScheduleResponse toResponse(VesselScheduleEntity entity) {
@@ -149,6 +168,14 @@ public class VesselScheduleService {
         response.setPlannedDeparture(entity.getPlannedDeparture());
         response.setTeuCapacity(entity.getTeuCapacity());
         response.setBerthId(entity.getBerthId());
+        response.setDistanceKm(entity.getDistanceKm());
+        response.setSpeedKmh(entity.getSpeedKmh());
+        response.setWeather(entity.getWeather());
+        response.setTraffic(entity.getTraffic());
+        response.setEtaPredictedHours(entity.getEtaPredictedHours());
+        response.setEtaConfidenceScore(entity.getEtaConfidenceScore());
+        response.setEtaPredictedAt(entity.getEtaPredictedAt());
+        response.setEtaSource(entity.getEtaSource());
         response.setTeuAssigned(teuAssigned);
         response.setLoadPercentage(loadPct);
         response.setPlannedLoads(loads);
