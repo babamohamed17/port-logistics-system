@@ -39,6 +39,12 @@ spring:
             - Path=/api/analytics/**
           filters:
             - StripPrefix=2
+        - id: ai-eta-service
+          uri: ${ETA_SERVICE_URL:http://localhost:8090}
+          predicates:
+            - Path=/api/eta/**
+          filters:
+            - StripPrefix=2
 
 eureka:
   client:

@@ -11,6 +11,7 @@ import com.portlogistics.operations.application.service.YardSlotService;
 import com.portlogistics.operations.application.service.GovernancePolicyService;
 import com.portlogistics.operations.application.service.AgentOperationsService;
 import com.portlogistics.operations.application.service.NotificationService;
+import com.portlogistics.operations.application.service.EtaPredictionService;
 import com.portlogistics.operations.infrastructure.persistence.VesselEntity;
 import com.portlogistics.operations.infrastructure.persistence.VesselRepository;
 import jakarta.validation.Valid;
@@ -45,6 +46,7 @@ public class OperationsController {
     private final GovernancePolicyService governancePolicyService;
     private final AgentOperationsService agentOperationsService;
     private final NotificationService notificationService;
+    private final EtaPredictionService etaPredictionService;
 
     public OperationsController(TerminalOperationsService terminalOperationsService,
                                 ContainerTrackingService containerTrackingService,
@@ -56,7 +58,8 @@ public class OperationsController {
                                 ClientPortalService clientPortalService,
                                 GovernancePolicyService governancePolicyService,
                                 AgentOperationsService agentOperationsService,
-                                NotificationService notificationService) {
+                                NotificationService notificationService,
+                                EtaPredictionService etaPredictionService) {
         this.terminalOperationsService = terminalOperationsService;
         this.containerTrackingService = containerTrackingService;
         this.allMovementsService = allMovementsService;
@@ -68,6 +71,7 @@ public class OperationsController {
         this.governancePolicyService = governancePolicyService;
         this.agentOperationsService = agentOperationsService;
         this.notificationService = notificationService;
+        this.etaPredictionService = etaPredictionService;
     }
 
     @GetMapping("/vessels")
@@ -159,6 +163,11 @@ public class OperationsController {
         MovementType movementType = parseMovementType(type);
         return ResponseEntity.ok(allMovementsService.findAll(
                 fromInst, toInst, movementType, page, size, resolveClientScopeId(role, clientIdHeader)));
+    }
+
+    @PostMapping("/eta/predict-eta")
+    public ResponseEntity<PredictEtaResponseDto> predictEta(@Valid @RequestBody PredictEtaRequestDto request) {
+        return ResponseEntity.ok(etaPredictionService.predict(request));
     }
 
     @GetMapping("/client/alerts")

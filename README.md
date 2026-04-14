@@ -12,8 +12,13 @@ Production-grade microservices backend for port logistics. Built with Java 17, S
 | operations-service  | 8082 | Port operations execution      |
 | planning-service    | 8083 | Planning & scheduling          |
 | analytics-service   | 8084 | Analytics & reporting          |
+| ai-eta-service      | 8090 | AI ETA prediction API (FastAPI)|
 
 Each service is **independently deployable** and uses **clean architecture** (domain, application, infrastructure layers).  
+The AI ETA microservice exposes:
+- `GET /health`
+- `POST /predict-eta` with payload `{distance, speed, weather, traffic}`.
+
 **Full architecture** (microservices, APIs, databases, communication, frontend, and gaps for a complete demo): **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.  
 **Senior review and production-like improvements** (new pages, API integration, analytics): **[docs/REVIEW-AND-IMPROVEMENTS.md](docs/REVIEW-AND-IMPROVEMENTS.md)**.  
 **Dashboard guide** (what each page shows and how it works): **[docs/DASHBOARD-GUIDE.md](docs/DASHBOARD-GUIDE.md)**.  
@@ -97,6 +102,7 @@ docker-compose up --build
 
 - **Prerequisites**: Docker and Docker Compose.
 - **What runs**: MySQL 8, service-discovery (Eureka), api-gateway, auth-service, operations-service, planning-service, analytics-service. Databases are created automatically (`docker/init/01-create-databases.sql`); JPA uses `ddl-auto: update` so schema is applied on first connect.
+- **What runs**: MySQL 8, service-discovery (Eureka), api-gateway, auth-service, operations-service, planning-service, analytics-service, and `ai-eta-service` (FastAPI). Databases are created automatically (`docker/init/01-create-databases.sql`); JPA uses `ddl-auto: update` so schema is applied on first connect.
 - **Environment**: Copy `.env.example` to `.env` and adjust. Main variable: `MYSQL_ROOT_PASSWORD` (default `root`). All service config is overridden via environment in `docker-compose.yml` (datasource URL with host `mysql`, Eureka URL `http://service-discovery:8761/eureka/`).
 - **Health checks**: Every service and MySQL have a healthcheck. Gateway and app services start only after MySQL and Eureka are healthy.
 - **URLs** (from host): Eureka http://localhost:8761, API http://localhost:8080, MySQL localhost:33060 (override with `MYSQL_PORT` in `.env`).
@@ -168,6 +174,23 @@ All operations create **Movement** records and update container/slot/assignment 
 Via gateway: `POST http://localhost:8080/api/operations/gate-in` (body: JSON, see DTOs in `application.dto`).
 
 **Real-time updates**: After each gate-in, gate-out, move-container, or assign-container-to-vessel, the operations-service broadcasts an event over SSE. The dashboard subscribes to `GET /api/operations/events/stream?token=<JWT>`, refetches KPIs and throughput when events arrive, and shows a live activity feed of container movements.
+
+### AI ETA prediction integration
+
+- Direct AI service endpoint: `POST http://localhost:8090/predict-eta`
+- Gateway route endpoint: `POST http://localhost:8080/api/eta/predict-eta`
+- Operations proxy endpoint (authenticated): `POST http://localhost:8080/api/operations/eta/predict-eta`
+
+Example request body:
+
+```json
+{
+  "distance": 1200,
+  "speed": 30,
+  "weather": "calm",
+  "traffic": "medium"
+}
+```
 
 ## Planning (planning-service)
 

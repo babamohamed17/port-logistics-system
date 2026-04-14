@@ -40,6 +40,7 @@ public class JwtValidationGlobalFilter implements GlobalFilter, Ordered {
     private static final List<String> SKIP_PATHS = List.of(
             "/api/auth/login",
             "/api/auth/register",
+            "/api/eta/health",
             "/actuator",
             "/v3/api-docs",
             "/swagger-ui"

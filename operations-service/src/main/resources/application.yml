@@ -48,3 +48,5 @@ logging:
 portlogistics:
   startup:
     repair-orphan-slot-fks: true
+  ai-eta:
+    base-url: ${AI_ETA_BASE_URL:http://localhost:8090}

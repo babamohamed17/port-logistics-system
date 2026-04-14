@@ -48,6 +48,7 @@ services:
       EUREKA_URI: http://service-discovery:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker
       JWT_SECRET: ${JWT_SECRET:-port-logistics-jwt-secret-change-in-production-min-256-bits}
+      ETA_SERVICE_URL: http://ai-eta-service:8090
     ports:
       - "8080:8080"
     depends_on:
@@ -103,12 +104,15 @@ services:
       EUREKA_URI: http://service-discovery:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      AI_ETA_BASE_URL: http://ai-eta-service:8090
     ports:
       - "8082:8082"
     depends_on:
       mysql:
         condition: service_healthy
       service-discovery:
+        condition: service_healthy
+      ai-eta-service:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8082/actuator/health"]
@@ -171,6 +175,22 @@ services:
       timeout: 5s
       retries: 5
       start_period: 45s
+    networks:
+      - port-logistics
+
+  ai-eta-service:
+    build:
+      context: .
+      dockerfile: ai-eta-service/Dockerfile
+    container_name: port-logistics-ai-eta
+    ports:
+      - "8090:8090"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8090/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
     networks:
       - port-logistics
 

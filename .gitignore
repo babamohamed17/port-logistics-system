@@ -22,6 +22,10 @@ dashboard/node_modules/
 *.log
 logs/
 
+# Python
+__pycache__/
+.pytest_cache/
+
 # OS
 .DS_Store
 Thumbs.db

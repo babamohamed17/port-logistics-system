@@ -77,9 +77,7 @@ public class AgentOperationsService {
         int thresholdHours = policy.getMaxDwellThresholdHours() != null ? policy.getMaxDwellThresholdHours() : 72;
         Instant now = Instant.now();
 
-        return containerRepository.findAll().stream()
-                .filter(c -> c.getReceivedAt() != null)
-                .filter(c -> c.getStatus() != ContainerStatus.GATED_OUT)
+        return containerRepository.findAllWithCurrentSlotForOverdue(ContainerStatus.GATED_OUT).stream()
                 .map(c -> {
                     long dwell = Duration.between(c.getReceivedAt(), now).toHours();
                     if (dwell < thresholdHours) return null;
