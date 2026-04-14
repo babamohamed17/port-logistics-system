@@ -33,6 +33,7 @@ export function RoleQuickActions() {
     if (isAdmin) {
       return [
         { to: '/user-management', label: t('quick.adminUsers') },
+        { to: '/admin-governance', label: t('quick.adminGovernance') },
         { to: '/clients', label: t('quick.adminClients') },
         { to: '/vessel-management', label: t('quick.adminVessels') },
         { to: '/reports', label: t('quick.adminReports') },

@@ -5,11 +5,17 @@ import com.portlogistics.auth.application.dto.LoginRequest;
 import com.portlogistics.auth.application.dto.UpdateUserRequest;
 import com.portlogistics.auth.application.dto.LoginResponse;
 import com.portlogistics.auth.application.dto.RegisterRequest;
+import com.portlogistics.auth.application.dto.RoleChangeAuditItemDto;
 import com.portlogistics.auth.application.dto.UserListItemDto;
+import com.portlogistics.auth.application.dto.PagedResultDto;
 import com.portlogistics.auth.config.JwtUtil;
 import com.portlogistics.auth.infrastructure.persistence.UserEntity;
+import com.portlogistics.auth.infrastructure.persistence.RoleChangeAuditEntity;
+import com.portlogistics.auth.infrastructure.persistence.RoleChangeAuditRepository;
 import com.portlogistics.auth.infrastructure.persistence.UserRepository;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,11 +28,13 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final RoleChangeAuditRepository roleChangeAuditRepository;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, RoleChangeAuditRepository roleChangeAuditRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.roleChangeAuditRepository = roleChangeAuditRepository;
     }
 
     @Transactional(readOnly = true)
@@ -112,9 +120,10 @@ public class AuthService {
     }
 
     @Transactional
-    public UserListItemDto updateUser(Long id, UpdateUserRequest request) {
+    public UserListItemDto updateUser(Long id, UpdateUserRequest request, String changedBy) {
         UserEntity user = userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String previousRole = user.getRole();
         String role = request.getRole() != null ? request.getRole().trim().toUpperCase() : user.getRole();
         if (!"ADMIN".equals(role) && !"AGENT".equals(role) && !"CLIENT".equals(role)) {
             role = user.getRole();
@@ -128,7 +137,54 @@ public class AuthService {
             user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         }
         user = userRepository.save(user);
+        if (previousRole != null && !previousRole.equalsIgnoreCase(user.getRole())) {
+            RoleChangeAuditEntity audit = new RoleChangeAuditEntity();
+            audit.setTargetUserId(user.getId());
+            audit.setTargetUsername(user.getUsername());
+            audit.setFromRole(previousRole);
+            audit.setToRole(user.getRole());
+            audit.setChangedBy(changedBy != null && !changedBy.isBlank() ? changedBy : "admin");
+            roleChangeAuditRepository.save(audit);
+        }
         return toListItem(user);
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResultDto<RoleChangeAuditItemDto> listRoleChangeAudit(String query, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.max(1, Math.min(size, 100));
+        var p = roleChangeAuditRepository.search(query, PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "changedAt")));
+        PagedResultDto<RoleChangeAuditItemDto> result = new PagedResultDto<>();
+        result.setPage(p.getNumber());
+        result.setSize(p.getSize());
+        result.setTotalElements(p.getTotalElements());
+        result.setTotalPages(p.getTotalPages());
+        result.setContent(p.getContent().stream().map(a -> {
+            RoleChangeAuditItemDto dto = new RoleChangeAuditItemDto();
+            dto.setId(a.getId());
+            dto.setTargetUserId(a.getTargetUserId());
+            dto.setTargetUsername(a.getTargetUsername());
+            dto.setFromRole(a.getFromRole());
+            dto.setToRole(a.getToRole());
+            dto.setChangedBy(a.getChangedBy());
+            dto.setChangedAt(a.getChangedAt());
+            return dto;
+        }).toList());
+        return result;
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResultDto<UserListItemDto> listClientMappingIssues(String query, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.max(1, Math.min(size, 100));
+        var p = userRepository.findClientMappingIssues(query, PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.ASC, "username")));
+        PagedResultDto<UserListItemDto> result = new PagedResultDto<>();
+        result.setPage(p.getNumber());
+        result.setSize(p.getSize());
+        result.setTotalElements(p.getTotalElements());
+        result.setTotalPages(p.getTotalPages());
+        result.setContent(p.getContent().stream().map(this::toListItem).toList());
+        return result;
     }
 
     @Transactional

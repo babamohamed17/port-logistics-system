@@ -17,9 +17,11 @@ import java.util.stream.Collectors;
 public class YardSlotService {
 
     private final LocationSlotRepository locationSlotRepository;
+    private final NotificationService notificationService;
 
-    public YardSlotService(LocationSlotRepository locationSlotRepository) {
+    public YardSlotService(LocationSlotRepository locationSlotRepository, NotificationService notificationService) {
         this.locationSlotRepository = locationSlotRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -74,6 +76,15 @@ public class YardSlotService {
         }
         slot.setStatus(newStatus);
         slot = locationSlotRepository.save(slot);
+        if (newStatus == SlotStatus.BLOCKED || newStatus == SlotStatus.MAINTENANCE) {
+            ContainerEntity c = slot.getCurrentContainer();
+            notificationService.notifySlotBlocked(
+                    slot.getSlotCode(),
+                    newStatus.name(),
+                    c != null ? c.getContainerNumber() : null,
+                    c != null && c.getClient() != null ? c.getClient().getId() : null
+            );
+        }
         return toResponse(slot);
     }
 

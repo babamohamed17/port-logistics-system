@@ -13,8 +13,8 @@ interface AuthContextValue {
   token: string | null;
   user: AuthUser | null;
   isAuthenticated: boolean;
-  login: (username: string, password: string) => Promise<void>;
-  register: (username: string, password: string, role?: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<AuthUser>;
+  register: (username: string, password: string, role?: string) => Promise<AuthUser>;
   logout: () => void;
 }
 
@@ -29,9 +29,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!res.token) {
       throw new Error('Login failed');
     }
-    setStoredAuth(res.token, { username: res.username, role: res.role, operationsClientId: res.operationsClientId });
+    const next: AuthUser = {
+      username: res.username,
+      role: res.role,
+      operationsClientId: res.operationsClientId,
+    };
+    setStoredAuth(res.token, next);
     setToken(res.token);
-    setUser({ username: res.username, role: res.role, operationsClientId: res.operationsClientId });
+    setUser(next);
+    return next;
   }, []);
 
   const register = useCallback(async (username: string, password: string, role?: string) => {
@@ -42,9 +48,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!res.token) {
       throw new Error('Account pending approval');
     }
-    setStoredAuth(res.token, { username: res.username, role: res.role, operationsClientId: res.operationsClientId });
+    const next: AuthUser = {
+      username: res.username,
+      role: res.role,
+      operationsClientId: res.operationsClientId,
+    };
+    setStoredAuth(res.token, next);
     setToken(res.token);
-    setUser({ username: res.username, role: res.role, operationsClientId: res.operationsClientId });
+    setUser(next);
+    return next;
   }, []);
 
   const logout = useCallback(() => {

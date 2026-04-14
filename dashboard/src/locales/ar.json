@@ -10,7 +10,14 @@
     "movementHistory": "سجل الحركة",
     "clientManagement": "إدارة العملاء",
     "reports": "التقارير",
-    "userManagement": "إدارة المستخدمين"
+    "userManagement": "إدارة المستخدمين",
+    "clientHome": "واجهة العميل",
+    "clientContainerDetail": "تفاصيل الحاوية",
+    "clientReports": "تقاريري",
+    "clientRequests": "طلبات العميل",
+    "agentQueue": "قائمة انتظار العمليات",
+    "adminGovernance": "حوكمة المشرف",
+    "notifications": "الإشعارات"
   },
   "app": {
     "title": "عمليات الميناء",
@@ -60,6 +67,7 @@
     "agentSubtitle": "اختصارات تشغيلية لتسريع سير العمل الميداني.",
     "pendingApprovals": "{{count}} حساب/حسابات بانتظار الموافقة.",
     "adminUsers": "إدارة المستخدمين",
+    "adminGovernance": "حوكمة المشرف",
     "adminClients": "إدارة العملاء",
     "adminVessels": "إدارة السفن",
     "adminReports": "التقارير",

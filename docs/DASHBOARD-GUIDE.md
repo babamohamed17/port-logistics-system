@@ -79,21 +79,24 @@ Use **admin** to see all pages, including User Management.
 
 | Role    | Who is it for?        | What they see / can do |
 |---------|------------------------|-------------------------|
-| **Admin**  | Port administrator     | All pages. Can **add, edit, delete, and approve users** (User Management). Can do everything an Agent can do. |
-| **Agent**  | Port operator          | All pages **except User Management**. Can run operations (gate-in, gate-out, move containers, assign to vessels), manage clients, vessels, reports. |
-| **Client** | External client (e.g. shipping line) | **Read-only**: Dashboard, Container Management, Vessel Schedule, Yard Slots, Recent Operations, Movement History, Reports. **Cannot** open Operations, Client Management, or Vessel Management. |
+| **Admin**  | Port administrator     | Full staff sidebar: KPI **Dashboard** (`/`), **Agent queue**, **Admin governance**, operations, yard, reports, **User Management**, etc. Can **add, edit, delete, and approve users**. |
+| **Agent**  | Port operator          | Same staff sidebar as Admin **except** **User Management** and **Admin governance**. Can run operations, queue work, vessels, clients, reports. |
+| **Client** | External client (e.g. shipping line) | **Client portal only** (scoped sidebar): **Client home**, container detail search, **My reports**, **Requests**, plus shared read views **Yard**, **Movements**, **Notifications**. Opening `/` while logged in redirects to **`/client-home`**. Clients do **not** see the staff KPI dashboard, Operations, Client Management, Vessel Management, or staff Reports. |
 
-- **User Management** (`/user-management`) appears in the sidebar **only for Admin**.
-- **Operations**, **Client Management**, and **Vessel Management** are **hidden from Client** (they only see the rest).
+- **User Management** (`/user-management`) and **Admin governance** (`/admin-governance`) appear **only for Admin**.
+- **Agent operations queue** (`/agent-queue`) appears for **Admin and Agent**.
+- **Tableau de bord / Dashboard** in the sidebar for staff (Admin, Agent) opens the **KPI overview** at **`/`** — not the same page as **Admin governance**.
 
 ---
 
 ## 4. Layout (same on every page)
 
 - **Left sidebar**  
-  List of pages. Click a name to open that page. The list depends on your role (see above).
+  List of pages. Click a name to open that page. The list depends on your role (see above). The item highlighted as selected matches the **URL path** (e.g. **Dashboard** is only selected on **`/`**, **Admin governance** only on **`/admin-governance`**).
 
 - **Top header**  
+  - **Command bar** (toolbar icon or **Ctrl+K** / **Cmd+K**): quick jump to common pages (and “mark all notifications read” when available).  
+  - **Notifications** (bell): opens the notifications page; badge shows unread count.  
   - **Theme**: switch between light and dark mode.  
   - **Language**: EN (English), FR (French), العربية (Arabic; layout becomes right-to-left).  
   - **Login / Register / Logout**: sign in, create an account (pending approval), or sign out.
@@ -101,18 +104,23 @@ Use **admin** to see all pages, including User Management.
 - **Main area**  
   The current page: title, short description, then content (tables, forms, charts, etc.).
 
+### After login (landing URL)
+
+- If you log in while the app is on **`/`**, **Admin** and **Agent** may be taken to their **role home** (e.g. admin governance or agent queue) once; use the sidebar **Dashboard** / **Tableau de bord** anytime to open the **KPI dashboard** at **`/`**.  
+- **Clients** who open **`/`** are always redirected to **`/client-home`**.
+
 ---
 
 ## 5. Every page, one by one
 
-### Page 1 — Dashboard (home)
+### Page 1 — Dashboard (staff KPI home)
 
 **Path:** `/`  
-**Sidebar:** “Dashboard” or “Tableau de bord”  
-**Who can see it:** Everyone (Admin, Agent, Client).
+**Sidebar:** “Dashboard” or “Tableau de bord” (shown for **Admin** and **Agent**; not in the **Client** menu).  
+**Who can use this URL:** **Admin** and **Agent** see this page at **`/`**. **Clients** are redirected from **`/`** to **`/client-home`** (see client portal pages below).
 
 **What it is:**  
-The main overview: key numbers (KPIs), charts, container search, live activity, vessel schedule summary, and stats by client.
+The **terminal-wide** overview for staff: key numbers (KPIs), charts, container search, live activity, vessel schedule summary, and stats by client. This is **not** the same screen as **Admin governance** (`/admin-governance`).
 
 **What you see:**
 
@@ -130,7 +138,64 @@ View everything; use container search; no forms to submit on this page.
 
 ---
 
-### Page 2 — Operations
+### Page 2 — Agent operations queue
+
+**Path:** `/agent-queue`  
+**Sidebar:** “Agent queue” (or equivalent translation)  
+**Who can see it:** **Admin**, **Agent**. **Not** Client.
+
+**What it is:**  
+Operational worklist: failed/blocked movements, overdue containers, bulk actions (e.g. assign vessel), and exception-resolution helpers where implemented.
+
+**What you can do:**  
+Review queues, run suggested fixes or assignments according to your permissions and API availability.
+
+---
+
+### Page 3 — Admin governance
+
+**Path:** `/admin-governance`  
+**Sidebar:** “Admin governance” / “Gouvernance admin”  
+**Who can see it:** **Admin only.**
+
+**What it is:**  
+Governance and oversight: pending user approvals, client–user mapping checks, role-change audit, cross-terminal KPIs / throughput views, yard policy controls, exports, etc.
+
+**What you can do:**  
+Approve users, inspect mappings, review audit history, adjust policies, export CSV where offered.
+
+---
+
+### Page 4 — Notifications
+
+**Path:** `/notifications`  
+**Sidebar:** “Notifications”  
+**Who can see it:** **Admin**, **Agent**, **Client** (clients have this route in their allowed list).
+
+**What it is:**  
+List of in-app notifications (e.g. slot blocked, operational alerts). Unread count appears on the header bell.
+
+**What you can do:**  
+Read notifications; mark read / mark all read as provided by the UI.
+
+---
+
+### Client portal pages (Client role)
+
+These replace the staff dashboard for day-to-day client use. Paths are under the same app; the sidebar only shows the allowed items.
+
+| Page | Path | Purpose (typical) |
+|------|------|-------------------|
+| **Client home** | `/client-home` | Scoped KPIs, recent movements, alerts for the logged-in client’s operations account. |
+| **Client container detail** | `/client-container-detail` | Look up a container by number: timeline, slot, vessel, status (client-scoped data). |
+| **Client reports** | `/client-reports` | Client-only exports (e.g. CSV/PDF) for their containers. |
+| **Client requests** | `/client-requests` | Create and track requests (e.g. service requests) with status history. |
+
+Clients can also open **Yard** (`/yard`), **Movement history** (`/movements`), and **Notifications** (`/notifications`) where the API enforces **strict isolation** to their linked client.
+
+---
+
+### Page 5 — Operations
 
 **Path:** `/operations`  
 **Sidebar:** “Operations” / “Opérations”  
@@ -152,11 +217,11 @@ Fill and submit any of these forms. Successful actions update the database and a
 
 ---
 
-### Page 3 — Container Management
+### Page 6 — Container Management
 
 **Path:** `/containers`  
 **Sidebar:** “Container Management” / “Gestion des conteneurs”  
-**Who can see it:** Everyone.
+**Who can see it:** **Admin**, **Agent**. (Clients use **Client container detail** instead.)
 
 **What it is:**  
 A dedicated page to **search for a container** by number and see its details and full movement history.
@@ -169,11 +234,11 @@ Type a container number, click Search, then view (and optionally edit/delete) th
 
 ---
 
-### Page 4 — Vessel Schedule
+### Page 7 — Vessel Schedule
 
 **Path:** `/vessels`  
 **Sidebar:** “Vessel Schedule” / “Plan des navires”  
-**Who can see it:** Everyone.
+**Who can see it:** **Admin**, **Agent**.
 
 **What it is:**  
 Manage **vessel schedules** (planned arrival/departure, TEU capacity) and **assign or unassign containers** to a schedule (for loading).
@@ -189,7 +254,7 @@ Manage **vessel schedules** (planned arrival/departure, TEU capacity) and **assi
 
 ---
 
-### Page 5 — Vessel Management
+### Page 8 — Vessel Management
 
 **Path:** `/vessel-management`  
 **Sidebar:** “Vessel Management” / “Gestion des navires”  
@@ -206,11 +271,11 @@ Create new vessels, change vessel data, or remove vessels (if they have no assig
 
 ---
 
-### Page 6 — Yard Slots
+### Page 9 — Yard Slots
 
 **Path:** `/yard`  
 **Sidebar:** “Yard Slots” / “Emplacements de parc”  
-**Who can see it:** Everyone.
+**Who can see it:** **Admin**, **Agent**, **Client** (client view is scoped to their data where the API enforces it).
 
 **What it is:**  
 A **visual map of the yard**: each cell is a slot. Colors show FREE (green), OCCUPIED (orange), or BLOCKED/MAINTENANCE (red).
@@ -224,11 +289,11 @@ Only view and click for details; no create/delete of slots from this page.
 
 ---
 
-### Page 7 — Recent Operations
+### Page 10 — Recent Operations
 
 **Path:** `/activity`  
 **Sidebar:** “Recent Operations” / “Opérations récentes”  
-**Who can see it:** Everyone.
+**Who can see it:** **Admin**, **Agent**.
 
 **What it is:**  
 A **summary of recent activity** built from analytics: how many containers in the terminal, yard occupancy, last days’ throughput (TEU in/out), and vessel load info.
@@ -241,11 +306,11 @@ View only. For **live** operation-by-operation events, use the **Live activity**
 
 ---
 
-### Page 8 — Movement History
+### Page 11 — Movement History
 
 **Path:** `/movements`  
 **Sidebar:** “Movement History” / “Historique des mouvements”  
-**Who can see it:** Everyone.
+**Who can see it:** **Admin**, **Agent**, **Client** (client lists are scoped to their account).
 
 **What it is:**  
 Two ways to look at **movements** (every time a container is gated in/out, moved, or loaded/discharged).
@@ -259,7 +324,7 @@ Search by container; filter and browse all movements; export CSV.
 
 ---
 
-### Page 9 — Client Management
+### Page 12 — Client Management
 
 **Path:** `/clients`  
 **Sidebar:** “Client Management” / “Gestion des clients”  
@@ -278,11 +343,11 @@ Add a client (name, type, contact, status); edit or delete existing clients. You
 
 ---
 
-### Page 10 — Reports
+### Page 13 — Reports
 
 **Path:** `/reports`  
 **Sidebar:** “Reports” / “Rapports”  
-**Who can see it:** Everyone.
+**Who can see it:** **Admin**, **Agent**. (Clients use **`/client-reports`**.)
 
 **What it is:**  
 **Export data** (CSV) and **generate a PDF report** for a chosen period.
@@ -300,7 +365,7 @@ Set dates, then export CSV (movements, clients, vessels) or generate the PDF. Ex
 
 ---
 
-### Page 11 — User Management
+### Page 14 — User Management
 
 **Path:** `/user-management`  
 **Sidebar:** “User Management” / “Gestion des utilisateurs”  
@@ -327,19 +392,28 @@ Manage **user accounts**: list all users, approve pending registrations, **add**
 
 ## 6. Summary table (all pages)
 
-| #  | Page               | Path              | Who can see      | Main purpose |
-|----|--------------------|-------------------|------------------|--------------|
-| 1  | Dashboard          | `/`               | All              | KPIs, charts, container search, live feed, vessel summary, client stats |
-| 2  | Operations         | `/operations`     | Admin, Agent     | Gate in/out, assign to vessel, move container |
-| 3  | Container Management | `/containers`   | All              | Search container, view/edit/delete, movement history |
-| 4  | Vessel Schedule    | `/vessels`        | All              | Create schedules, assign/unassign containers to schedules |
-| 5  | Vessel Management  | `/vessel-management` | Admin, Agent | Add, edit, delete vessels (used in Operations) |
-| 6  | Yard Slots         | `/yard`           | All              | View yard grid and slot details |
-| 7  | Recent Operations  | `/activity`       | All              | Summary of recent activity (analytics) |
-| 8  | Movement History   | `/movements`      | All              | Search by container or list all movements; export CSV |
-| 9  | Client Management  | `/clients`        | Admin, Agent     | Add, edit, delete clients (linked to containers) |
-| 10 | Reports            | `/reports`        | All              | Export CSV (movements, clients, vessels); generate PDF report |
-| 11 | User Management    | `/user-management`| **Admin only**   | List users; add, edit, approve, delete accounts |
+| #  | Page                    | Path                    | Who can see        | Main purpose |
+|----|-------------------------|-------------------------|--------------------|--------------|
+| 1  | Dashboard (staff KPI) | `/`                     | Admin, Agent       | KPIs, charts, container search, live feed, vessel summary, client stats |
+| 2  | Agent operations queue  | `/agent-queue`          | Admin, Agent       | Queues, bulk actions, exception handling |
+| 3  | Admin governance        | `/admin-governance`     | **Admin only**     | Approvals, mapping audit, policies, cross-terminal views |
+| 4  | Notifications           | `/notifications`        | Admin, Agent, Client | In-app alerts; unread badge in header |
+| 5  | Operations              | `/operations`           | Admin, Agent       | Gate in/out, assign to vessel, move container |
+| 6  | Container Management    | `/containers`           | Admin, Agent       | Search container, view/edit/delete, movement history |
+| 7  | Vessel Schedule         | `/vessels`              | Admin, Agent       | Create schedules, assign/unassign containers to schedules |
+| 8  | Vessel Management       | `/vessel-management`    | Admin, Agent       | Add, edit, delete vessels (used in Operations) |
+| 9  | Yard Slots              | `/yard`                 | Admin, Agent, Client | View yard grid and slot details (client-scoped where enforced) |
+| 10 | Recent Operations       | `/activity`             | Admin, Agent       | Summary of recent activity (analytics) |
+| 11 | Movement History       | `/movements`            | Admin, Agent, Client | Search / list movements; export CSV (staff); client-scoped for Client |
+| 12 | Client Management       | `/clients`              | Admin, Agent       | Add, edit, delete clients (linked to containers) |
+| 13 | Reports (staff)         | `/reports`              | Admin, Agent       | Export CSV; PDF report (terminal-wide) |
+| 14 | User Management         | `/user-management`      | **Admin only**     | List users; add, edit, approve, delete accounts |
+| —  | Client home             | `/client-home`          | **Client**         | Client dashboard; `/` redirects here for Client |
+| —  | Client container detail | `/client-container-detail` | **Client**      | Container lookup and timeline (scoped) |
+| —  | Client reports          | `/client-reports`       | **Client**         | Client-only exports |
+| —  | Client requests         | `/client-requests`      | **Client**         | Create and track requests |
+
+**Note:** Clients do **not** use the staff **Container / Vessel / Operations / Reports** pages in the sidebar; their experience is the **Client** rows above plus **Yard**, **Movements**, and **Notifications** where the API scopes data to their account.
 
 ---
 

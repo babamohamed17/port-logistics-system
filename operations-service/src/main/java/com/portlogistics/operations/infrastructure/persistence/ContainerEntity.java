@@ -2,6 +2,8 @@ package com.portlogistics.operations.infrastructure.persistence;
 
 import com.portlogistics.operations.domain.ContainerStatus;
 import jakarta.persistence.*;
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -58,6 +60,7 @@ public class ContainerEntity extends AuditableEntity {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "current_location_slot_id")
+    @NotFound(action = NotFoundAction.IGNORE)
     private LocationSlotEntity currentLocationSlot;
 
     @Column(name = "received_at")

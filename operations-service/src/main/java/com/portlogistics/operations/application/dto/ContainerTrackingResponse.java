@@ -114,6 +114,7 @@ public class ContainerTrackingResponse {
         private String status;
         private String fromSlotCode;
         private String toSlotCode;
+        private String vesselName;
         private Instant completedAt;
 
         public Long getId() { return id; }
@@ -126,6 +127,8 @@ public class ContainerTrackingResponse {
         public void setFromSlotCode(String fromSlotCode) { this.fromSlotCode = fromSlotCode; }
         public String getToSlotCode() { return toSlotCode; }
         public void setToSlotCode(String toSlotCode) { this.toSlotCode = toSlotCode; }
+        public String getVesselName() { return vesselName; }
+        public void setVesselName(String vesselName) { this.vesselName = vesselName; }
         public Instant getCompletedAt() { return completedAt; }
         public void setCompletedAt(Instant completedAt) { this.completedAt = completedAt; }
     }

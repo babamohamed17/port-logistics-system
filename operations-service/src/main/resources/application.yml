@@ -43,3 +43,8 @@ logging:
   level:
     com.portlogistics: INFO
     org.hibernate.SQL: DEBUG
+
+# Set to false to skip startup SQL that NULLs broken current_location_slot_id / movement slot FKs.
+portlogistics:
+  startup:
+    repair-orphan-slot-fks: true

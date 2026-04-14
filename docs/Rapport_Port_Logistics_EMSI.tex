@@ -1,0 +1,655 @@
+% =============================================================================
+% Rapport académique — Port Logistics Platform
+% Structure, style et niveau de détail calqués sur : Rapport_Academique_MEMS.tex
+% Contexte : EMSI | Entreprise : AFRICA CORNER TRADING
+% Équipe : Youssef Zaia, Baba Mohamed | Encadrante : Mme Oumayma Ouedrhiri
+% Compiler depuis le dossier docs/ : pdflatex Rapport_Port_Logistics_EMSI.tex
+% =============================================================================
+\documentclass[a4paper,11pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{hmargin=25mm,vmargin=25mm}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{color}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes,arrows,positioning,fit,calc,decorations.pathmorphing,shapes.geometric,babel}
+
+\definecolor{primaryColor}{RGB}{0, 51, 102}
+\definecolor{secondaryColor}{RGB}{230, 240, 255}
+\definecolor{headerGray}{gray}{0.95}
+\definecolor{codeBackground}{RGB}{245, 245, 245}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryColor,
+    filecolor=magenta,
+    urlcolor=cyan,
+    pdftitle={Rapport Académique - Port Logistics Platform},
+    pdfauthor={Baba Mohamed, Youssef Zaia},
+    pdfsubject={Rapport de Projet - EMSI},
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{codeBackground},
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    captionpos=b,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {ù}{{\`u}}1 {û}{{\^u}}1 {ç}{{\c{c}}}1
+}
+
+\lstdefinestyle{java}{
+    language=Java,
+    keywords={class, public, private, protected, static, final, void, int, String, boolean, return, if, else, for, while, try, catch, throw, new, this, super, extends, implements, import, package},
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+}
+
+\lstdefinestyle{typescript}{
+    language=Java,
+    morekeywords={const, let, interface, type, async, await, export, import, from, true, false, undefined},
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Port Logistics Platform}
+\fancyhead[R]{\small Rapport Académique}
+\fancyfoot[L]{\small \today}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{\small AFRICA CORNER TRADING}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries\color{primaryColor}}
+{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\titleformat{\section}
+{\normalfont\Large\bfseries\color{primaryColor}}
+{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\normalfont\large\bfseries}
+{\thesubsection}{1em}{}
+
+\begin{document}
+
+% --- Page de titre (même logique que MEMS) ---
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+
+    \IfFileExists{logo_emsi.png}{
+        \includegraphics[width=4cm]{logo_emsi.png}\\[1cm]
+    }{
+        \fbox{\parbox{4cm}{\centering\vspace{2cm}\textbf{LOGO\\EMSI}\vspace{2cm}}}\\[1cm]
+        \textit{(Placez le fichier logo\_emsi.png dans le dossier docs/)}
+    }
+
+    {\Large \textbf{École Marocaine des Sciences de l'Ingénieur}}\\[0.3cm]
+    {\large \textbf{(EMSI)}}\\[1.5cm]
+
+    {\Huge \textbf{Port Logistics Platform}}\\[0.5cm]
+    {\Large Plateforme numérique de gestion logistique portuaire pour \textbf{AFRICA CORNER TRADING}}\\[2cm]
+
+    \rule{\linewidth}{0.5mm} \\[0.4cm]
+    {\Huge \bfseries RAPPORT de Projet} \\[0.4cm]
+    \rule{\linewidth}{0.5mm} \\[2cm]
+
+    \begin{minipage}{0.42\textwidth}
+        \begin{flushleft} \large
+            \textbf{Projet :} Port Logistics Platform\\
+            \textbf{Encadrante :} Mme Oumayma Ouedrhiri\\
+            \textbf{Année :} 2025\\
+            \textbf{Durée :} 6 mois\\
+            \textbf{Statut :} En développement
+        \end{flushleft}
+    \end{minipage}
+    \begin{minipage}{0.42\textwidth}
+        \begin{flushright} \large
+            \textbf{Équipe :}\\
+            Youssef Zaia\\
+            Baba Mohamed
+        \end{flushright}
+    \end{minipage}
+
+    \vfill
+
+    {\large \textbf{Technologies utilisées}}\\[0.3cm]
+    \begin{tabular}{ll}
+        Backend : & Spring Boot 3.2.5, Java 17, Spring Cloud 2023.0.1 \\
+        Services : & Eureka, API Gateway, Auth, Operations, Planning, Analytics \\
+        Données : & MySQL 8.0 (bases dédiées par domaine) \\
+        Frontend : & React 19, TypeScript, Vite 7, MUI 6, Recharts \\
+        DevOps : & Docker, Docker Compose, Git \\
+    \end{tabular}
+
+    \vspace*{1cm}
+
+    {\large \today}
+\end{titlepage}
+
+% --- Dédicaces (ton proche du rapport MEMS, formulation au pluriel) ---
+\newpage
+\thispagestyle{empty}
+\chapter*{Dédicaces}
+
+À Toi, Dieu Tout-Puissant, Créateur des cieux et de la terre, source de toute sagesse et de toute intelligence, nous rendons hommage. C'est Toi qui inspires, qui guides et qui fortifies ceux qui T'adorent avec un cœur sincère. Ta lumière éclaire nos pas, et Ton amour infini est le fondement de notre foi et de notre persévérance. Que Ton nom soit exalté à jamais.
+
+À vous, nos géniteurs bien-aimés, qui avez été les piliers de notre existence, nous vous exprimons notre gratitude infinie. Pour vos innombrables sacrifices -- vos prières constantes, votre soutien financier généreux et, surtout, votre amour inconditionnel -- nous ne saurons jamais assez vous remercier. Vous avez cru en nous lorsque nous avons parfois douté de nos propres capacités, et vos encouragements ont été notre force dans les moments difficiles. Que le Seigneur, riche en bonté et en miséricorde, vous accorde une vie longue et prospère, remplie de joie et de sérénité.
+
+Au-delà de ceux qui nous ont donné la vie, nous voulons exprimer notre profonde reconnaissance à toutes les âmes généreuses qui, de près ou de loin, ont contribué à notre parcours. À ces amis, mentors, enseignants et bienfaiteurs qui ont tendu une main secourable, offert des paroles réconfortantes ou partagé leur sagesse, nous vous rendons hommage. Vos gestes, parfois modestes mais toujours sincères, ont illuminé notre chemin et renforcé notre détermination.
+
+C'est grâce à chacun de vous que nous avons pu avancer, étape par étape, vers l'accomplissement des objectifs que nous nous étions fixés. Vous faites partie intégrante de notre réussite, et nous portons chacun de vous dans nos prières et dans nos cœurs. Merci infiniment.
+
+% --- Remerciements ---
+\newpage
+\thispagestyle{empty}
+\chapter*{Remerciements}
+
+Nous exprimons notre sincère gratitude à l'établissement \textbf{E.M.S.I.}, qui a su créer un environnement d'apprentissage exceptionnel, propice à notre développement académique, personnel et professionnel. Bien plus qu'un lieu d'éducation, cet établissement a été un véritable tremplin vers l'excellence et une source d'inspiration continue. Nous sommes reconnaissants pour les valeurs et les outils précieux qu'il nous a transmis, nous préparant aux défis de l'avenir.
+
+Nos chaleureux remerciements vont également à \textbf{AFRICA CORNER TRADING}, dont la vision, l'engagement et la confiance ont offert un cadre concret pour appliquer nos compétences à un projet de logistique et de commerce. Leur ouverture sur l'innovation numérique a été une motivation constante pour repousser nos limites et viser l'excellence.
+
+Nous rendons hommage à nos professeurs, véritables architectes de notre réussite. Leur passion pour l'enseignement, leur expertise et leur dévouement ont joué un rôle clé dans notre progression.
+
+Un remerciement particulier est adressé à \textbf{Mme Oumayma Ouedrhiri}, notre encadrante, dont les conseils, l'écoute et le soutien ont été essentiels à notre parcours. Sa rigueur et son engagement ont marqué notre chemin et renforcé notre détermination.
+
+Grâce à vous tous, nous avons enrichi nos connaissances, développé nos compétences et gagné en confiance. Votre contribution a marqué nos vies et rendu notre passage à l'E.M.S.I. mémorable. Nous vous remercions sincèrement et espérons honorer vos efforts à travers nos réussites futures.
+
+% --- Résumé ---
+\newpage
+\thispagestyle{empty}
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+
+Ce rapport présente le développement de la \textbf{Port Logistics Platform}, une application \textit{full-stack} destinée à digitaliser et à coordonner les opérations logistiques portuaires : enregistrement des mouvements (gate-in, gate-out), gestion des navires et des conteneurs, planification des créneaux en yard, tableaux de bord analytiques et authentification centralisée. Le projet s'inscrit dans le partenariat avec \textbf{AFRICA CORNER TRADING} et répond à un besoin de traçabilité, de visibilité opérationnelle et de réduction des erreurs manuelles dans un environnement terminal.
+
+Le système repose sur une \textbf{architecture microservices} : un \textbf{API Gateway} Spring Cloud Gateway (port 8080) expose une API unifiée ; le \textbf{service-discovery} Eureka (8761) enregistre les instances ; le \textbf{auth-service} (8081) gère les utilisateurs, rôles et jetons \textbf{JWT} avec Spring Security ; l'\textbf{operations-service} (8082) concentre le cœur métier (véhicules, conteneurs, navires, quais, créneaux yard) ; le \textbf{planning-service} (8083) prend en charge la planification ; l'\textbf{analytics-service} (8084) agrège indicateurs et tendances à partir des données opérationnelles. Chaque domaine critique dispose d'une base \textbf{MySQL 8.0} dédiée (\texttt{port\_logistics\_auth}, \texttt{port\_logistics\_operations}, \texttt{port\_logistics\_planning}), conformément au principe de séparation des données en microservices.
+
+Le frontend est une application \textbf{React 19} avec \textbf{TypeScript} et \textbf{Vite 7}, interface \textbf{Material UI (MUI) 6}, graphiques \textbf{Recharts}, internationalisation \textbf{i18next}, et génération de rapports PDF (\textbf{jsPDF}). La communication avec le backend passe par le gateway en \textbf{REST}, avec en-têtes d'authentification Bearer.
+
+Les principaux défis techniques incluent : la cohérence des modèles entre services, la configuration réseau (Docker Compose vs développement local), la sécurisation des routes via le filtre JWT au niveau gateway, la gestion des CORS et la synchronisation des schémas JPA. Ce document détaille l'architecture (figures TikZ), la sécurité, le schéma logique des données, les diagrammes UML (cas d'utilisation, séquences, classes) avec génération \textbf{PlantUML}, une vue d'implémentation par module, les tests envisagés et les perspectives (messagerie événementielle, observabilité, déploiement cloud).
+
+\textbf{Mots-clés :} Logistique portuaire, Microservices, Spring Boot, Spring Cloud, Eureka, API Gateway, JWT, MySQL, React, TypeScript, Vite, Docker, UML, Traçabilité, Terminal container
+
+\newpage
+\thispagestyle{empty}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+This report describes the development of the \textbf{Port Logistics Platform}, a full-stack system for digitizing port-terminal logistics: gate movements, vessels and containers, yard slot planning, analytics dashboards, and centralized authentication. The project is carried out in partnership with \textbf{AFRICA CORNER TRADING} and addresses traceability, operational visibility, and error reduction.
+
+The backend follows a \textbf{microservice architecture}: Spring Cloud \textbf{API Gateway} (8080), \textbf{Eureka} service discovery (8761), \textbf{auth-service} (8081) with \textbf{JWT} and Spring Security, \textbf{operations-service} (8082) for core domain logic, \textbf{planning-service} (8083), and \textbf{analytics-service} (8084). Dedicated \textbf{MySQL 8.0} schemas isolate auth, operations, and planning data.
+
+The frontend is built with \textbf{React 19}, \textbf{TypeScript}, \textbf{Vite 7}, \textbf{MUI 6}, \textbf{Recharts}, \textbf{i18next}, and PDF export via \textbf{jsPDF}. The document covers layered architecture diagrams, security, UML models (PlantUML), implementation notes, testing strategy, and future work (event-driven integration, observability, cloud deployment).
+
+\textbf{Keywords:} Port logistics, Microservices, Spring Boot, Spring Cloud, JWT, MySQL, React, TypeScript, Docker, UML, Traceability
+
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+% =============================================================================
+\chapter{Introduction}
+
+\section{Contexte et motivation}
+
+Les terminaux à conteneurs et les opérateurs logistiques font face à une pression croissante : volumes de fret en hausse, exigence de visibilité en temps réel, conformité douanière et besoin d'optimiser l'occupation des yards et des quais. Les processus reposant sur des tableurs et des échanges informels engendrent des retards, des doublons et une traçabilité insuffisante entre les équipes terrain, le planning et la direction.
+
+La digitalisation des opérations portuaires permet de centraliser les données, d'automatiser les flux d'enregistrement (arrivée/sortie de camions, association conteneur--navire, affectation de créneaux) et d'offrir des indicateurs pour la prise de décision. Les architectures \textbf{microservices}, combinées à des API REST et à une authentification robuste, sont devenues un standard industriel pour ce type de plateforme évolutive.
+
+\section{Problématique}
+
+Les principales problématiques adressées par ce projet sont :
+
+\begin{itemize}
+    \item \textbf{Fragmentation de l'information} : Comment regrouper les données opérationnelles (véhicules, conteneurs, navires, yard) dans une vision cohérente ?
+    \item \textbf{Scalabilité et maintenance} : Comment faire évoluer le système par domaine (auth, opérations, planification, analytics) sans monolithe rigide ?
+    \item \textbf{Sécurité et rôles} : Comment contrôler l'accès aux API selon les profils (administrateur, opérateur, lecteur) ?
+    \item \textbf{Expérience utilisateur} : Comment offrir un tableau de bord web réactif, multilingue et exploitable sur le terrain ?
+    \item \textbf{Interopérabilité} : Comment exposer une API unique via une passerelle tout en conservant des services déployables indépendamment ?
+\end{itemize}
+
+\section{Objectifs du projet}
+
+\subsection{Objectifs fonctionnels}
+
+\begin{itemize}
+    \item Gérer l'authentification, les utilisateurs et les rôles (JWT).
+    \item Enregistrer et suivre les mouvements gate-in / gate-out et l'état des conteneurs.
+    \item Gérer les navires, escales, quais et associations conteneur--navire.
+    \item Planifier et visualiser les créneaux du yard (création, statuts : libre, bloqué, maintenance).
+    \item Fournir des tableaux de bord analytiques (KPI, graphiques, export PDF).
+    \item Proposer une interface web moderne, responsive et internationalisée (FR/EN).
+\end{itemize}
+
+\subsection{Objectifs techniques}
+
+\begin{itemize}
+    \item Mettre en œuvre une architecture microservices avec découverte de services (Eureka) et API Gateway.
+    \item Utiliser Spring Boot 3.2.x et Java 17 pour tous les services backend.
+    \item Isoler les bases MySQL par domaine (auth, operations, planning).
+    \item Garantir des temps de réponse API raisonnables pour le dashboard (< 1 s par requête métier typique en environnement de développement).
+    \item Conteneuriser les services avec Docker Compose pour reproductibilité.
+    \item Structurer le frontend en modules React (pages, composants, client API, i18n).
+\end{itemize}
+
+\subsection{Objectifs de qualité et conformité}
+
+\begin{itemize}
+    \item Appliquer les bonnes pratiques OWASP pour l'authentification (JWT, mots de passe encodés, pas de secrets en clair dans le dépôt).
+    \item Documenter l'architecture et les diagrammes UML pour revue académique et industrielle.
+    \item Préparer l'extension vers TLS en production et journalisation centralisée.
+\end{itemize}
+
+\section{Structure du rapport}
+
+Ce rapport est organisé comme suit :
+
+\begin{itemize}
+    \item \textbf{Chapitre 2} : Présentation de l'entreprise partenaire \textbf{AFRICA CORNER TRADING}.
+    \item \textbf{Chapitre 3} : État de l'art -- systèmes portuaires, microservices, stack retenue.
+    \item \textbf{Chapitre 4} : Architecture et conception du système (vue globale, sécurité, frontend, données).
+    \item \textbf{Chapitre 5} : Diagrammes UML (cas d'utilisation, séquences, classes).
+    \item \textbf{Chapitre 6} : Implémentation technique (modules backend et frontend).
+    \item \textbf{Chapitre 7} : Tests et validation.
+    \item \textbf{Chapitre 8} : Conclusion et perspectives.
+\end{itemize}
+
+% =============================================================================
+\chapter{Présentation de l'entreprise}
+
+\section{Description générale de l'organisme}
+
+\textbf{AFRICA CORNER TRADING} est une structure orientée vers le commerce et la logistique en lien avec les échanges internationaux et le développement économique du continent africain. L'entreprise s'appuie sur des partenariats fournisseurs et clients pour distribuer des biens et services tout en renforçant les chaînes d'approvisionnement.
+
+Dans ce contexte, l'amélioration des processus logistiques portuaires -- réception, stockage temporaire, enlevement des conteneurs, coordination avec les transporteurs -- constitue un levier stratégique. Le projet \textbf{Port Logistics Platform} vise à outiller cette vision par une solution logicielle moderne, évolutive et interopérable.
+
+\section{Structure organisationnelle}
+
+L'organisation repose typiquement sur :
+
+\begin{itemize}
+    \item \textbf{Direction / pilotage} : définition des priorités métier et validation des jalons projet.
+    \item \textbf{Équipes opérationnelles} : gestion du terminal, accueil des camions, suivi des conteneurs et navires.
+    \item \textbf{Support informatique et partenaires techniques} : hébergement, sécurité, intégration avec les futurs systèmes tiers (douane, compagnies maritimes).
+\end{itemize}
+
+\section{Mission et positionnement par rapport au projet}
+
+Le rôle d'AFRICA CORNER TRADING dans ce projet est double :
+
+\begin{itemize}
+    \item Fournir le \textbf{cadre métier} (scénarios gate-in, flux conteneurs, besoins de reporting).
+    \item Servir de \textbf{banc d'essai} pour valider l'ergonomie du dashboard et la pertinence des indicateurs analytiques.
+\end{itemize}
+
+\section{Clients et partenaires}
+
+\subsection{Clients}
+
+Les clients et bénéficiaires incluent les opérateurs du terminal, les transporteurs routiers et les services internes de planification.
+
+\subsection{Partenaires}
+
+Les partenaires peuvent inclure fournisseurs de matériel portuaire, intégrateurs IT et institutions académiques (EMSI) pour l'encadrement pédagogique.
+
+\begin{figure}[h]
+    \centering
+    \IfFileExists{logos_partenaires.png}{
+        \includegraphics[width=0.9\textwidth]{logos_partenaires.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\vspace{2cm}\textbf{LOGOS DES PARTENAIRES}\\[0.5cm]\textit{(Optionnel : insérer logos\_partenaires.png dans docs/)}\vspace{2cm}}}
+    }
+    \caption{Illustration des partenaires (placeholder)}
+    \label{fig:partenaires}
+\end{figure}
+
+% =============================================================================
+\chapter{État de l'art et revue de littérature}
+
+\section{Systèmes d'exploitation portuaire et TOS}
+
+Les \textbf{Terminal Operating Systems (TOS)} et logiciels de gestion portuaire couvrent généralement : planification des quais, gestion du yard, enregistrement des mouvements, facturation et interfaces avec les autorités. Les solutions du marché vont des suites monolithiques historiques aux offres modulaires s'appuyant sur des API et le cloud.
+
+\section{Architecture microservices en logistique}
+
+Les architectures microservices permettent de :
+
+\begin{itemize}
+    \item \textbf{Déployer indépendamment} les composants critiques (authentification vs opérations vs analytics).
+    \item \textbf{Isoler les pannes} : la dégradation d'un service n'entraîne pas l'arrêt complet de la plateforme.
+    \item \textbf{Adapter la montée en charge} service par service selon la charge réelle.
+\end{itemize}
+
+Dans l'écosystème Java, \textbf{Spring Cloud} (Gateway, Netflix Eureka historique toujours utilisé en éducation et en entreprise) facilite la mise en place de ces motifs.
+
+\section{API REST, sécurité et JWT}
+
+Les API REST restent le standard le plus répandu pour les tableaux de bord web et les intégrations B2B. L'authentification par \textbf{JWT} (JSON Web Token) permet un modèle stateless côté gateway, avec validation de signature et contrôle des rôles (\texttt{ROLE\_ADMIN}, \texttt{ROLE\_OPERATOR}, etc.).
+
+\section{Front web moderne}
+
+Les applications \textbf{React} avec \textbf{TypeScript} offrent typage statique, composants réutilisables et écosystème riche (routing, charts, i18n). \textbf{Vite} accélère le cycle de développement grâce au HMR et à un build optimisé.
+
+\section{Conteneurisation}
+
+\textbf{Docker} et \textbf{Docker Compose} standardisent l'environnement d'exécution (JVM, MySQL, variables d'environnement) et préparent un passage vers Kubernetes en production.
+
+% =============================================================================
+\chapter{Architecture et conception du système}
+
+\section{Vue d'ensemble de l'architecture}
+
+La plateforme adopte une architecture microservices avec passerelle unique et registre de services. La figure~\ref{fig:arch_globale_port} résume les flux principaux.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=1.8cm, >=stealth]
+        \node[draw, rectangle, fill=blue!15, minimum width=3.2cm, minimum height=1cm] (fe) {Dashboard\\React + Vite};
+        \node[draw, rectangle, fill=green!20, minimum width=3cm, minimum height=0.9cm, below=of fe] (gw) {API Gateway\\:8080};
+        \node[draw, rectangle, fill=gray!20, minimum width=2.4cm, minimum height=0.8cm, left=1.2cm of gw] (eu) {Eureka\\:8761};
+        \node[draw, rectangle, fill=yellow!20, minimum width=2.2cm, minimum height=0.75cm, below left=1.2cm and 0.2cm of gw] (auth) {auth\\:8081};
+        \node[draw, rectangle, fill=yellow!25, minimum width=2.2cm, minimum height=0.75cm, below=of gw] (ops) {operations\\:8082};
+        \node[draw, rectangle, fill=yellow!20, minimum width=2.2cm, minimum height=0.75cm, below right=1.2cm and 0.2cm of gw] (plan) {planning\\:8083};
+        \node[draw, rectangle, fill=orange!22, minimum width=2.2cm, minimum height=0.75cm, right=0.8cm of plan] (ana) {analytics\\:8084};
+        \node[draw, rectangle, fill=orange!30, minimum width=2.8cm, minimum height=0.85cm, below=2.2cm of ops] (db) {MySQL\\auth / operations / planning};
+        \draw[->] (fe) -- (gw);
+        \draw[->] (gw) -- (auth);
+        \draw[->] (gw) -- (ops);
+        \draw[->] (gw) -- (plan);
+        \draw[->] (gw) -- (ana);
+        \draw[dashed] (auth) -- (eu);
+        \draw[dashed] (ops) -- (eu);
+        \draw[dashed] (plan) -- (eu);
+        \draw[dashed] (ana) -- (eu);
+        \draw[->] (auth) -- (db);
+        \draw[->] (ops) -- (db);
+        \draw[->] (plan) -- (db);
+        \draw[->] (ana) -- (db);
+    \end{tikzpicture}
+    \caption{Architecture globale de la Port Logistics Platform}
+    \label{fig:arch_globale_port}
+\end{figure}
+
+\section{Tableau des services et ports}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Composant} & \textbf{Port} & \textbf{Rôle} \\
+        \midrule
+        service-discovery (Eureka) & 8761 & Enregistrement et découverte des instances \\
+        api-gateway & 8080 & Routage, filtres, point d'entrée unique \\
+        auth-service & 8081 & Utilisateurs, rôles, émission JWT \\
+        operations-service & 8082 & Domaine opérationnel portuaire \\
+        planning-service & 8083 & Planification (créneaux, ressources) \\
+        analytics-service & 8084 & Agrégations et indicateurs \\
+        \bottomrule
+    \end{tabular}
+    \caption{Services Spring Boot et ports par défaut}
+    \label{tab:ports}
+\end{table}
+
+\section{Architecture backend (par service)}
+
+Chaque microservice suit une structure en couches analogue au modèle MEMS / Spring :
+
+\begin{itemize}
+    \item \textbf{Couche web} : \texttt{Controller} REST, validation des requêtes, codes HTTP.
+    \item \textbf{Couche service} : règles métier, transactions, orchestration.
+    \item \textbf{Couche persistance} : \texttt{Repository} Spring Data JPA, entités, migrations implicites (\texttt{ddl-auto}) en développement.
+\end{itemize}
+
+\subsection{Sécurité et JWT}
+
+\begin{itemize}
+    \item Authentification par login/mot de passe ; génération d'un JWT signé.
+    \item Le gateway peut propager le token ou s'appuyer sur un filtre d'authentification pour protéger les routes.
+    \item Mots de passe encodés (BCrypt) côté \texttt{auth-service}.
+\end{itemize}
+
+\subsection{Chiffrement et production}
+
+\begin{itemize}
+    \item \textbf{En transit} : TLS recommandé en production entre clients et gateway.
+    \item \textbf{Configuration} : mots de passe base de données via variables d'environnement (Docker Compose).
+\end{itemize}
+
+\section{Architecture frontend}
+
+\subsection{Couches React}
+
+\begin{itemize}
+    \item \textbf{Pages / routes} : navigation par \texttt{react-router-dom}.
+    \item \textbf{Composants UI} : MUI (DataGrid, formulaires, dialogues).
+    \item \textbf{Client API} : fetch centralisé vers le gateway avec en-tête \texttt{Authorization: Bearer <token>}.
+    \item \textbf{i18n} : fichiers de traduction FR/EN.
+\end{itemize}
+
+\subsection{Patterns}
+
+\begin{itemize}
+    \item \textbf{Séparation présentation / logique} : hooks et services API.
+    \item \textbf{Composition de composants} : visualisation yard, tableaux de bord réutilisables.
+\end{itemize}
+
+\section{Bases de données}
+
+\subsection{Bases logiques}
+
+\begin{itemize}
+    \item \texttt{port\_logistics\_auth} : utilisateurs, rôles, liaisons.
+    \item \texttt{port\_logistics\_operations} : entités opérationnelles (véhicules, conteneurs, navires, quais, yard slots, etc.).
+    \item \texttt{port\_logistics\_planning} : données de planification.
+    \item L'\textbf{analytics-service} interroge typiquement la base operations (lecture) pour calculer statistiques.
+\end{itemize}
+
+\subsection{Principes}
+
+\begin{itemize}
+    \item \textbf{Database per service} : évite le couplage fort et prépare l'autonomie des équipes.
+    \item Indexation des clés étrangères et champs de recherche fréquents pour limiter la latence.
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=1.2cm]
+        \node[draw, cylinder, shape border rotate=90, aspect=0.25, minimum height=1.2cm, fill=blue!10] (a) {MySQL\\auth};
+        \node[draw, cylinder, shape border rotate=90, aspect=0.25, minimum height=1.2cm, fill=green!10, right=of a] (o) {MySQL\\operations};
+        \node[draw, cylinder, shape border rotate=90, aspect=0.25, minimum height=1.2cm, fill=yellow!10, right=of o] (p) {MySQL\\planning};
+    \end{tikzpicture}
+    \caption{Séparation des bases de données par domaine}
+    \label{fig:dbs}
+\end{figure}
+
+% =============================================================================
+\chapter{Diagrammes UML et modélisation}
+
+\section{Diagramme de cas d'utilisation}
+
+Le diagramme présente les acteurs (administrateur, opérateur, lecteur éventuel) et les cas d'utilisation majeurs (authentification, gestion des mouvements, yard, analytics).
+
+\begin{figure}[h]
+    \centering
+    \IfFileExists{diagrams/port/01_use_case.png}{
+        \includegraphics[width=0.95\textwidth]{diagrams/port/01_use_case.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\vspace{3.5cm}\textbf{DIAGRAMME DE CAS D'UTILISATION}\\[0.5cm]
+        \texttt{cd docs}\\
+        \texttt{java -jar plantuml.jar -tpng -o diagrams/port use-case-diagram.puml}\\
+        puis renommer en \texttt{diagrams/port/01\_use\_case.png}\\[0.3cm]
+        \textit{(Voir diagrams/port/README.md)}\vspace{3.5cm}}}
+    }
+    \caption{Diagramme de cas d'utilisation -- Port Logistics Platform}
+    \label{fig:uc_port}
+\end{figure}
+
+\section{Diagramme de séquence -- Authentification}
+
+\begin{figure}[h]
+    \centering
+    \IfFileExists{diagrams/port/02_sequence_login.png}{
+        \includegraphics[width=0.95\textwidth]{diagrams/port/02_sequence_login.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\vspace{3.5cm}\textbf{DIAGRAMME DE SÉQUENCE -- LOGIN / JWT}\\[0.5cm]
+        \texttt{java -jar plantuml.jar -tpng -o diagrams/port sequence-login.puml}\\
+        puis \texttt{02\_sequence\_login.png}\vspace{3.5cm}}}
+    }
+    \caption{Diagramme de séquence -- flux d'authentification}
+    \label{fig:seq_login}
+\end{figure}
+
+\section{Diagramme de séquence -- Gate-in}
+
+\begin{figure}[h]
+    \centering
+    \IfFileExists{diagrams/port/03_sequence_gate_in.png}{
+        \includegraphics[width=0.95\textwidth]{diagrams/port/03_sequence_gate_in.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\vspace{3.5cm}\textbf{DIAGRAMME DE SÉQUENCE -- GATE-IN}\\[0.5cm]
+        \texttt{java -jar plantuml.jar -tpng -o diagrams/port sequence-gate-in.puml}\\
+        puis \texttt{03\_sequence\_gate\_in.png}\vspace{3.5cm}}}
+    }
+    \caption{Diagramme de séquence -- enregistrement gate-in}
+    \label{fig:seq_gate}
+\end{figure}
+
+\section{Diagramme de classes}
+
+\begin{figure}[h]
+    \centering
+    \IfFileExists{diagrams/port/04_class_diagram.png}{
+        \includegraphics[width=0.95\textwidth]{diagrams/port/04_class_diagram.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\vspace{3.5cm}\textbf{DIAGRAMME DE CLASSES}\\[0.5cm]
+        \texttt{java -jar plantuml.jar -tpng -o diagrams/port class-diagram.puml}\\
+        puis \texttt{04\_class\_diagram.png}\vspace{3.5cm}}}
+    }
+    \caption{Diagramme de classes (domaine opérations / vue synthétique)}
+    \label{fig:class_port}
+\end{figure}
+
+% =============================================================================
+\chapter{Implémentation technique}
+
+\section{Environnement et outils}
+
+\begin{itemize}
+    \item \textbf{JDK 17}, \textbf{Maven} multi-modules, \textbf{Node.js} pour le dashboard.
+    \item IDE : IntelliJ IDEA / VS Code ; contrôle de version : Git.
+    \item Conteneurs : \texttt{docker-compose.yml} à la racine du dépôt pour MySQL et services.
+\end{itemize}
+
+\section{Module auth-service}
+
+Responsabilités : création des utilisateurs, attribution des rôles, endpoint de login, émission du JWT. Les entités JPA modélisent utilisateurs et rôles ; Spring Security configure les règles d'accès et le filtre JWT.
+
+\section{Module operations-service}
+
+Cœur métier : gestion des véhicules, conteneurs, navires, quais, événements de gate, créneaux de yard (\textit{yard slots}) avec opérations CRUD et changement de statut. Les contrôleurs exposent des ressources REST cohérentes avec le modèle du frontend.
+
+\section{Module planning-service}
+
+Planification des activités et des ressources associées au terminal ; persistance dans \texttt{port\_logistics\_planning}.
+
+\section{Module analytics-service}
+
+Lecture des données opérationnelles agrégées pour alimenter graphiques (Recharts) et indicateurs du dashboard ; endpoints dédiés au frontend.
+
+\section{API Gateway et Eureka}
+
+Le gateway route les préfixes (\texttt{/api/auth/**}, \texttt{/api/operations/**}, etc.) vers les instances enregistrées sur Eureka. Cela simplifie l'URL côté React (une seule origine API en développement derrière proxy Vite ou URL gateway).
+
+\section{Dashboard React}
+
+Pages typiques : connexion, tableau de bord, entités métier, visualisation yard, analytics, exports PDF. Le thème MUI assure une UI homogène ; \textbf{i18next} permet le basculement de langue.
+
+\begin{lstlisting}[style=typescript, caption={Exemple d'en-tête d'authentification (conceptuel)}, label={lst:auth}]
+const headers = {
+  'Content-Type': 'application/json',
+  Authorization: `Bearer ${token}`,
+};
+await fetch('/api/operations/v1/...', { headers });
+\end{lstlisting}
+
+\section{Déploiement local}
+
+\begin{itemize}
+    \item Démarrer MySQL (ou via Docker Compose).
+    \item Lancer Eureka puis les microservices, puis le gateway.
+    \item Lancer \texttt{npm run dev} dans \texttt{dashboard/} avec proxy vers le gateway si configuré.
+\end{itemize}
+
+% =============================================================================
+\chapter{Tests et validation}
+
+\section{Stratégie de tests}
+
+\begin{itemize}
+    \item \textbf{Tests manuels API} : Postman ou curl sur les endpoints via gateway (login, CRUD yard slots, gate events).
+    \item \textbf{Tests d'intégration} : à renforcer avec \texttt{@SpringBootTest} et Testcontainers pour MySQL.
+    \item \textbf{Tests UI} : scénarios manuels sur le dashboard (login, navigation, filtres, graphiques).
+\end{itemize}
+
+\section{Critères de validation académique}
+
+\begin{itemize}
+    \item Cohérence des diagrammes UML avec le code et les bases.
+    \item Démonstration du flux gate-in et de la gestion des créneaux yard.
+    \item Présence de la sécurité JWT sur les routes protégées.
+\end{itemize}
+
+% =============================================================================
+\chapter{Conclusion et perspectives}
+
+\section{Bilan}
+
+Ce projet a permis de concevoir et d'implémenter une \textbf{plateforme microservices} complète pour la logistique portuaire, en lien avec \textbf{AFRICA CORNER TRADING}, avec un frontend React moderne et des bases de données isolées par domaine. L'architecture est alignée sur les pratiques industrielles (Gateway, Eureka, JWT, Docker).
+
+\section{Perspectives}
+
+\begin{itemize}
+    \item \textbf{Observabilité} : intégration Prometheus, Grafana, tracing OpenTelemetry.
+    \item \textbf{Messaging} : Kafka ou RabbitMQ pour événements métier (gate-in asynchrone, notifications).
+    \item \textbf{Sécurité renforcée} : OAuth2 / OIDC, rotation des clés JWT, politique CORS stricte.
+    \item \textbf{CI/CD} : pipelines GitHub Actions ou GitLab CI pour build, tests et déploiement.
+    \item \textbf{Mobile} : application terrain pour les opérateurs (scan, photos, signature).
+\end{itemize}
+
+\end{document}

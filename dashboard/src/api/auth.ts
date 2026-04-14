@@ -24,6 +24,24 @@ export interface UserListItem {
   operationsClientId?: number | null;
 }
 
+export interface RoleChangeAuditItem {
+  id: number;
+  targetUserId: number;
+  targetUsername: string;
+  fromRole?: string;
+  toRole: string;
+  changedBy: string;
+  changedAt: string;
+}
+
+export interface PagedResult<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
 export interface CreateUserRequest {
   username: string;
   password: string;
@@ -122,6 +140,34 @@ export async function updateUser(id: number, req: UpdateUserRequest): Promise<Us
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || res.statusText || 'Failed to update user');
   return data as UserListItem;
+}
+
+export async function listRoleChangeAudit(params?: { q?: string; page?: number; size?: number }): Promise<PagedResult<RoleChangeAuditItem>> {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.set('q', params.q);
+  sp.set('page', String(params?.page ?? 0));
+  sp.set('size', String(params?.size ?? 20));
+  const res = await fetch(`${API_BASE}/api/auth/admin/users/role-audit?${sp.toString()}`, {
+    method: 'GET',
+    headers: authHeaders(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { error?: string }).error || res.statusText || 'Failed to list role audit');
+  return data as PagedResult<RoleChangeAuditItem>;
+}
+
+export async function listClientMappingIssues(params?: { q?: string; page?: number; size?: number }): Promise<PagedResult<UserListItem>> {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.set('q', params.q);
+  sp.set('page', String(params?.page ?? 0));
+  sp.set('size', String(params?.size ?? 20));
+  const res = await fetch(`${API_BASE}/api/auth/admin/users/mapping-issues?${sp.toString()}`, {
+    method: 'GET',
+    headers: authHeaders(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { error?: string }).error || res.statusText || 'Failed to list mapping issues');
+  return data as PagedResult<UserListItem>;
 }
 
 export async function deleteUser(id: number): Promise<void> {

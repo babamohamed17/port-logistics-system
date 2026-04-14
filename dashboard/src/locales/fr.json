@@ -10,7 +10,14 @@
     "movementHistory": "Historique des mouvements",
     "clientManagement": "Gestion des clients",
     "reports": "Rapports",
-    "userManagement": "Gestion des utilisateurs"
+    "userManagement": "Gestion des utilisateurs",
+    "clientHome": "Accueil client",
+    "clientContainerDetail": "Détail conteneur",
+    "clientReports": "Mes rapports",
+    "clientRequests": "Demandes client",
+    "agentQueue": "File des opérations",
+    "adminGovernance": "Gouvernance admin",
+    "notifications": "Notifications"
   },
   "app": {
     "title": "PORT OPS",
@@ -60,6 +67,7 @@
     "agentSubtitle": "Raccourcis opérationnels pour accélérer les tâches terrain.",
     "pendingApprovals": "{{count}} compte(s) en attente d'approbation.",
     "adminUsers": "Gestion des utilisateurs",
+    "adminGovernance": "Gouvernance admin",
     "adminClients": "Gestion des clients",
     "adminVessels": "Gestion des navires",
     "adminReports": "Rapports",

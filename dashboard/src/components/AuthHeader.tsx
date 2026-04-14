@@ -14,10 +14,14 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { homePathForRole } from '../utils/roleHome';
 
 export function AuthHeader() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { user, isAuthenticated, login, register, logout } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -39,9 +43,12 @@ export function AuthHeader() {
     setError('');
     setLoading(true);
     try {
-      await login(username, password);
+      const u = await login(username, password);
       resetForm();
       setLoginOpen(false);
+      if (location.pathname === '/' || location.pathname === '') {
+        navigate(homePathForRole(u.role), { replace: true });
+      }
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Login failed';
       setError(msg === 'Account pending approval' ? t('auth.pendingApproval') : msg);
@@ -54,9 +61,12 @@ export function AuthHeader() {
     setError('');
     setLoading(true);
     try {
-      await register(username, password, registerRole);
+      const u = await register(username, password, registerRole);
       resetForm();
       setRegisterOpen(false);
+      if (location.pathname === '/' || location.pathname === '') {
+        navigate(homePathForRole(u.role), { replace: true });
+      }
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Registration failed';
       setError(msg === 'Account pending approval' ? t('auth.pendingApproval') : msg);

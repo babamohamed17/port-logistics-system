@@ -4,9 +4,13 @@ import com.portlogistics.operations.application.dto.*;
 import com.portlogistics.operations.application.service.AllMovementsService;
 import com.portlogistics.operations.application.service.ContainerTrackingService;
 import com.portlogistics.operations.application.service.TerminalOperationsService;
+import com.portlogistics.operations.application.service.ClientPortalService;
 import com.portlogistics.operations.application.dto.OperationsEventDto;
 import com.portlogistics.operations.application.service.VesselService;
 import com.portlogistics.operations.application.service.YardSlotService;
+import com.portlogistics.operations.application.service.GovernancePolicyService;
+import com.portlogistics.operations.application.service.AgentOperationsService;
+import com.portlogistics.operations.application.service.NotificationService;
 import com.portlogistics.operations.infrastructure.persistence.VesselEntity;
 import com.portlogistics.operations.infrastructure.persistence.VesselRepository;
 import jakarta.validation.Valid;
@@ -37,6 +41,10 @@ public class OperationsController {
     private final OperationsEventBroadcaster eventBroadcaster;
     private final VesselRepository vesselRepository;
     private final VesselService vesselService;
+    private final ClientPortalService clientPortalService;
+    private final GovernancePolicyService governancePolicyService;
+    private final AgentOperationsService agentOperationsService;
+    private final NotificationService notificationService;
 
     public OperationsController(TerminalOperationsService terminalOperationsService,
                                 ContainerTrackingService containerTrackingService,
@@ -44,7 +52,11 @@ public class OperationsController {
                                 YardSlotService yardSlotService,
                                 OperationsEventBroadcaster eventBroadcaster,
                                 VesselRepository vesselRepository,
-                                VesselService vesselService) {
+                                VesselService vesselService,
+                                ClientPortalService clientPortalService,
+                                GovernancePolicyService governancePolicyService,
+                                AgentOperationsService agentOperationsService,
+                                NotificationService notificationService) {
         this.terminalOperationsService = terminalOperationsService;
         this.containerTrackingService = containerTrackingService;
         this.allMovementsService = allMovementsService;
@@ -52,6 +64,10 @@ public class OperationsController {
         this.eventBroadcaster = eventBroadcaster;
         this.vesselRepository = vesselRepository;
         this.vesselService = vesselService;
+        this.clientPortalService = clientPortalService;
+        this.governancePolicyService = governancePolicyService;
+        this.agentOperationsService = agentOperationsService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("/vessels")
@@ -145,6 +161,172 @@ public class OperationsController {
                 fromInst, toInst, movementType, page, size, resolveClientScopeId(role, clientIdHeader)));
     }
 
+    @GetMapping("/client/alerts")
+    public ResponseEntity<List<ClientAlertDto>> getClientAlerts(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        Long clientId = requireClientScopeId(role, clientIdHeader);
+        return ResponseEntity.ok(clientPortalService.getAlerts(clientId));
+    }
+
+    @PostMapping("/client/requests")
+    public ResponseEntity<ClientRequestDto> createClientRequest(
+            @RequestHeader(value = "X-Auth-Username", required = false) String username,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader,
+            @Valid @RequestBody CreateClientRequestDto request) {
+        Long clientId = requireClientScopeId(role, clientIdHeader);
+        ClientRequestDto created = clientPortalService.createRequest(clientId, username != null ? username : "client", request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping("/client/requests")
+    public ResponseEntity<List<ClientRequestDto>> getClientRequests(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        Long clientId = requireClientScopeId(role, clientIdHeader);
+        return ResponseEntity.ok(clientPortalService.listRequests(clientId));
+    }
+
+    @GetMapping("/client/requests/{id}")
+    public ResponseEntity<ClientRequestDto> getClientRequest(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        Long clientId = requireClientScopeId(role, clientIdHeader);
+        return ResponseEntity.ok(clientPortalService.getRequest(clientId, id));
+    }
+
+    @DeleteMapping("/client/requests/{id}")
+    public ResponseEntity<ClientRequestDto> cancelClientRequest(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Auth-Username", required = false) String username,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        Long clientId = requireClientScopeId(role, clientIdHeader);
+        return ResponseEntity.ok(clientPortalService.cancelRequest(clientId, id, username != null ? username : "client"));
+    }
+
+    @GetMapping("/agent/requests")
+    public ResponseEntity<List<ClientRequestDto>> getAgentRequests(
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        requireAgentOrAdmin(role);
+        return ResponseEntity.ok(clientPortalService.listAllRequests());
+    }
+
+    @PatchMapping("/agent/requests/{id}/status")
+    public ResponseEntity<ClientRequestDto> updateAgentRequestStatus(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Auth-Username", required = false) String username,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody UpdateClientRequestStatusDto body) {
+        requireAgentOrAdmin(role);
+        return ResponseEntity.ok(clientPortalService.updateRequestStatus(id, body, username != null ? username : "agent"));
+    }
+
+    @GetMapping("/agent/operations/issues")
+    public ResponseEntity<List<AgentOperationIssueDto>> getFailedOrBlockedOperations(
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        requireAgentOrAdmin(role);
+        return ResponseEntity.ok(agentOperationsService.getFailedOrBlockedOperations());
+    }
+
+    @GetMapping("/agent/operations/overdue")
+    public ResponseEntity<List<OverdueContainerDto>> getOverdueContainers(
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        requireAgentOrAdmin(role);
+        return ResponseEntity.ok(agentOperationsService.getOverdueContainers());
+    }
+
+    @GetMapping("/agent/operations/relocate-suggestions")
+    public ResponseEntity<List<BulkRelocateSuggestionDto>> getRelocateSuggestions(
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        requireAgentOrAdmin(role);
+        return ResponseEntity.ok(agentOperationsService.getBulkRelocateSuggestions());
+    }
+
+    @PostMapping("/agent/operations/bulk-assign-vessel")
+    public ResponseEntity<BulkAssignVesselResultDto> bulkAssignVessel(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody BulkAssignVesselRequestDto request) {
+        requireAgentOrAdmin(role);
+        return ResponseEntity.ok(agentOperationsService.bulkAssignVessel(request));
+    }
+
+    @PostMapping("/agent/exceptions/slot-conflict/resolve")
+    public ResponseEntity<Void> resolveSlotConflict(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody ResolveSlotConflictRequestDto request) {
+        requireAgentOrAdmin(role);
+        agentOperationsService.resolveSlotConflict(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/agent/exceptions/missing-client-link/resolve")
+    public ResponseEntity<Void> resolveMissingClientLink(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody ResolveMissingClientLinkRequestDto request) {
+        requireAgentOrAdmin(role);
+        agentOperationsService.resolveMissingClientLink(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/agent/exceptions/invalid-movement-state/resolve")
+    public ResponseEntity<Void> resolveInvalidMovementState(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody ResolveInvalidMovementStateRequestDto request) {
+        requireAgentOrAdmin(role);
+        agentOperationsService.resolveInvalidMovementState(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/admin/policies")
+    public ResponseEntity<GovernancePolicyDto> getGovernancePolicy(
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        requireAdmin(role);
+        return ResponseEntity.ok(governancePolicyService.getPolicy());
+    }
+
+    @PutMapping("/admin/policies")
+    public ResponseEntity<GovernancePolicyDto> updateGovernancePolicy(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody GovernancePolicyDto request) {
+        requireAdmin(role);
+        return ResponseEntity.ok(governancePolicyService.updatePolicy(request));
+    }
+
+    @GetMapping("/notifications")
+    public ResponseEntity<List<NotificationDto>> getNotifications(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        if (role == null || role.isBlank()) {
+            throw new com.portlogistics.operations.domain.InvalidOperationException("Role is required");
+        }
+        return ResponseEntity.ok(notificationService.listForUser(role, resolveClientScopeId(role, clientIdHeader)));
+    }
+
+    @PatchMapping("/notifications/{id}/read")
+    public ResponseEntity<NotificationDto> markNotificationRead(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        if (role == null || role.isBlank()) {
+            throw new com.portlogistics.operations.domain.InvalidOperationException("Role is required");
+        }
+        return ResponseEntity.ok(notificationService.markAsRead(id, role, resolveClientScopeId(role, clientIdHeader)));
+    }
+
+    @PatchMapping("/notifications/read-all")
+    public ResponseEntity<Void> markAllNotificationsRead(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        if (role == null || role.isBlank()) {
+            throw new com.portlogistics.operations.domain.InvalidOperationException("Role is required");
+        }
+        notificationService.markAllAsRead(role, resolveClientScopeId(role, clientIdHeader));
+        return ResponseEntity.noContent().build();
+    }
+
     private static Instant parseInstant(String value) {
         if (value == null || value.isBlank()) return null;
         try {
@@ -230,6 +412,30 @@ public class OperationsController {
             return Long.parseLong(clientIdHeader.trim());
         } catch (NumberFormatException ignored) {
             return null;
+        }
+    }
+
+    private static Long requireClientScopeId(String role, String clientIdHeader) {
+        Long clientId = resolveClientScopeId(role, clientIdHeader);
+        if (clientId == null) {
+            throw new com.portlogistics.operations.domain.InvalidOperationException("Client scope is required");
+        }
+        return clientId;
+    }
+
+    private static void requireAgentOrAdmin(String role) {
+        if (role == null) {
+            throw new com.portlogistics.operations.domain.InvalidOperationException("Role is required");
+        }
+        String normalized = role.trim().toUpperCase();
+        if (!"AGENT".equals(normalized) && !"ADMIN".equals(normalized)) {
+            throw new com.portlogistics.operations.domain.InvalidOperationException("Access denied");
+        }
+    }
+
+    private static void requireAdmin(String role) {
+        if (role == null || !"ADMIN".equalsIgnoreCase(role.trim())) {
+            throw new com.portlogistics.operations.domain.InvalidOperationException("Admin access required");
         }
     }
 }

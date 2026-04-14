@@ -117,6 +117,44 @@ export const operationsApi = {
     fetchApi<ClientResponse>(`/api/operations/clients/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteClient: (id: number) =>
     fetchApi<void>(`/api/operations/clients/${id}`, { method: 'DELETE' }),
+  getClientAlerts: () =>
+    fetchApi<ClientAlertDto[]>('/api/operations/client/alerts'),
+  createClientRequest: (body: CreateClientRequestPayload) =>
+    fetchApi<ClientRequestDto>('/api/operations/client/requests', { method: 'POST', body: JSON.stringify(body) }),
+  getClientRequests: () =>
+    fetchApi<ClientRequestDto[]>('/api/operations/client/requests'),
+  getClientRequest: (id: number) =>
+    fetchApi<ClientRequestDto>(`/api/operations/client/requests/${id}`),
+  cancelClientRequest: (id: number) =>
+    fetchApi<ClientRequestDto>(`/api/operations/client/requests/${id}`, { method: 'DELETE' }),
+  getAgentRequests: () =>
+    fetchApi<ClientRequestDto[]>('/api/operations/agent/requests'),
+  updateAgentRequestStatus: (id: number, body: UpdateClientRequestStatusPayload) =>
+    fetchApi<ClientRequestDto>(`/api/operations/agent/requests/${id}/status`, { method: 'PATCH', body: JSON.stringify(body) }),
+  getFailedOrBlockedOperations: () =>
+    fetchApi<AgentOperationIssueDto[]>('/api/operations/agent/operations/issues'),
+  getOverdueContainers: () =>
+    fetchApi<OverdueContainerDto[]>('/api/operations/agent/operations/overdue'),
+  getBulkRelocateSuggestions: () =>
+    fetchApi<BulkRelocateSuggestionDto[]>('/api/operations/agent/operations/relocate-suggestions'),
+  bulkAssignVessel: (body: BulkAssignVesselPayload) =>
+    fetchApi<BulkAssignVesselResultDto>('/api/operations/agent/operations/bulk-assign-vessel', { method: 'POST', body: JSON.stringify(body) }),
+  resolveSlotConflict: (body: ResolveSlotConflictPayload) =>
+    fetchApi<void>('/api/operations/agent/exceptions/slot-conflict/resolve', { method: 'POST', body: JSON.stringify(body) }),
+  resolveMissingClientLink: (body: ResolveMissingClientLinkPayload) =>
+    fetchApi<void>('/api/operations/agent/exceptions/missing-client-link/resolve', { method: 'POST', body: JSON.stringify(body) }),
+  resolveInvalidMovementState: (body: ResolveInvalidMovementStatePayload) =>
+    fetchApi<void>('/api/operations/agent/exceptions/invalid-movement-state/resolve', { method: 'POST', body: JSON.stringify(body) }),
+  getNotifications: () =>
+    fetchApi<NotificationDto[]>('/api/operations/notifications'),
+  markNotificationRead: (id: number) =>
+    fetchApi<NotificationDto>(`/api/operations/notifications/${id}/read`, { method: 'PATCH' }),
+  markAllNotificationsRead: () =>
+    fetchApi<void>('/api/operations/notifications/read-all', { method: 'PATCH' }),
+  getGovernancePolicy: () =>
+    fetchApi<GovernancePolicyDto>('/api/operations/admin/policies'),
+  updateGovernancePolicy: (body: GovernancePolicyDto) =>
+    fetchApi<GovernancePolicyDto>('/api/operations/admin/policies', { method: 'PUT', body: JSON.stringify(body) }),
 };
 
 // Types (match backend DTOs)
@@ -202,6 +240,7 @@ export interface ContainerTrackingResponse {
     status: string;
     fromSlotCode?: string;
     toSlotCode?: string;
+    vesselName?: string;
     completedAt?: string;
   }[];
 }
@@ -359,6 +398,115 @@ export interface MovementListItemDto {
   toSlotCode?: string;
   vesselName?: string;
   completedAt?: string;
+}
+
+export interface ClientAlertDto {
+  code: string;
+  severity: string;
+  message: string;
+  count: number;
+  updatedAt?: string;
+}
+
+export interface CreateClientRequestPayload {
+  requestType: 'PICKUP' | 'GATE_OUT';
+  containerNumber?: string;
+  reason?: string;
+}
+
+export interface ClientRequestHistoryItemDto {
+  fromStatus?: string;
+  toStatus: string;
+  changedBy?: string;
+  note?: string;
+  changedAt: string;
+}
+
+export interface ClientRequestDto {
+  id: number;
+  requestType: string;
+  status: string;
+  containerNumber?: string;
+  reason?: string;
+  createdAt: string;
+  updatedAt?: string;
+  history: ClientRequestHistoryItemDto[];
+}
+
+export interface UpdateClientRequestStatusPayload {
+  status: 'PENDING' | 'IN_PROGRESS' | 'APPROVED' | 'REJECTED' | 'COMPLETED';
+  note?: string;
+}
+
+export interface GovernancePolicyDto {
+  maxDwellThresholdHours: number;
+  alertThresholdPercent: number;
+  blockedMaintenanceLimit: number;
+  updatedAt?: string;
+}
+
+export interface AgentOperationIssueDto {
+  type: string;
+  severity: string;
+  containerNumber?: string;
+  reference?: string;
+  details: string;
+  suggestedAction?: string;
+}
+
+export interface OverdueContainerDto {
+  containerId: number;
+  containerNumber: string;
+  status: string;
+  receivedAt?: string;
+  dwellHours: number;
+  currentSlotCode?: string;
+}
+
+export interface BulkRelocateSuggestionDto {
+  containerId: number;
+  containerNumber: string;
+  fromSlotCode: string;
+  toSlotCode: string;
+  reason: string;
+}
+
+export interface BulkAssignVesselPayload {
+  vesselId: number;
+  containerNumbers: string[];
+}
+
+export interface BulkAssignVesselResultDto {
+  requested: number;
+  assigned: number;
+  failed: number;
+  errors: string[];
+}
+
+export interface ResolveSlotConflictPayload {
+  containerNumber: string;
+  targetSlotCode: string;
+}
+
+export interface ResolveMissingClientLinkPayload {
+  containerNumber: string;
+  clientId: number;
+}
+
+export interface ResolveInvalidMovementStatePayload {
+  movementId: number;
+  targetStatus: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'FAILED';
+}
+
+export interface NotificationDto {
+  id: number;
+  type: string;
+  title: string;
+  message: string;
+  read: boolean;
+  eventAt?: string;
+  readAt?: string;
+  createdAt?: string;
 }
 
 export interface MovementsPageResponse {

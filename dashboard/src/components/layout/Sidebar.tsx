@@ -10,6 +10,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { normalizeRole } from '../../utils/roleHome';
 
 function DashboardIcon() {
   return (
@@ -93,8 +94,8 @@ function ReportIcon() {
   );
 }
 
-/** Strict client portal: client can only see yard and movement history. */
-const CLIENT_ALLOWED_PATHS = ['/yard', '/movements'];
+/** Strict client portal routes. */
+const CLIENT_ALLOWED_PATHS = ['/client-home', '/client-container-detail', '/client-reports', '/client-requests', '/yard', '/movements', '/notifications'];
 
 const navItems: { path: string; labelKey: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: <DashboardIcon /> },
@@ -107,7 +108,14 @@ const navItems: { path: string; labelKey: string; icon: React.ReactNode; adminOn
   { path: '/movements', labelKey: 'nav.movementHistory', icon: <MovementIcon /> },
   { path: '/clients', labelKey: 'nav.clientManagement', icon: <PeopleIcon /> },
   { path: '/reports', labelKey: 'nav.reports', icon: <ReportIcon /> },
+  { path: '/agent-queue', labelKey: 'nav.agentQueue', icon: <OperationsIcon /> },
+  { path: '/admin-governance', labelKey: 'nav.adminGovernance', icon: <PeopleIcon />, adminOnly: true },
   { path: '/user-management', labelKey: 'nav.userManagement', icon: <PeopleIcon />, adminOnly: true },
+  { path: '/notifications', labelKey: 'nav.notifications', icon: <ActivityIcon /> },
+  { path: '/client-home', labelKey: 'nav.clientHome', icon: <DashboardIcon /> },
+  { path: '/client-container-detail', labelKey: 'nav.clientContainerDetail', icon: <ContainerIcon /> },
+  { path: '/client-reports', labelKey: 'nav.clientReports', icon: <ReportIcon /> },
+  { path: '/client-requests', labelKey: 'nav.clientRequests', icon: <OperationsIcon /> },
 ];
 
 export function Sidebar() {
@@ -117,7 +125,7 @@ export function Sidebar() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const isRtl = theme.direction === 'rtl';
-  const role = (user?.role ?? '').toUpperCase();
+  const role = normalizeRole(user?.role);
   const isClient = role === 'CLIENT';
   const isAdmin = role === 'ADMIN';
   const visibleItems = navItems.filter((item) => {
@@ -157,7 +165,10 @@ export function Sidebar() {
       </Box>
       <List component="nav" dense sx={{ py: 1, flex: 1 }}>
         {visibleItems.map((item) => {
-          const active = location.pathname === item.path;
+          const active =
+            item.path === '/'
+              ? location.pathname === '/'
+              : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
           return (
             <ListItemButton
               key={item.path}

@@ -29,7 +29,13 @@ public class JwtValidationGlobalFilter implements GlobalFilter, Ordered {
             "/api/operations/yard-slots",
             "/api/operations/containers/search",
             "/api/operations/movements",
-            "/api/analytics/kpis/yard-occupancy"
+            "/api/operations/client/alerts",
+            "/api/operations/client/requests",
+            "/api/operations/notifications",
+            "/api/analytics/kpis/yard-occupancy",
+            "/api/analytics/kpis/containers-inside",
+            "/api/analytics/kpis/average-dwell-time",
+            "/api/analytics/dashboard"
     );
     private static final List<String> SKIP_PATHS = List.of(
             "/api/auth/login",
@@ -73,8 +79,11 @@ public class JwtValidationGlobalFilter implements GlobalFilter, Ordered {
                     return respondForbidden(exchange, "Client account is not linked to a client profile");
                 }
                 HttpMethod method = exchange.getRequest().getMethod();
-                if (method != null && method != HttpMethod.GET && method != HttpMethod.HEAD && method != HttpMethod.OPTIONS) {
-                    return respondForbidden(exchange, "Client role can only perform read operations");
+                boolean isClientRequestCreate = HttpMethod.POST.equals(method) && path.startsWith("/api/operations/client/requests");
+                boolean isClientRequestCancel = HttpMethod.DELETE.equals(method) && path.startsWith("/api/operations/client/requests/");
+                boolean isClientNotificationRead = HttpMethod.PATCH.equals(method) && (path.startsWith("/api/operations/notifications/") || path.equals("/api/operations/notifications/read-all"));
+                if (method != null && method != HttpMethod.GET && method != HttpMethod.HEAD && method != HttpMethod.OPTIONS && !isClientRequestCreate && !isClientRequestCancel && !isClientNotificationRead) {
+                    return respondForbidden(exchange, "Client role cannot perform this operation");
                 }
                 boolean allowedPath = CLIENT_ALLOWED_GET_PATHS.stream().anyMatch(path::startsWith);
                 if (!allowedPath) {

@@ -21,13 +21,16 @@ public class VesselService {
     private final VesselRepository vesselRepository;
     private final AssignmentRepository assignmentRepository;
     private final MovementRepository movementRepository;
+    private final NotificationService notificationService;
 
     public VesselService(VesselRepository vesselRepository,
                          AssignmentRepository assignmentRepository,
-                         MovementRepository movementRepository) {
+                         MovementRepository movementRepository,
+                         NotificationService notificationService) {
         this.vesselRepository = vesselRepository;
         this.assignmentRepository = assignmentRepository;
         this.movementRepository = movementRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -50,6 +53,7 @@ public class VesselService {
     public VesselListItemDto update(Long id, VesselRequest request) {
         VesselEntity entity = vesselRepository.findById(id)
                 .orElseThrow(() -> new InvalidOperationException("Vessel not found: " + id));
+        String before = snapshot(entity);
         mapRequestToEntity(request, entity);
         if (request.getStatus() != null && !request.getStatus().isBlank()) {
             try {
@@ -57,7 +61,20 @@ public class VesselService {
             } catch (IllegalArgumentException ignored) { }
         }
         entity = vesselRepository.save(entity);
+        String after = snapshot(entity);
+        if (!before.equals(after)) {
+            notificationService.notifyVesselChange(entity.getId(), entity.getVesselName());
+        }
         return toListItem(entity);
+    }
+
+    private static String snapshot(VesselEntity v) {
+        return (v.getVesselName() != null ? v.getVesselName() : "") + "|" +
+                (v.getVoyageNumber() != null ? v.getVoyageNumber() : "") + "|" +
+                (v.getBerthId() != null ? v.getBerthId() : "") + "|" +
+                (v.getEta() != null ? v.getEta().toString() : "") + "|" +
+                (v.getEtd() != null ? v.getEtd().toString() : "") + "|" +
+                (v.getStatus() != null ? v.getStatus().name() : "");
     }
 
     @Transactional

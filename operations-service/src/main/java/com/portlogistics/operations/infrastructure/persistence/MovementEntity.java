@@ -3,6 +3,8 @@ package com.portlogistics.operations.infrastructure.persistence;
 import com.portlogistics.operations.domain.MovementStatus;
 import com.portlogistics.operations.domain.MovementType;
 import jakarta.persistence.*;
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.Instant;
@@ -37,10 +39,12 @@ public class MovementEntity extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "from_slot_id")
+    @NotFound(action = NotFoundAction.IGNORE)
     private LocationSlotEntity fromSlot; // null for DISCHARGE, GATE_IN
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "to_slot_id")
+    @NotFound(action = NotFoundAction.IGNORE)
     private LocationSlotEntity toSlot; // null for LOAD, GATE_OUT
 
     @ManyToOne(fetch = FetchType.LAZY)

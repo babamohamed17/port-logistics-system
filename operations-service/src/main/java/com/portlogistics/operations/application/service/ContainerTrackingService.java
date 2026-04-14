@@ -66,6 +66,7 @@ public class ContainerTrackingService {
             item.setCompletedAt(m.getCompletedAt());
             if (m.getFromSlot() != null) item.setFromSlotCode(m.getFromSlot().getSlotCode());
             if (m.getToSlot() != null) item.setToSlotCode(m.getToSlot().getSlotCode());
+            if (m.getVessel() != null) item.setVesselName(m.getVessel().getVesselName());
             return item;
         }).collect(Collectors.toList()));
 

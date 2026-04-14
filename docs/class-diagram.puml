@@ -1,0 +1,108 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class User {
+  +id: Long
+  +username: String
+  +passwordHash: String
+  +role: String
+  +approved: Boolean
+  +operationsClientId: Long
+}
+
+class Client {
+  +id: Long
+  +name: String
+  +type: String
+  +contact: String
+  +status: String
+}
+
+class Container {
+  +id: Long
+  +containerNumber: String
+  +size: String
+  +type: String
+  +owner: String
+  +status: String
+  +receivedAt: Instant
+  +gatedOutAt: Instant
+}
+
+class Movement {
+  +id: Long
+  +movementType: MovementType
+  +status: String
+  +completedAt: Instant
+}
+
+class Vessel {
+  +id: Long
+  +vesselName: String
+  +imoNumber: String
+  +voyageNumber: String
+  +status: String
+}
+
+class Assignment {
+  +id: Long
+  +assignmentType: AssignmentType
+  +status: String
+  +plannedAt: Instant
+  +completedAt: Instant
+}
+
+class LocationSlot {
+  +id: Long
+  +slotCode: String
+  +zone: String
+  +stack: String
+  +tier: int
+  +row: String
+  +status: SlotStatus
+}
+
+class VesselSchedule {
+  +id: Long
+  +vesselName: String
+  +imoNumber: String
+  +voyageNumber: String
+  +plannedArrival: Instant
+  +plannedDeparture: Instant
+  +teuCapacity: int
+}
+
+class PlannedLoad {
+  +id: Long
+  +containerNumber: String
+  +teu: int
+}
+
+class JwtValidationGlobalFilter
+class AuthService
+class TerminalOperationsService
+class YardSlotService
+class AllMovementsService
+class KpiService
+
+Client "1" <-- "0..*" Container : client
+LocationSlot "1" <-- "0..*" Container : currentLocation
+Container "1" <-- "0..*" Movement : container
+Vessel "0..1" <-- "0..*" Movement : vessel
+LocationSlot "0..1" <-- "0..*" Movement : fromSlot
+LocationSlot "0..1" <-- "0..*" Movement : toSlot
+Container "1" <-- "0..*" Assignment
+Vessel "0..1" <-- "0..*" Assignment
+VesselSchedule "1" <-- "0..*" PlannedLoad
+
+AuthService ..> User
+JwtValidationGlobalFilter ..> User
+TerminalOperationsService ..> Container
+TerminalOperationsService ..> Movement
+TerminalOperationsService ..> Assignment
+YardSlotService ..> LocationSlot
+AllMovementsService ..> Movement
+KpiService ..> Container
+KpiService ..> Movement
+KpiService ..> LocationSlot
+@enduml

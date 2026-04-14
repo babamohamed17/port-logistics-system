@@ -16,6 +16,13 @@ import {
   ClientManagementPage,
   ReportsPage,
   UserManagementPage,
+  ClientHomePage,
+  ClientContainerDetailPage,
+  ClientReportsPage,
+  ClientRequestsPage,
+  AgentQueuePage,
+  AdminGovernancePage,
+  NotificationsPage,
 } from './pages';
 
 function App() {
@@ -28,6 +35,13 @@ function App() {
               <Routes>
                 <Route path="/" element={<AppLayout />}>
                   <Route index element={<DashboardPage />} />
+                  <Route path="client-home" element={<ClientHomePage />} />
+                  <Route path="client-container-detail" element={<ClientContainerDetailPage />} />
+                  <Route path="client-reports" element={<ClientReportsPage />} />
+                  <Route path="client-requests" element={<ClientRequestsPage />} />
+                  <Route path="agent-queue" element={<AgentQueuePage />} />
+                  <Route path="admin-governance" element={<AdminGovernancePage />} />
+                  <Route path="notifications" element={<NotificationsPage />} />
                   <Route path="operations" element={<OperationsPage />} />
                   <Route path="containers" element={<ContainerManagementPage />} />
                   <Route path="vessels" element={<VesselSchedulePage />} />

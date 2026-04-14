@@ -10,7 +10,14 @@
     "movementHistory": "Movement History",
     "clientManagement": "Client Management",
     "reports": "Reports",
-    "userManagement": "User Management"
+    "userManagement": "User Management",
+    "clientHome": "Client Home",
+    "clientContainerDetail": "Container Detail",
+    "clientReports": "My Reports",
+    "clientRequests": "Client Requests",
+    "agentQueue": "Operations Queue",
+    "adminGovernance": "Admin Governance",
+    "notifications": "Notifications"
   },
   "app": {
     "title": "PORT OPS",
@@ -60,6 +67,7 @@
     "agentSubtitle": "Operational shortcuts for faster terminal workflows.",
     "pendingApprovals": "{{count}} account(s) pending approval.",
     "adminUsers": "User Management",
+    "adminGovernance": "Admin Governance",
     "adminClients": "Client Management",
     "adminVessels": "Vessel Management",
     "adminReports": "Reports",

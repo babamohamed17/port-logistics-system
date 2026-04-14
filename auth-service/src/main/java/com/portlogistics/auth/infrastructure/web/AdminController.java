@@ -2,6 +2,8 @@ package com.portlogistics.auth.infrastructure.web;
 
 import com.portlogistics.auth.application.dto.CreateUserRequest;
 import com.portlogistics.auth.application.dto.UpdateUserRequest;
+import com.portlogistics.auth.application.dto.PagedResultDto;
+import com.portlogistics.auth.application.dto.RoleChangeAuditItemDto;
 import com.portlogistics.auth.application.dto.UserListItemDto;
 import com.portlogistics.auth.application.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -45,8 +47,30 @@ public class AdminController {
 
     @PatchMapping("/users/{id}")
     @Operation(summary = "Update user (role, optional new password)")
-    public ResponseEntity<UserListItemDto> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
-        return ResponseEntity.ok(authService.updateUser(id, request));
+    public ResponseEntity<UserListItemDto> updateUser(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateUserRequest request,
+            Authentication authentication) {
+        String changedBy = authentication != null ? authentication.getName() : "admin";
+        return ResponseEntity.ok(authService.updateUser(id, request, changedBy));
+    }
+
+    @GetMapping("/users/role-audit")
+    @Operation(summary = "List recent role change audit")
+    public ResponseEntity<PagedResultDto<RoleChangeAuditItemDto>> listRoleAudit(
+            @RequestParam(value = "q", required = false) String query,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(authService.listRoleChangeAudit(query, page, size));
+    }
+
+    @GetMapping("/users/mapping-issues")
+    @Operation(summary = "List client-user mapping issues")
+    public ResponseEntity<PagedResultDto<UserListItemDto>> listClientMappingIssues(
+            @RequestParam(value = "q", required = false) String query,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(authService.listClientMappingIssues(query, page, size));
     }
 
     @DeleteMapping("/users/{id}")

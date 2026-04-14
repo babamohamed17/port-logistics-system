@@ -25,3 +25,7 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Playwright / e2e artifacts
+dashboard/test-results/
+dashboard/playwright-report/
