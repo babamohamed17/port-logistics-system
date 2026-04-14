@@ -134,7 +134,10 @@
     "completed": "Terminé",
     "received": "Reçu",
     "gatedOut": "Sorti",
-    "clientLabel": "Client"
+    "clientLabel": "Client",
+    "lastEta": "Dernière ETA auto",
+    "lastEtaConfidence": "Dernière confiance",
+    "lastEtaAt": "Horodatage ETA"
   },
   "operations": {
     "title": "Opérations",
@@ -195,7 +198,10 @@
     "unassignConfirm": "Désaffecter le conteneur du planning ?",
     "noVessels": "Aucun navire",
     "nameRequired": "Le nom est obligatoire",
-    "deleteConfirm": "Le navire sera retiré de la liste. Vous ne pouvez pas supprimer un navire ayant des affectations ou des mouvements."
+    "deleteConfirm": "Le navire sera retiré de la liste. Vous ne pouvez pas supprimer un navire ayant des affectations ou des mouvements.",
+    "lastEta": "Dernière ETA auto",
+    "lastEtaConfidence": "Dernière confiance",
+    "lastEtaAt": "Horodatage ETA"
   },
   "clients": {
     "title": "Gestion des clients",

@@ -134,7 +134,10 @@
     "completed": "Completed",
     "received": "Received",
     "gatedOut": "Gated out",
-    "clientLabel": "Client"
+    "clientLabel": "Client",
+    "lastEta": "Last auto ETA",
+    "lastEtaConfidence": "Last confidence",
+    "lastEtaAt": "Last ETA timestamp"
   },
   "operations": {
     "title": "Operations",
@@ -195,7 +198,10 @@
     "unassignConfirm": "Unassign container from schedule?",
     "noVessels": "No vessels",
     "nameRequired": "Name is required",
-    "deleteConfirm": "This will remove the vessel from the list. You cannot delete a vessel that has assignments or movements."
+    "deleteConfirm": "This will remove the vessel from the list. You cannot delete a vessel that has assignments or movements.",
+    "lastEta": "Last auto ETA",
+    "lastEtaConfidence": "Last confidence",
+    "lastEtaAt": "Last ETA timestamp"
   },
   "clients": {
     "title": "Client Management",

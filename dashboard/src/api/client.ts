@@ -239,6 +239,9 @@ export interface ContainerTrackingResponse {
   currentSlotCode?: string;
   receivedAt?: string;
   gatedOutAt?: string;
+  lastEtaPredictedHours?: number;
+  lastEtaConfidenceScore?: number;
+  lastEtaPredictedAt?: string;
   movements: {
     id: number;
     movementType: string;
@@ -292,6 +295,9 @@ export interface VesselDetailResponse extends VesselListItemResponse {
   ata?: string;
   etd?: string;
   atd?: string;
+  lastEtaPredictedHours?: number;
+  lastEtaConfidenceScore?: number;
+  lastEtaPredictedAt?: string;
 }
 
 export interface VesselRequest {
@@ -344,6 +350,9 @@ export interface AssignContainerToVesselResponse {
   vesselId: number;
   assignmentType: string;
   status: string;
+  etaAutoTriggered?: boolean;
+  etaPredictedHours?: number;
+  etaConfidenceScore?: number;
 }
 
 export interface VesselScheduleRequest {

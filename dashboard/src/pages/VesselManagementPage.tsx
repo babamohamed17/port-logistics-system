@@ -56,6 +56,15 @@ function fromDateLocal(s: string): string | undefined {
   }
 }
 
+function formatDateTime(iso?: string): string {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
+  } catch {
+    return '—';
+  }
+}
+
 export function VesselManagementPage() {
   const { t } = useTranslation();
   const [list, setList] = useState<VesselListItemResponse[]>([]);
@@ -344,7 +353,22 @@ export function VesselManagementPage() {
           {editDetail == null ? (
             <Typography color="text.secondary">{t('common.loading')}</Typography>
           ) : (
-            formFields
+            <>
+              {formFields}
+              {(editDetail.lastEtaPredictedHours != null || editDetail.lastEtaConfidenceScore != null) && (
+                <Box sx={{ mt: 1 }}>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    {t('vessels.lastEta')}: {editDetail.lastEtaPredictedHours != null ? `${editDetail.lastEtaPredictedHours.toFixed(2)} h` : '—'}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    {t('vessels.lastEtaConfidence')}: {editDetail.lastEtaConfidenceScore != null ? editDetail.lastEtaConfidenceScore.toFixed(4) : '—'} (0-1)
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    {t('vessels.lastEtaAt')}: {formatDateTime(editDetail.lastEtaPredictedAt)}
+                  </Typography>
+                </Box>
+              )}
+            </>
           )}
         </DialogContent>
         <DialogActions>

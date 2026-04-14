@@ -134,7 +134,10 @@
     "completed": "مكتمل",
     "received": "مستلم",
     "gatedOut": "خارج البوابة",
-    "clientLabel": "العميل"
+    "clientLabel": "العميل",
+    "lastEta": "آخر ETA تلقائي",
+    "lastEtaConfidence": "آخر مستوى ثقة",
+    "lastEtaAt": "وقت آخر ETA"
   },
   "operations": {
     "title": "العمليات",
@@ -195,7 +198,10 @@
     "unassignConfirm": "إلغاء تعيين الحاوية من الجدول؟",
     "noVessels": "لا سفن",
     "nameRequired": "الاسم مطلوب",
-    "deleteConfirm": "سيتم إزالة السفينة من القائمة. لا يمكن حذف سفينة لها تعيينات أو حركات."
+    "deleteConfirm": "سيتم إزالة السفينة من القائمة. لا يمكن حذف سفينة لها تعيينات أو حركات.",
+    "lastEta": "آخر ETA تلقائي",
+    "lastEtaConfidence": "آخر مستوى ثقة",
+    "lastEtaAt": "وقت آخر ETA"
   },
   "clients": {
     "title": "إدارة العملاء",

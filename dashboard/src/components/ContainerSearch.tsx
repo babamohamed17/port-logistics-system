@@ -155,6 +155,13 @@ export function ContainerSearch() {
           <Typography variant="caption" color="text.secondary" display="block">
             {t('containers.received')}: {formatDate(result.receivedAt)} — {t('containers.gatedOut')}: {formatDate(result.gatedOutAt)}
           </Typography>
+          {(result.lastEtaPredictedHours != null || result.lastEtaConfidenceScore != null) && (
+            <Typography variant="caption" color="text.secondary" display="block">
+              {t('containers.lastEta')}: {result.lastEtaPredictedHours != null ? `${result.lastEtaPredictedHours.toFixed(2)} h` : '—'} ·{' '}
+              {t('containers.lastEtaConfidence')}: {result.lastEtaConfidenceScore != null ? result.lastEtaConfidenceScore.toFixed(4) : '—'} (0-1) ·{' '}
+              {t('containers.lastEtaAt')}: {formatDate(result.lastEtaPredictedAt)}
+            </Typography>
+          )}
           <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>
             {t('containers.recentMovements')}
           </Typography>
