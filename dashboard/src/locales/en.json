@@ -137,7 +137,9 @@
     "clientLabel": "Client",
     "lastEta": "Last auto ETA",
     "lastEtaConfidence": "Last confidence",
-    "lastEtaAt": "Last ETA timestamp"
+    "lastEtaAt": "Last ETA timestamp",
+    "etaSynced": "ETA synced",
+    "etaUnavailable": "ETA unavailable"
   },
   "operations": {
     "title": "Operations",
@@ -201,7 +203,10 @@
     "deleteConfirm": "This will remove the vessel from the list. You cannot delete a vessel that has assignments or movements.",
     "lastEta": "Last auto ETA",
     "lastEtaConfidence": "Last confidence",
-    "lastEtaAt": "Last ETA timestamp"
+    "lastEtaAt": "Last ETA timestamp",
+    "etaSync": "ETA sync",
+    "etaSynced": "ETA synced",
+    "etaUnavailable": "ETA unavailable"
   },
   "clients": {
     "title": "Client Management",

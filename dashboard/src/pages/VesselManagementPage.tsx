@@ -2,6 +2,7 @@ import {
   Alert,
   Box,
   Button,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -68,6 +69,7 @@ function formatDateTime(iso?: string): string {
 export function VesselManagementPage() {
   const { t } = useTranslation();
   const [list, setList] = useState<VesselListItemResponse[]>([]);
+  const [vesselEtaMap, setVesselEtaMap] = useState<Record<number, VesselDetailResponse>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -91,7 +93,20 @@ export function VesselManagementPage() {
     setError(null);
     operationsApi
       .getVessels()
-      .then(setList)
+      .then((vessels) => {
+        setList(vessels);
+        Promise.all(
+          vessels.map((v) =>
+            operationsApi.getVessel(v.id).then((d) => [v.id, d] as const).catch(() => null)
+          )
+        ).then((pairs) => {
+          const next: Record<number, VesselDetailResponse> = {};
+          pairs.forEach((p) => {
+            if (p) next[p[0]] = p[1];
+          });
+          setVesselEtaMap(next);
+        });
+      })
       .catch((e) => setError(getApiErrorMessage(e)))
       .finally(() => setLoading(false));
   }, []);
@@ -301,6 +316,7 @@ export function VesselManagementPage() {
                   <TableCell sx={{ fontWeight: 600 }}>{t('vessels.vesselName')}</TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>{t('vessels.imoNumber')}</TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>{t('vessels.voyage')}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t('vessels.etaSync')}</TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>{t('clients.status')}</TableCell>
                   <TableCell sx={{ fontWeight: 600 }} align="right">{t('common.actions')}</TableCell>
                 </TableRow>
@@ -308,7 +324,7 @@ export function VesselManagementPage() {
               <TableBody>
                 {list.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5}>{t('vessels.noVessels')}</TableCell>
+                    <TableCell colSpan={6}>{t('vessels.noVessels')}</TableCell>
                   </TableRow>
                 ) : (
                   list.map((v) => (
@@ -316,6 +332,16 @@ export function VesselManagementPage() {
                       <TableCell>{v.vesselName}</TableCell>
                       <TableCell sx={{ fontFamily: 'monospace' }}>{v.imoNumber}</TableCell>
                       <TableCell sx={{ fontFamily: 'monospace' }}>{v.voyageNumber}</TableCell>
+                      <TableCell>
+                        <Chip
+                          size="small"
+                          color={(vesselEtaMap[v.id]?.lastEtaPredictedAt || vesselEtaMap[v.id]?.lastEtaPredictedHours != null) ? 'success' : 'default'}
+                          variant={(vesselEtaMap[v.id]?.lastEtaPredictedAt || vesselEtaMap[v.id]?.lastEtaPredictedHours != null) ? 'filled' : 'outlined'}
+                          label={(vesselEtaMap[v.id]?.lastEtaPredictedAt || vesselEtaMap[v.id]?.lastEtaPredictedHours != null)
+                            ? t('vessels.etaSynced')
+                            : t('vessels.etaUnavailable')}
+                        />
+                      </TableCell>
                       <TableCell>{v.status}</TableCell>
                       <TableCell align="right">
                         <Button size="small" onClick={() => openEdit(v.id)}>{t('common.edit')}</Button>

@@ -2,6 +2,7 @@ import {
   Alert,
   Box,
   Button,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -143,7 +144,15 @@ export function ContainerSearch() {
               {(result.clientName || result.owner) && ` · Client: ${result.clientName || result.owner}`}
               {result.currentSlotCode && ` · Slot ${result.currentSlotCode}`}
             </Typography>
-            <Box sx={{ display: 'flex', gap: 1 }}>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+              <Chip
+                size="small"
+                color={(result.lastEtaPredictedAt || result.lastEtaPredictedHours != null) ? 'success' : 'default'}
+                variant={(result.lastEtaPredictedAt || result.lastEtaPredictedHours != null) ? 'filled' : 'outlined'}
+                label={(result.lastEtaPredictedAt || result.lastEtaPredictedHours != null)
+                  ? t('containers.etaSynced')
+                  : t('containers.etaUnavailable')}
+              />
               <Button size="small" variant="outlined" onClick={openEdit}>
                 {t('common.edit')}
               </Button>

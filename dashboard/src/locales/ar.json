@@ -137,7 +137,9 @@
     "clientLabel": "العميل",
     "lastEta": "آخر ETA تلقائي",
     "lastEtaConfidence": "آخر مستوى ثقة",
-    "lastEtaAt": "وقت آخر ETA"
+    "lastEtaAt": "وقت آخر ETA",
+    "etaSynced": "ETA متزامنة",
+    "etaUnavailable": "ETA غير متاحة"
   },
   "operations": {
     "title": "العمليات",
@@ -201,7 +203,10 @@
     "deleteConfirm": "سيتم إزالة السفينة من القائمة. لا يمكن حذف سفينة لها تعيينات أو حركات.",
     "lastEta": "آخر ETA تلقائي",
     "lastEtaConfidence": "آخر مستوى ثقة",
-    "lastEtaAt": "وقت آخر ETA"
+    "lastEtaAt": "وقت آخر ETA",
+    "etaSync": "مزامنة ETA",
+    "etaSynced": "ETA متزامنة",
+    "etaUnavailable": "ETA غير متاحة"
   },
   "clients": {
     "title": "إدارة العملاء",
