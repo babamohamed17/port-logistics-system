@@ -139,7 +139,8 @@
     "lastEtaConfidence": "Last confidence",
     "lastEtaAt": "Last ETA timestamp",
     "etaSynced": "ETA synced",
-    "etaUnavailable": "ETA unavailable"
+    "etaUnavailable": "ETA unavailable",
+    "etaDetails": "ETA details"
   },
   "operations": {
     "title": "Operations",

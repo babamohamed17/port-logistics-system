@@ -10,6 +10,7 @@ import {
   DialogTitle,
   MenuItem,
   Paper,
+  Popover,
   Table,
   TableBody,
   TableCell,
@@ -19,7 +20,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { type MouseEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   operationsApi,
@@ -43,6 +44,7 @@ export function ContainerSearch() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [clients, setClients] = useState<ClientResponse[]>([]);
+  const [etaPopoverAnchor, setEtaPopoverAnchor] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     operationsApi.getClients().then(setClients).catch(() => setClients([]));
@@ -110,6 +112,14 @@ export function ContainerSearch() {
   const formatDate = (s?: string) =>
     s ? new Date(s).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 
+  const openEtaPopover = (event: MouseEvent<HTMLElement>) => {
+    setEtaPopoverAnchor(event.currentTarget);
+  };
+
+  const closeEtaPopover = () => {
+    setEtaPopoverAnchor(null);
+  };
+
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Typography variant="h6" gutterBottom sx={{ letterSpacing: '0.05em' }}>
@@ -152,6 +162,8 @@ export function ContainerSearch() {
                 label={(result.lastEtaPredictedAt || result.lastEtaPredictedHours != null)
                   ? t('containers.etaSynced')
                   : t('containers.etaUnavailable')}
+                onClick={openEtaPopover}
+                clickable
               />
               <Button size="small" variant="outlined" onClick={openEdit}>
                 {t('common.edit')}
@@ -285,6 +297,27 @@ export function ContainerSearch() {
           </Button>
         </DialogActions>
       </Dialog>
+      <Popover
+        open={Boolean(etaPopoverAnchor)}
+        anchorEl={etaPopoverAnchor}
+        onClose={closeEtaPopover}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      >
+        <Box sx={{ p: 2, minWidth: 260 }}>
+          <Typography variant="subtitle2" gutterBottom>
+            {t('containers.etaDetails')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t('containers.lastEta')}: {result?.lastEtaPredictedHours != null ? `${result.lastEtaPredictedHours.toFixed(2)} h` : t('containers.etaUnavailable')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t('containers.lastEtaConfidence')}: {result?.lastEtaConfidenceScore != null ? result.lastEtaConfidenceScore.toFixed(4) : '—'} (0-1)
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t('containers.lastEtaAt')}: {formatDate(result?.lastEtaPredictedAt)}
+          </Typography>
+        </Box>
+      </Popover>
     </Paper>
   );
 }

@@ -139,7 +139,8 @@
     "lastEtaConfidence": "Dernière confiance",
     "lastEtaAt": "Horodatage ETA",
     "etaSynced": "ETA synchronis�e",
-    "etaUnavailable": "ETA indisponible"
+    "etaUnavailable": "ETA indisponible",
+    "etaDetails": "Details ETA"
   },
   "operations": {
     "title": "Opérations",

@@ -139,7 +139,8 @@
     "lastEtaConfidence": "آخر مستوى ثقة",
     "lastEtaAt": "وقت آخر ETA",
     "etaSynced": "ETA متزامنة",
-    "etaUnavailable": "ETA غير متاحة"
+    "etaUnavailable": "ETA غير متاحة",
+    "etaDetails": "تفاصيل ETA"
   },
   "operations": {
     "title": "العمليات",
