@@ -206,7 +206,8 @@
     "lastEtaAt": "Last ETA timestamp",
     "etaSync": "ETA sync",
     "etaSynced": "ETA synced",
-    "etaUnavailable": "ETA unavailable"
+    "etaUnavailable": "ETA unavailable",
+    "etaDetails": "ETA details"
   },
   "clients": {
     "title": "Client Management",

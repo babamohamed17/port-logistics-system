@@ -9,6 +9,7 @@ import {
   DialogContentText,
   DialogTitle,
   Paper,
+  Popover,
   Table,
   TableBody,
   TableCell,
@@ -18,7 +19,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useCallback, useEffect, useState } from 'react';
+import { type MouseEvent, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/layout/PageHeader';
 import {
@@ -87,6 +88,8 @@ export function VesselManagementPage() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [etaPopoverAnchor, setEtaPopoverAnchor] = useState<HTMLElement | null>(null);
+  const [etaPopoverVesselId, setEtaPopoverVesselId] = useState<number | null>(null);
 
   const fetchList = useCallback(() => {
     setLoading(true);
@@ -214,6 +217,18 @@ export function VesselManagementPage() {
       .finally(() => setDeleteLoading(false));
   };
 
+  const openEtaPopover = (event: MouseEvent<HTMLElement>, vesselId: number) => {
+    setEtaPopoverAnchor(event.currentTarget);
+    setEtaPopoverVesselId(vesselId);
+  };
+
+  const closeEtaPopover = () => {
+    setEtaPopoverAnchor(null);
+    setEtaPopoverVesselId(null);
+  };
+
+  const etaDetail = etaPopoverVesselId != null ? vesselEtaMap[etaPopoverVesselId] : undefined;
+
   const formFields = (
     <>
       <TextField
@@ -340,6 +355,8 @@ export function VesselManagementPage() {
                           label={(vesselEtaMap[v.id]?.lastEtaPredictedAt || vesselEtaMap[v.id]?.lastEtaPredictedHours != null)
                             ? t('vessels.etaSynced')
                             : t('vessels.etaUnavailable')}
+                          onClick={(event) => openEtaPopover(event, v.id)}
+                          clickable
                         />
                       </TableCell>
                       <TableCell>{v.status}</TableCell>
@@ -420,6 +437,27 @@ export function VesselManagementPage() {
           </Button>
         </DialogActions>
       </Dialog>
+      <Popover
+        open={Boolean(etaPopoverAnchor)}
+        anchorEl={etaPopoverAnchor}
+        onClose={closeEtaPopover}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      >
+        <Box sx={{ p: 2, minWidth: 260 }}>
+          <Typography variant="subtitle2" gutterBottom>
+            {t('vessels.etaDetails')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t('vessels.lastEta')}: {etaDetail?.lastEtaPredictedHours != null ? `${etaDetail.lastEtaPredictedHours.toFixed(2)} h` : t('vessels.etaUnavailable')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t('vessels.lastEtaConfidence')}: {etaDetail?.lastEtaConfidenceScore != null ? etaDetail.lastEtaConfidenceScore.toFixed(4) : '—'} (0-1)
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t('vessels.lastEtaAt')}: {formatDateTime(etaDetail?.lastEtaPredictedAt)}
+          </Typography>
+        </Box>
+      </Popover>
     </>
   );
 }

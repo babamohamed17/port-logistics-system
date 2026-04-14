@@ -206,7 +206,8 @@
     "lastEtaAt": "وقت آخر ETA",
     "etaSync": "مزامنة ETA",
     "etaSynced": "ETA متزامنة",
-    "etaUnavailable": "ETA غير متاحة"
+    "etaUnavailable": "ETA غير متاحة",
+    "etaDetails": "تفاصيل ETA"
   },
   "clients": {
     "title": "إدارة العملاء",

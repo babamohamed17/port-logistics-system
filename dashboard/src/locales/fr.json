@@ -206,7 +206,8 @@
     "lastEtaAt": "Horodatage ETA",
     "etaSync": "Sync ETA",
     "etaSynced": "ETA synchronisée",
-    "etaUnavailable": "ETA indisponible"
+    "etaUnavailable": "ETA indisponible",
+    "etaDetails": "Details ETA"
   },
   "clients": {
     "title": "Gestion des clients",
