@@ -77,6 +77,11 @@ python scripts/train_model.py --dataset data/eta_dataset.csv --model-output mode
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8090
 ```
 
+OpenAPI / Swagger:
+- Swagger UI: `http://localhost:8090/docs`
+- ReDoc: `http://localhost:8090/redoc`
+- OpenAPI JSON: `http://localhost:8090/openapi.json`
+
 Health check:
 
 ```bash
@@ -100,10 +105,32 @@ Response example:
 }
 ```
 
+Response headers include:
+- `X-Process-Time-Ms` (API processing time in milliseconds).
+
 ## 6) Tests
 
 ```bash
 pytest -q
+```
+
+## API Contract + Postman
+
+- Contract details: `docs/API-CONTRACT.md`
+- Postman collection: `postman/AI-ETA.postman_collection.json`
+
+## Integration hook (mock)
+
+Simulate a Ship/Tracking-style HTTP call:
+
+```bash
+python scripts/mock_ship_client.py
+```
+
+Optional base URL:
+
+```bash
+ETA_BASE_URL=http://localhost:8090 python scripts/mock_ship_client.py
 ```
 
 ## Docker

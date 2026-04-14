@@ -1,0 +1,65 @@
+{
+  "info": {
+    "name": "AI ETA Prediction Service",
+    "description": "Direct calls to the Python microservice (default base URL http://localhost:8090). For gateway JWT flows, duplicate requests with base URL http://localhost:8080 and path /api/eta/... or use operations proxy POST /api/operations/eta/predict-eta.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8090"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "OpenAPI JSON",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/openapi.json"
+      }
+    },
+    {
+      "name": "Predict ETA",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"distance\": 1200,\n  \"speed\": 30,\n  \"weather\": \"calm\",\n  \"traffic\": \"medium\"\n}"
+        },
+        "url": "{{baseUrl}}/predict-eta"
+      }
+    },
+    {
+      "name": "Predict ETA (storm + high traffic)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"distance\": 1200,\n  \"speed\": 30,\n  \"weather\": \"storm\",\n  \"traffic\": \"high\"\n}"
+        },
+        "url": "{{baseUrl}}/predict-eta"
+      }
+    }
+  ]
+}

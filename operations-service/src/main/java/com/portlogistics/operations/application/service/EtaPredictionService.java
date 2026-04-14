@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.portlogistics.operations.application.dto.PredictEtaRequestDto;
 import com.portlogistics.operations.application.dto.PredictEtaResponseDto;
 import com.portlogistics.operations.domain.InvalidOperationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,8 @@ import java.util.Map;
 
 @Service
 public class EtaPredictionService {
+
+    private static final Logger log = LoggerFactory.getLogger(EtaPredictionService.class);
 
     private final RestTemplate restTemplate;
     private final String etaServiceBaseUrl;
@@ -33,6 +37,7 @@ public class EtaPredictionService {
                 "weather", request.getWeather().trim().toLowerCase(),
                 "traffic", request.getTraffic().trim().toLowerCase()
         );
+        long startNs = System.nanoTime();
         try {
             ResponseEntity<AiEtaResponse> response = restTemplate.postForEntity(url, body, AiEtaResponse.class);
             AiEtaResponse value = response.getBody();
@@ -42,8 +47,16 @@ public class EtaPredictionService {
             PredictEtaResponseDto dto = new PredictEtaResponseDto();
             dto.setEtaPredicted(value.etaPredicted);
             dto.setConfidenceScore(value.confidenceScore);
+            long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
+            log.info(
+                    "ai_eta_upstream_ok url={} duration_ms={} eta_predicted={}",
+                    url,
+                    durationMs,
+                    value.etaPredicted);
             return dto;
         } catch (Exception ex) {
+            long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
+            log.warn("ai_eta_upstream_fail url={} duration_ms={} error={}", url, durationMs, ex.getMessage());
             throw new InvalidOperationException("Failed to get ETA prediction: " + ex.getMessage(), ex);
         }
     }
