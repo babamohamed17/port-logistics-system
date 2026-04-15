@@ -136,6 +136,7 @@ services:
       EUREKA_URI: http://service-discovery:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      AI_ETA_BASE_URL: http://ai-eta-service:8090
     ports:
       - "8083:8083"
     depends_on:

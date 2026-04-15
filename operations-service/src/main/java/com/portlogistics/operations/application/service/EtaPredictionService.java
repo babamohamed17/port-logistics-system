@@ -6,6 +6,7 @@ import com.portlogistics.operations.application.dto.PredictEtaResponseDto;
 import com.portlogistics.operations.domain.InvalidOperationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class EtaPredictionService {
     private final String etaServiceBaseUrl;
     private final String modelVersion;
 
+    @Autowired
     public EtaPredictionService(
             RestTemplate restTemplate,
             @Value("${portlogistics.ai-eta.base-url:http://localhost:8090}") String etaServiceBaseUrl,
