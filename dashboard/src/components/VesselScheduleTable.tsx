@@ -74,7 +74,7 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
                 {t('vesselScheduleTable.teu')}
               </TableCell>
               <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }} align="right">
-                {t('dashboard.etaHours')}
+                {t('vesselScheduleTable.operationalEta')}
               </TableCell>
               {(onAssign || onUnassign) && (
                 <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>{t('vesselScheduleTable.actions')}</TableCell>

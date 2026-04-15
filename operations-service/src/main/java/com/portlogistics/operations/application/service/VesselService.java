@@ -126,6 +126,7 @@ public class VesselService {
         dto.setLastEtaPredictedHours(v.getLastEtaPredictedHours());
         dto.setLastEtaConfidenceScore(v.getLastEtaConfidenceScore());
         dto.setLastEtaPredictedAt(v.getLastEtaPredictedAt());
+        dto.setLastEtaSource(v.getLastEtaSource());
         return dto;
     }
 }

@@ -56,12 +56,26 @@ public class KpiService {
     public DashboardKpis getDashboard(Integer dailyThroughputDays, Long clientScopeId) {
         int days = dailyThroughputDays != null && dailyThroughputDays > 0 ? dailyThroughputDays : DEFAULT_DAILY_THROUGHPUT_DAYS;
         try {
+            ContainersInsideKpi containersInside = getContainersInside(clientScopeId);
+            YardOccupancyKpi yardOccupancy = getYardOccupancy(clientScopeId);
+            AverageDwellTimeKpi averageDwellTime = getAverageDwellTime(clientScopeId);
+            List<DailyThroughputKpi> dailyThroughput = getDailyThroughput(days, clientScopeId);
+            List<VesselLoadFactorKpi> vesselLoadFactor = getVesselLoadFactor(clientScopeId);
+            boolean noData = containersInside.count() == 0
+                    && containersInside.teu() == 0
+                    && yardOccupancy.occupiedSlots() == 0
+                    && yardOccupancy.totalSlots() == 0
+                    && averageDwellTime.containersMeasured() == 0
+                    && dailyThroughput.isEmpty()
+                    && vesselLoadFactor.isEmpty();
             return new DashboardKpis(
-                getContainersInside(clientScopeId),
-                getYardOccupancy(clientScopeId),
-                getAverageDwellTime(clientScopeId),
-                getDailyThroughput(days, clientScopeId),
-                getVesselLoadFactor(clientScopeId)
+                containersInside,
+                yardOccupancy,
+                averageDwellTime,
+                dailyThroughput,
+                vesselLoadFactor,
+                noData ? "NO_DATA" : "OK",
+                noData ? "No operational data available for selected scope." : "Data loaded successfully."
             );
         } catch (DataAccessException e) {
             // DB empty, schema not ready, or SQL error: return zeros so dashboard still loads
@@ -70,7 +84,9 @@ public class KpiService {
                 new YardOccupancyKpi(0L, 0L, 0.0),
                 new AverageDwellTimeKpi(0.0, 0L),
                 Collections.emptyList(),
-                Collections.emptyList()
+                Collections.emptyList(),
+                "DEGRADED",
+                "Dashboard metrics are degraded due to a data access issue."
             );
         }
     }

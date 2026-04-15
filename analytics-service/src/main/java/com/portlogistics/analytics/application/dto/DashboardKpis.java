@@ -10,5 +10,7 @@ public record DashboardKpis(
     YardOccupancyKpi yardOccupancy,
     AverageDwellTimeKpi averageDwellTime,
     List<DailyThroughputKpi> dailyThroughput,
-    List<VesselLoadFactorKpi> vesselLoadFactor
+    List<VesselLoadFactorKpi> vesselLoadFactor,
+    String dataStatus,
+    String dataMessage
 ) {}

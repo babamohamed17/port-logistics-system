@@ -61,6 +61,9 @@ public class VesselEntity extends AuditableEntity {
     @Column(name = "last_eta_predicted_at")
     private Instant lastEtaPredictedAt;
 
+    @Column(name = "last_eta_source", length = 32)
+    private String lastEtaSource;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
@@ -168,6 +171,14 @@ public class VesselEntity extends AuditableEntity {
 
     public void setLastEtaPredictedAt(Instant lastEtaPredictedAt) {
         this.lastEtaPredictedAt = lastEtaPredictedAt;
+    }
+
+    public String getLastEtaSource() {
+        return lastEtaSource;
+    }
+
+    public void setLastEtaSource(String lastEtaSource) {
+        this.lastEtaSource = lastEtaSource;
     }
 
     public VesselStatus getStatus() {

@@ -20,6 +20,8 @@ import java.time.Instant;
 public class AutoEtaHookService {
 
     private static final Logger log = LoggerFactory.getLogger(AutoEtaHookService.class);
+    private static final String SOURCE_SCHEDULE_TRIGGER = "SCHEDULE_TRIGGER";
+    private static final String SOURCE_ASSIGNMENT_FALLBACK = "ASSIGNMENT_FALLBACK";
 
     private final EtaPredictionService etaPredictionService;
     private final ContainerRepository containerRepository;
@@ -88,20 +90,35 @@ public class AutoEtaHookService {
         Instant now = Instant.now();
         if (response.getContainerId() != null) {
             containerRepository.findById(response.getContainerId()).ifPresent(container -> {
+                if (!shouldOverwriteEta(container.getLastEtaSource(), container.getLastEtaPredictedAt(), now)) {
+                    return;
+                }
                 container.setLastEtaPredictedHours(prediction.getEtaPredicted());
                 container.setLastEtaConfidenceScore(prediction.getConfidenceScore());
                 container.setLastEtaPredictedAt(now);
+                container.setLastEtaSource(SOURCE_ASSIGNMENT_FALLBACK);
                 containerRepository.save(container);
             });
         }
         if (response.getVesselId() != null) {
             vesselRepository.findById(response.getVesselId()).ifPresent(vessel -> {
+                if (!shouldOverwriteEta(vessel.getLastEtaSource(), vessel.getLastEtaPredictedAt(), now)) {
+                    return;
+                }
                 vessel.setLastEtaPredictedHours(prediction.getEtaPredicted());
                 vessel.setLastEtaConfidenceScore(prediction.getConfidenceScore());
                 vessel.setLastEtaPredictedAt(now);
+                vessel.setLastEtaSource(SOURCE_ASSIGNMENT_FALLBACK);
                 vesselRepository.save(vessel);
             });
         }
+    }
+
+    private boolean shouldOverwriteEta(String existingSource, Instant existingPredictedAt, Instant candidatePredictedAt) {
+        if (SOURCE_SCHEDULE_TRIGGER.equalsIgnoreCase(existingSource)) {
+            return false;
+        }
+        return existingPredictedAt == null || !existingPredictedAt.isAfter(candidatePredictedAt);
     }
 }
 

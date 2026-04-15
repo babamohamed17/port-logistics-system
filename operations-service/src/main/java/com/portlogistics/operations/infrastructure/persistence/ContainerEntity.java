@@ -78,6 +78,9 @@ public class ContainerEntity extends AuditableEntity {
     @Column(name = "last_eta_predicted_at")
     private Instant lastEtaPredictedAt;
 
+    @Column(name = "last_eta_source", length = 32)
+    private String lastEtaSource;
+
     public Long getId() {
         return id;
     }
@@ -196,5 +199,13 @@ public class ContainerEntity extends AuditableEntity {
 
     public void setLastEtaPredictedAt(Instant lastEtaPredictedAt) {
         this.lastEtaPredictedAt = lastEtaPredictedAt;
+    }
+
+    public String getLastEtaSource() {
+        return lastEtaSource;
+    }
+
+    public void setLastEtaSource(String lastEtaSource) {
+        this.lastEtaSource = lastEtaSource;
     }
 }

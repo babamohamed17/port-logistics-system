@@ -24,6 +24,7 @@ public class ContainerTrackingResponse {
     private Double lastEtaPredictedHours;
     private Double lastEtaConfidenceScore;
     private Instant lastEtaPredictedAt;
+    private String lastEtaSource;
     private List<MovementItem> movements;
 
     public Long getContainerId() {
@@ -125,6 +126,14 @@ public class ContainerTrackingResponse {
 
     public void setLastEtaPredictedAt(Instant lastEtaPredictedAt) {
         this.lastEtaPredictedAt = lastEtaPredictedAt;
+    }
+
+    public String getLastEtaSource() {
+        return lastEtaSource;
+    }
+
+    public void setLastEtaSource(String lastEtaSource) {
+        this.lastEtaSource = lastEtaSource;
     }
 
     public List<MovementItem> getMovements() {

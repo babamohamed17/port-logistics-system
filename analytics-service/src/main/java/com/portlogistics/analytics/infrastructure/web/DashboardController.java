@@ -2,6 +2,7 @@ package com.portlogistics.analytics.infrastructure.web;
 
 import com.portlogistics.analytics.application.dto.*;
 import com.portlogistics.analytics.application.service.KpiService;
+import com.portlogistics.analytics.domain.AnalyticsAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,6 +30,7 @@ public class DashboardController {
             @RequestParam(required = false) Integer days,
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthorizedRole(role);
         return ResponseEntity.ok(kpiService.getDashboard(days, resolveClientScopeId(role, clientIdHeader)));
     }
 
@@ -36,6 +38,7 @@ public class DashboardController {
     public ResponseEntity<ContainersInsideKpi> getContainersInside(
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthorizedRole(role);
         return ResponseEntity.ok(kpiService.getContainersInside(resolveClientScopeId(role, clientIdHeader)));
     }
 
@@ -44,6 +47,7 @@ public class DashboardController {
             @RequestParam(required = false, defaultValue = "30") Integer days,
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthorizedRole(role);
         return ResponseEntity.ok(kpiService.getDailyThroughput(days, resolveClientScopeId(role, clientIdHeader)));
     }
 
@@ -51,6 +55,7 @@ public class DashboardController {
     public ResponseEntity<YardOccupancyKpi> getYardOccupancy(
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthorizedRole(role);
         return ResponseEntity.ok(kpiService.getYardOccupancy(resolveClientScopeId(role, clientIdHeader)));
     }
 
@@ -58,6 +63,7 @@ public class DashboardController {
     public ResponseEntity<List<VesselLoadFactorKpi>> getVesselLoadFactor(
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthorizedRole(role);
         return ResponseEntity.ok(kpiService.getVesselLoadFactor(resolveClientScopeId(role, clientIdHeader)));
     }
 
@@ -65,7 +71,18 @@ public class DashboardController {
     public ResponseEntity<AverageDwellTimeKpi> getAverageDwellTime(
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthorizedRole(role);
         return ResponseEntity.ok(kpiService.getAverageDwellTime(resolveClientScopeId(role, clientIdHeader)));
+    }
+
+    private static void requireAuthorizedRole(String role) {
+        if (role == null || role.isBlank()) {
+            throw new AnalyticsAccessException("Role is required");
+        }
+        String normalized = role.trim().toUpperCase();
+        if (!"ADMIN".equals(normalized) && !"AGENT".equals(normalized) && !"CLIENT".equals(normalized)) {
+            throw new AnalyticsAccessException("Access denied");
+        }
     }
 
     private static Long resolveClientScopeId(String role, String clientIdHeader) {
@@ -73,12 +90,12 @@ public class DashboardController {
             return null;
         }
         if (clientIdHeader == null || clientIdHeader.isBlank()) {
-            return null;
+            throw new AnalyticsAccessException("Client scope is required for client role");
         }
         try {
             return Long.parseLong(clientIdHeader.trim());
         } catch (NumberFormatException ignored) {
-            return null;
+            throw new AnalyticsAccessException("Invalid client scope");
         }
     }
 }

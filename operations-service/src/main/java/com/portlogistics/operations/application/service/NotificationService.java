@@ -32,7 +32,6 @@ public class NotificationService {
 
     @Transactional
     public List<NotificationDto> listForUser(String role, Long clientId) {
-        ensureContainerDelayedNotifications();
         String normalizedRole = role == null ? "" : role.trim().toUpperCase();
         return notificationRepository.findForUser(normalizedRole, clientId).stream().map(this::toDto).toList();
     }
@@ -89,7 +88,8 @@ public class NotificationService {
         createClientNotification("REQUEST_" + status, "Request " + status.toLowerCase(), msg, clientId, containerNumber, requestId, null, null);
     }
 
-    private void ensureContainerDelayedNotifications() {
+    @Transactional
+    public void generateContainerDelayedNotifications() {
         GovernancePolicyDto policy = governancePolicyService.getPolicy();
         int thresholdHours = policy.getMaxDwellThresholdHours() != null ? policy.getMaxDwellThresholdHours() : 168;
         Instant limit = Instant.now().minus(thresholdHours, ChronoUnit.HOURS);

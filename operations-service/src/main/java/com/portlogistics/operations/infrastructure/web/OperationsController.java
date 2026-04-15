@@ -79,7 +79,9 @@ public class OperationsController {
     }
 
     @GetMapping("/vessels")
-    public ResponseEntity<List<VesselListItemDto>> listVessels() {
+    public ResponseEntity<List<VesselListItemDto>> listVessels(
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        requireAgentOrAdmin(role);
         List<VesselListItemDto> list = vesselRepository.findAll().stream()
                 .map(this::toVesselListItem)
                 .collect(Collectors.toList());
@@ -87,24 +89,35 @@ public class OperationsController {
     }
 
     @GetMapping("/vessels/{id}")
-    public ResponseEntity<VesselDetailDto> getVessel(@PathVariable Long id) {
+    public ResponseEntity<VesselDetailDto> getVessel(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @PathVariable Long id) {
+        requireAgentOrAdmin(role);
         return ResponseEntity.ok(vesselService.getById(id));
     }
 
     @PostMapping("/vessels")
-    public ResponseEntity<VesselListItemDto> createVessel(@Valid @RequestBody VesselRequest request) {
+    public ResponseEntity<VesselListItemDto> createVessel(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody VesselRequest request) {
+        requireAgentOrAdmin(role);
         return ResponseEntity.status(HttpStatus.CREATED).body(vesselService.create(request));
     }
 
     @PutMapping("/vessels/{id}")
     public ResponseEntity<VesselListItemDto> updateVessel(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
             @PathVariable Long id,
             @Valid @RequestBody VesselRequest request) {
+        requireAgentOrAdmin(role);
         return ResponseEntity.ok(vesselService.update(id, request));
     }
 
     @DeleteMapping("/vessels/{id}")
-    public ResponseEntity<Void> deleteVessel(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteVessel(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @PathVariable Long id) {
+        requireAgentOrAdmin(role);
         vesselService.delete(id);
         return ResponseEntity.noContent().build();
     }
@@ -123,23 +136,32 @@ public class OperationsController {
     public ResponseEntity<List<YardSlotResponse>> getYardSlots(
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthenticatedRole(role);
         return ResponseEntity.ok(yardSlotService.getAllSlots(resolveClientScopeId(role, clientIdHeader)));
     }
 
     @PostMapping("/yard-slots")
-    public ResponseEntity<YardSlotResponse> createYardSlot(@Valid @RequestBody com.portlogistics.operations.application.dto.CreateSlotRequest request) {
+    public ResponseEntity<YardSlotResponse> createYardSlot(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody com.portlogistics.operations.application.dto.CreateSlotRequest request) {
+        requireAgentOrAdmin(role);
         return ResponseEntity.status(HttpStatus.CREATED).body(yardSlotService.createSlot(request));
     }
 
     @PatchMapping("/yard-slots/{id}")
     public ResponseEntity<YardSlotResponse> updateYardSlotStatus(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
             @PathVariable Long id,
             @Valid @RequestBody com.portlogistics.operations.application.dto.UpdateSlotStatusRequest request) {
+        requireAgentOrAdmin(role);
         return ResponseEntity.ok(yardSlotService.updateSlotStatus(id, request));
     }
 
     @DeleteMapping("/yard-slots/{id}")
-    public ResponseEntity<Void> deleteYardSlot(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteYardSlot(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @PathVariable Long id) {
+        requireAgentOrAdmin(role);
         yardSlotService.deleteSlot(id);
         return ResponseEntity.noContent().build();
     }
@@ -149,6 +171,7 @@ public class OperationsController {
             @RequestParam String containerNumber,
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthenticatedRole(role);
         return ResponseEntity.ok(containerTrackingService.searchByContainerNumber(
                 containerNumber, resolveClientScopeId(role, clientIdHeader)));
     }
@@ -162,6 +185,7 @@ public class OperationsController {
             @RequestParam(defaultValue = "50") int size,
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-Client-Id", required = false) String clientIdHeader) {
+        requireAuthenticatedRole(role);
         Instant fromInst = parseInstant(from);
         Instant toInst = parseInstant(to);
         MovementType movementType = parseMovementType(type);
@@ -170,7 +194,10 @@ public class OperationsController {
     }
 
     @PostMapping("/eta/predict-eta")
-    public ResponseEntity<PredictEtaResponseDto> predictEta(@Valid @RequestBody PredictEtaRequestDto request) {
+    public ResponseEntity<PredictEtaResponseDto> predictEta(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody PredictEtaRequestDto request) {
+        requireAgentOrAdmin(role);
         return ResponseEntity.ok(etaPredictionService.predict(request));
     }
 
@@ -359,7 +386,10 @@ public class OperationsController {
     }
 
     @PostMapping("/gate-in")
-    public ResponseEntity<GateInResponse> gateIn(@Valid @RequestBody GateInRequest request) {
+    public ResponseEntity<GateInResponse> gateIn(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody GateInRequest request) {
+        requireAgentOrAdmin(role);
         GateInResponse response = terminalOperationsService.gateIn(request);
         eventBroadcaster.broadcast(OperationsEventDto.gateIn(
                 response.getContainerNumber(),
@@ -370,7 +400,9 @@ public class OperationsController {
 
     @PostMapping("/assign-container-to-vessel")
     public ResponseEntity<AssignContainerToVesselResponse> assignContainerToVessel(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
             @Valid @RequestBody AssignContainerToVesselRequest request) {
+        requireAgentOrAdmin(role);
         AssignContainerToVesselResponse response = terminalOperationsService.assignContainerToVessel(request);
         autoEtaHookService.enrichAssignmentWithAutoEta(response);
         eventBroadcaster.broadcast(OperationsEventDto.assign(
@@ -381,7 +413,10 @@ public class OperationsController {
     }
 
     @PostMapping("/move-container")
-    public ResponseEntity<MoveContainerResponse> moveContainer(@Valid @RequestBody MoveContainerRequest request) {
+    public ResponseEntity<MoveContainerResponse> moveContainer(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody MoveContainerRequest request) {
+        requireAgentOrAdmin(role);
         MoveContainerResponse response = terminalOperationsService.moveContainer(request);
         eventBroadcaster.broadcast(OperationsEventDto.move(
                 response.getContainerNumber(),
@@ -393,7 +428,10 @@ public class OperationsController {
     }
 
     @PostMapping("/gate-out")
-    public ResponseEntity<GateOutResponse> gateOut(@Valid @RequestBody GateOutRequest request) {
+    public ResponseEntity<GateOutResponse> gateOut(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @Valid @RequestBody GateOutRequest request) {
+        requireAgentOrAdmin(role);
         GateOutResponse response = terminalOperationsService.gateOut(request);
         eventBroadcaster.broadcast(OperationsEventDto.gateOut(
                 response.getContainerNumber(),
@@ -403,14 +441,19 @@ public class OperationsController {
 
     @PatchMapping("/containers/{containerNumber}")
     public ResponseEntity<ContainerTrackingResponse> updateContainer(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
             @PathVariable String containerNumber,
             @Valid @RequestBody com.portlogistics.operations.application.dto.UpdateContainerRequest request) {
+        requireAgentOrAdmin(role);
         terminalOperationsService.updateContainer(containerNumber, request);
         return ResponseEntity.ok(containerTrackingService.searchByContainerNumber(containerNumber, null));
     }
 
     @DeleteMapping("/containers/{containerNumber}")
-    public ResponseEntity<Void> deleteContainer(@PathVariable String containerNumber) {
+    public ResponseEntity<Void> deleteContainer(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @PathVariable String containerNumber) {
+        requireAgentOrAdmin(role);
         terminalOperationsService.deleteContainer(containerNumber);
         return ResponseEntity.noContent().build();
     }
@@ -444,6 +487,12 @@ public class OperationsController {
         String normalized = role.trim().toUpperCase();
         if (!"AGENT".equals(normalized) && !"ADMIN".equals(normalized)) {
             throw new com.portlogistics.operations.domain.InvalidOperationException("Access denied");
+        }
+    }
+
+    private static void requireAuthenticatedRole(String role) {
+        if (role == null || role.trim().isBlank()) {
+            throw new com.portlogistics.operations.domain.InvalidOperationException("Role is required");
         }
     }
 

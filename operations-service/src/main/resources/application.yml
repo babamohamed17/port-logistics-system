@@ -48,8 +48,12 @@ logging:
 portlogistics:
   startup:
     repair-orphan-slot-fks: true
+  notifications:
+    delayed-check-ms: ${NOTIFICATIONS_DELAYED_CHECK_MS:300000}
+    delayed-initial-delay-ms: ${NOTIFICATIONS_DELAYED_INITIAL_DELAY_MS:45000}
   ai-eta:
     base-url: ${AI_ETA_BASE_URL:http://localhost:8090}
+    model-version: ${AI_ETA_MODEL_VERSION:random-forest-v1}
     auto-hook:
       enabled: ${AI_ETA_AUTO_HOOK_ENABLED:true}
       default-distance-km: ${AI_ETA_AUTO_HOOK_DISTANCE_KM:1200}

@@ -47,3 +47,4 @@ logging:
 portlogistics:
   ai-eta:
     base-url: ${AI_ETA_BASE_URL:http://localhost:8090}
+    model-version: ${AI_ETA_MODEL_VERSION:random-forest-v1}

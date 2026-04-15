@@ -6,6 +6,7 @@ import com.portlogistics.planning.infrastructure.persistence.PlannedLoadEntity;
 import com.portlogistics.planning.infrastructure.persistence.PlannedLoadRepository;
 import com.portlogistics.planning.infrastructure.persistence.VesselScheduleEntity;
 import com.portlogistics.planning.infrastructure.persistence.VesselScheduleRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,8 @@ public class VesselScheduleService {
     private final VesselScheduleRepository vesselScheduleRepository;
     private final PlannedLoadRepository plannedLoadRepository;
     private final PlanningEtaPredictionService planningEtaPredictionService;
+    @Value("${portlogistics.ai-eta.model-version:random-forest-v1}")
+    private String etaModelVersion;
 
     public VesselScheduleService(VesselScheduleRepository vesselScheduleRepository,
                                  PlannedLoadRepository plannedLoadRepository,
@@ -33,6 +36,8 @@ public class VesselScheduleService {
 
     @Transactional
     public VesselScheduleResponse createSchedule(VesselScheduleRequest request) {
+        validateTimeline(request);
+        ensureVoyageUniqueness(request.getImoNumber(), request.getVoyageNumber(), null);
         VesselScheduleEntity entity = new VesselScheduleEntity();
         mapRequestToEntity(request, entity);
         refreshScheduleEta(request, entity);
@@ -56,8 +61,11 @@ public class VesselScheduleService {
 
     @Transactional
     public VesselScheduleResponse updateSchedule(Long id, VesselScheduleRequest request) {
+        validateTimeline(request);
+        ensureVoyageUniqueness(request.getImoNumber(), request.getVoyageNumber(), id);
         VesselScheduleEntity entity = vesselScheduleRepository.findById(id)
                 .orElseThrow(() -> new PlanningException("Vessel schedule not found: " + id));
+        ensureCapacityNotBelowAssigned(id, request.getTeuCapacity());
         mapRequestToEntity(request, entity);
         refreshScheduleEta(request, entity);
         entity = vesselScheduleRepository.save(entity);
@@ -143,6 +151,29 @@ public class VesselScheduleService {
         });
     }
 
+    private void validateTimeline(VesselScheduleRequest request) {
+        if (request.getPlannedArrival() != null
+                && request.getPlannedDeparture() != null
+                && !request.getPlannedArrival().isBefore(request.getPlannedDeparture())) {
+            throw new PlanningException("plannedArrival must be before plannedDeparture");
+        }
+    }
+
+    private void ensureVoyageUniqueness(String imoNumber, String voyageNumber, Long currentScheduleId) {
+        List<VesselScheduleEntity> matches = vesselScheduleRepository.findByImoNumberAndVoyageNumber(imoNumber, voyageNumber);
+        boolean conflict = matches.stream().anyMatch(entity -> currentScheduleId == null || !entity.getId().equals(currentScheduleId));
+        if (conflict) {
+            throw new PlanningException("A schedule already exists for IMO " + imoNumber + " and voyage " + voyageNumber);
+        }
+    }
+
+    private void ensureCapacityNotBelowAssigned(Long scheduleId, Integer requestedCapacity) {
+        long assignedTeu = plannedLoadRepository.sumTeuByVesselScheduleId(scheduleId);
+        if (requestedCapacity != null && requestedCapacity < assignedTeu) {
+            throw new PlanningException("teuCapacity cannot be lower than currently assigned TEU (" + assignedTeu + ")");
+        }
+    }
+
     private VesselScheduleResponse toResponse(VesselScheduleEntity entity) {
         long teuAssigned = plannedLoadRepository.sumTeuByVesselScheduleId(entity.getId());
         int capacity = entity.getTeuCapacity();
@@ -176,6 +207,7 @@ public class VesselScheduleService {
         response.setEtaConfidenceScore(entity.getEtaConfidenceScore());
         response.setEtaPredictedAt(entity.getEtaPredictedAt());
         response.setEtaSource(entity.getEtaSource());
+        response.setEtaModelVersion(etaModelVersion);
         response.setTeuAssigned(teuAssigned);
         response.setLoadPercentage(loadPct);
         response.setPlannedLoads(loads);

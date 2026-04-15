@@ -24,6 +24,7 @@ public class VesselScheduleResponse {
     private Double etaConfidenceScore;
     private Instant etaPredictedAt;
     private String etaSource;
+    private String etaModelVersion;
     private long teuAssigned;
     private double loadPercentage;
     private List<PlannedLoadItem> plannedLoads;
@@ -154,6 +155,14 @@ public class VesselScheduleResponse {
 
     public void setEtaSource(String etaSource) {
         this.etaSource = etaSource;
+    }
+
+    public String getEtaModelVersion() {
+        return etaModelVersion;
+    }
+
+    public void setEtaModelVersion(String etaModelVersion) {
+        this.etaModelVersion = etaModelVersion;
     }
 
     public long getTeuAssigned() {

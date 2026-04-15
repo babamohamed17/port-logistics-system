@@ -60,8 +60,8 @@
   "dashboard": {
     "title": "Dashboard",
     "subtitle": "Terminal KPIs, throughput, vessel load, and live activity (updates in real time via SSE)",
-    "etaTitle": "AI ETA preview",
-    "etaSubtitle": "Random Forest model via operations service. Predicted ETA is in hours; confidence is 0–1 (not percent).",
+    "etaTitle": "AI ETA simulator",
+    "etaSubtitle": "What-if simulator via operations API. This does not replace schedule ETA in planning.",
     "distanceKm": "Distance (km)",
     "speedKmh": "Average speed (km/h)",
     "weather": "Weather",
@@ -310,6 +310,7 @@
     "arrival": "Arrival",
     "departure": "Departure",
     "load": "Load",
+    "operationalEta": "Operational ETA",
     "teu": "TEU",
     "actions": "Actions",
     "noSchedules": "No schedules"

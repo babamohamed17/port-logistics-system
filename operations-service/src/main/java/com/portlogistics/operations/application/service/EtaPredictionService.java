@@ -11,22 +11,31 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.Instant;
 import java.util.Map;
 
 @Service
 public class EtaPredictionService {
 
     private static final Logger log = LoggerFactory.getLogger(EtaPredictionService.class);
+    private static final String ETA_SOURCE = "AI_ETA_SERVICE";
 
     private final RestTemplate restTemplate;
     private final String etaServiceBaseUrl;
+    private final String modelVersion;
 
     public EtaPredictionService(
             RestTemplate restTemplate,
-            @Value("${portlogistics.ai-eta.base-url:http://localhost:8090}") String etaServiceBaseUrl
+            @Value("${portlogistics.ai-eta.base-url:http://localhost:8090}") String etaServiceBaseUrl,
+            @Value("${portlogistics.ai-eta.model-version:random-forest-v1}") String modelVersion
     ) {
         this.restTemplate = restTemplate;
         this.etaServiceBaseUrl = etaServiceBaseUrl;
+        this.modelVersion = modelVersion;
+    }
+
+    public EtaPredictionService(RestTemplate restTemplate, String etaServiceBaseUrl) {
+        this(restTemplate, etaServiceBaseUrl, "random-forest-v1");
     }
 
     public PredictEtaResponseDto predict(PredictEtaRequestDto request) {
@@ -47,12 +56,17 @@ public class EtaPredictionService {
             PredictEtaResponseDto dto = new PredictEtaResponseDto();
             dto.setEtaPredicted(value.etaPredicted);
             dto.setConfidenceScore(value.confidenceScore);
+            dto.setEtaSource(ETA_SOURCE);
+            dto.setEtaPredictedAt(Instant.now());
+            dto.setModelVersion(modelVersion);
             long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
             log.info(
-                    "ai_eta_upstream_ok url={} duration_ms={} eta_predicted={}",
+                    "ai_eta_upstream_ok url={} duration_ms={} eta_predicted={} source={} model_version={}",
                     url,
                     durationMs,
-                    value.etaPredicted);
+                    value.etaPredicted,
+                    ETA_SOURCE,
+                    modelVersion);
             return dto;
         } catch (Exception ex) {
             long durationMs = (System.nanoTime() - startNs) / 1_000_000L;

@@ -71,14 +71,14 @@
     "weatherStorm": "Tempête",
     "trafficLow": "Faible",
     "trafficMedium": "Moyen",
-    "trafficHigh": "�?levé",
-    "predict": "Prédire l�??ETA",
+    "trafficHigh": "�?levé",
+    "predict": "Prédire l�??ETA",
     "etaHours": "ETA prédite",
     "confidence": "Confiance",
     "responseMs": "Temps de réponse",
     "demoCalm": "Démo : calme / moyen",
     "demoStorm": "Démo : tempête / trafic élevé",
-    "loginRequired": "Connectez-vous pour appeler l�??API ETA.",
+    "loginRequired": "Connectez-vous pour appeler l�??API ETA.",
     "etaInvalidInput": "Indiquez une distance et une vitesse positives."
   },
   "quick": {
@@ -104,8 +104,8 @@
     "occupancySub": "{{occupied}} / {{total}} emplacements",
     "slots": "emplacements",
     "loginToView": "Connectez-vous pour voir les KPI.",
-    "failedToLoad": "�?chec du chargement des KPI. �?tes-vous connecté ?",
-    "useLoginRegister": "Utilisez CONNEXION ou INSCRIPTION ci-dessus. Si vous voyez ceci en étant connecté, cliquez sur D�?CONNEXION puis CONNEXION pour actualiser le jeton.",
+    "failedToLoad": "�?chec du chargement des KPI. �?tes-vous connecté ?",
+    "useLoginRegister": "Utilisez CONNEXION ou INSCRIPTION ci-dessus. Si vous voyez ceci en étant connecté, cliquez sur D�?CONNEXION puis CONNEXION pour actualiser le jeton.",
     "backendHint": "Si le backend ne tourne pas, démarrez-le avec Docker à la racine du projet :"
   },
   "containers": {
@@ -121,8 +121,8 @@
     "size": "Taille (ft)",
     "client": "Client",
     "ownerFreeText": "Propriétaire / texte libre",
-    "noClient": "�?? Aucun client �??",
-    "saving": "Enregistrement�?�",
+    "noClient": "�?? Aucun client �??",
+    "saving": "Enregistrement�?�",
     "deleteConfirmTitle": "Supprimer le conteneur ?",
     "deleteConfirmText": "Cela supprimera définitivement le conteneur {{number}} et tous ses mouvements et affectations. Cette action est irréversible.",
     "recentMovements": "Mouvements récents",
@@ -138,7 +138,7 @@
     "lastEta": "Dernière ETA auto",
     "lastEtaConfidence": "Dernière confiance",
     "lastEtaAt": "Horodatage ETA",
-    "etaSynced": "ETA synchronis�e",
+    "etaSynced": "ETA synchronis�e",
     "etaUnavailable": "ETA indisponible",
     "etaDetails": "Details ETA"
   },
@@ -150,16 +150,16 @@
     "assignToVessel": "Affecter au navire",
     "moveContainer": "Déplacer le conteneur",
     "targetSlot": "Emplacement cible (optionnel)",
-    "noClient": "�?? Aucun client �??",
+    "noClient": "�?? Aucun client �??",
     "ownerOptional": "Propriétaire / texte libre (optionnel)",
     "clientOptional": "Client (optionnel)",
     "assignmentType": "Type d'affectation",
     "load": "CHARGEMENT",
-    "discharge": "D�?CHARGEMENT",
+    "discharge": "D�?CHARGEMENT",
     "fromSlot": "Emplacement de départ",
     "toSlot": "Emplacement d'arrivée",
     "vessel": "Navire",
-    "relocate": "D�?PLACEMENT",
+    "relocate": "D�?PLACEMENT",
     "selectVessel": "Sélectionner un navire",
     "selectFromSlot": "Sélectionner l'emplacement de départ",
     "selectToSlot": "Sélectionner l'emplacement d'arrivée",
@@ -195,7 +195,7 @@
     "departure": "Départ",
     "load": "Chargement",
     "noSchedules": "Aucun planning. Créez-en un pour affecter des conteneurs.",
-    "loadingSchedules": "Chargement des plannings�?�",
+    "loadingSchedules": "Chargement des plannings�?�",
     "assign": "Affecter",
     "unassign": "Désaffecter",
     "unassignConfirm": "Désaffecter le conteneur du planning ?",
@@ -206,7 +206,7 @@
     "lastEtaConfidence": "Dernière confiance",
     "lastEtaAt": "Horodatage ETA",
     "etaSync": "Sync ETA",
-    "etaSynced": "ETA synchronis�e",
+    "etaSynced": "ETA synchronis�e",
     "etaUnavailable": "ETA indisponible",
     "etaDetails": "Details ETA"
   },
@@ -226,7 +226,7 @@
     "b2b": "B2B",
     "nameRequired": "Le nom est obligatoire.",
     "noClients": "Aucun client. Cliquez sur « Ajouter un client » pour en créer un.",
-    "loading": "Chargement�?�"
+    "loading": "Chargement�?�"
   },
   "movements": {
     "title": "Historique des mouvements",
@@ -278,7 +278,7 @@
     "containersInTerminal": "{{count}} conteneurs dans le terminal ({{teu}} TEU)",
     "yardOccupancyPct": "Occupation du parc {{pct}}% ({{occupied}}/{{total}} emplacements)",
     "throughput": "Flux {{date}} : {{teuIn}} TEU entrée, {{teuOut}} TEU sortie",
-    "vesselLoaded": "{{name}} �?? {{teu}} TEU chargés"
+    "vesselLoaded": "{{name}} �?? {{teu}} TEU chargés"
   },
   "reports": {
     "title": "Rapports",
@@ -287,9 +287,9 @@
     "from": "Du",
     "to": "Au",
     "exportData": "Export des données (CSV)",
-    "exportCsvMovements": "Export CSV �?? Mouvements (période)",
-    "exportCsvClients": "Export CSV �?? Clients",
-    "exportCsvVessels": "Export CSV �?? Navires",
+    "exportCsvMovements": "Export CSV �?? Mouvements (période)",
+    "exportCsvClients": "Export CSV �?? Clients",
+    "exportCsvVessels": "Export CSV �?? Navires",
     "generatePdf": "Générer rapport PDF (période + KPI + mouvements)",
     "pdfReportSection": "Génération de rapports PDF",
     "successMovements": "Export CSV des mouvements terminé.",
@@ -344,7 +344,7 @@
     "roleAgent": "Agent portuaire",
     "roleClient": "Client",
     "noUsers": "Aucun utilisateur.",
-    "loading": "Chargement�?�",
+    "loading": "Chargement�?�",
     "createSuccess": "Utilisateur créé.",
     "approveSuccess": "Utilisateur approuvé.",
     "adminOnly": "Cette page est réservée aux administrateurs.",
@@ -358,6 +358,6 @@
     "updateSuccess": "Utilisateur mis à jour.",
     "passwordMin4": "Le mot de passe doit contenir au moins 4 caractères.",
     "linkedClient": "Entreprise client liée",
-    "noLinkedClient": "�?? Aucune entreprise liée �??"
+    "noLinkedClient": "�?? Aucune entreprise liée �??"
   }
 }
