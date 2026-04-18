@@ -53,6 +53,13 @@ pip install -r requirements.txt
 python scripts/generate_dataset.py --rows 1500 --output data/eta_dataset.csv
 ```
 
+Strict 5.3 rule mode is the default (`--noise-std 0.0`).
+If you want extra training realism later, you can add noise explicitly:
+
+```bash
+python scripts/generate_dataset.py --rows 1500 --output data/eta_dataset.csv --noise-std 0.45
+```
+
 Expected columns:
 - `distance_km`
 - `speed_kmh`
