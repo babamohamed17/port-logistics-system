@@ -96,6 +96,7 @@ function ReportIcon() {
 
 /** Strict client portal routes. */
 const CLIENT_ALLOWED_PATHS = ['/client-home', '/client-container-detail', '/client-reports', '/client-requests', '/yard', '/movements', '/notifications'];
+const CLIENT_ONLY_PATHS = ['/client-home', '/client-container-detail', '/client-reports', '/client-requests'];
 
 const navItems: { path: string; labelKey: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: <DashboardIcon /> },
@@ -131,6 +132,7 @@ export function Sidebar() {
   const visibleItems = navItems.filter((item) => {
     if (item.adminOnly) return isAdmin;
     if (isClient) return CLIENT_ALLOWED_PATHS.includes(item.path);
+    if (CLIENT_ONLY_PATHS.includes(item.path)) return false;
     return true;
   });
 

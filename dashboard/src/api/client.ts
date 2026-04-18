@@ -55,6 +55,8 @@ export const planningApi = {
     fetchApi<VesselScheduleResponse>('/api/planning/vessel-schedules', { method: 'POST', body: JSON.stringify(body) }),
   updateVesselSchedule: (id: number, body: VesselScheduleRequest) =>
     fetchApi<VesselScheduleResponse>(`/api/planning/vessel-schedules/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteVesselSchedule: (id: number) =>
+    fetchApi<void>(`/api/planning/vessel-schedules/${id}`, { method: 'DELETE' }),
   assignContainerToSchedule: (scheduleId: number, body: AssignContainerToScheduleRequest) =>
     fetchApi<AssignContainerToScheduleResponse>(`/api/planning/vessel-schedules/${scheduleId}/assign-container`, { method: 'POST', body: JSON.stringify(body) }),
   unassignContainer: (scheduleId: number, containerNumber: string) =>
@@ -306,6 +308,7 @@ export interface VesselDetailResponse extends VesselListItemResponse {
   lastEtaPredictedHours?: number;
   lastEtaConfidenceScore?: number;
   lastEtaPredictedAt?: string;
+  lastEtaSource?: string;
 }
 
 export interface VesselRequest {

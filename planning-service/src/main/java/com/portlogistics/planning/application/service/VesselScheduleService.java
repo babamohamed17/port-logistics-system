@@ -118,6 +118,16 @@ public class VesselScheduleService {
         plannedLoadRepository.delete(load);
     }
 
+    @Transactional
+    public void deleteSchedule(Long id) {
+        VesselScheduleEntity schedule = vesselScheduleRepository.findById(id)
+                .orElseThrow(() -> new PlanningException("Vessel schedule not found: " + id));
+        if (!plannedLoadRepository.findByVesselScheduleIdOrderByContainerNumber(id).isEmpty()) {
+            throw new PlanningException("Cannot delete schedule with assigned containers. Unassign containers first.");
+        }
+        vesselScheduleRepository.delete(schedule);
+    }
+
     private int resolveTeu(AssignContainerRequest request) {
         if (request.getTeu() != null && request.getTeu() > 0) {
             return request.getTeu();
@@ -143,12 +153,35 @@ public class VesselScheduleService {
     }
 
     private void refreshScheduleEta(VesselScheduleRequest request, VesselScheduleEntity entity) {
-        planningEtaPredictionService.predict(request).ifPresent(prediction -> {
+        planningEtaPredictionService.predict(request).ifPresentOrElse(prediction -> {
             entity.setEtaPredictedHours(prediction.etaPredictedHours());
             entity.setEtaConfidenceScore(prediction.etaConfidenceScore());
             entity.setEtaPredictedAt(Instant.now());
             entity.setEtaSource("SCHEDULE_TRIGGER");
+        }, () -> {
+            // Fallback to deterministic schedule rules when AI ETA is temporarily unavailable.
+            entity.setEtaPredictedHours(computeDeterministicEtaHours(request));
+            entity.setEtaConfidenceScore(null);
+            entity.setEtaPredictedAt(Instant.now());
+            entity.setEtaSource("SCHEDULE_TRIGGER");
         });
+    }
+
+    private static double computeDeterministicEtaHours(VesselScheduleRequest request) {
+        if (request.getDistanceKm() == null || request.getSpeedKmh() == null || request.getSpeedKmh() <= 0) {
+            return 0.0;
+        }
+        double eta = request.getDistanceKm() / request.getSpeedKmh();
+        String weather = request.getWeather() != null ? request.getWeather().trim().toLowerCase() : "";
+        String traffic = request.getTraffic() != null ? request.getTraffic().trim().toLowerCase() : "";
+
+        if ("windy".equals(weather)) eta *= 1.10;
+        else if ("storm".equals(weather)) eta *= 1.30;
+
+        if ("medium".equals(traffic)) eta *= 1.10;
+        else if ("high".equals(traffic)) eta *= 1.20;
+
+        return Math.round(eta * 100.0) / 100.0;
     }
 
     private void validateTimeline(VesselScheduleRequest request) {

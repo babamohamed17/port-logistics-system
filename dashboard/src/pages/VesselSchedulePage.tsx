@@ -29,8 +29,23 @@ export function VesselSchedulePage() {
   const { t } = useTranslation();
   const [refreshKey, setRefreshKey] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState<number | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState<number | null>(null);
   const [assignOpen, setAssignOpen] = useState<number | null>(null);
   const [createForm, setCreateForm] = useState<VesselScheduleRequest>({
+    vesselName: '',
+    imoNumber: '',
+    voyageNumber: '',
+    plannedArrival: toISOLocal(new Date()),
+    plannedDeparture: toISOLocal(new Date(Date.now() + 86400000)),
+    teuCapacity: 500,
+    berthId: '',
+    distanceKm: 1200,
+    speedKmh: 30,
+    weather: 'calm',
+    traffic: 'medium',
+  });
+  const [editForm, setEditForm] = useState<VesselScheduleRequest>({
     vesselName: '',
     imoNumber: '',
     voyageNumber: '',
@@ -51,9 +66,13 @@ export function VesselSchedulePage() {
   const [unassignScheduleId, setUnassignScheduleId] = useState<number | null>(null);
   const [unassignSchedule, setUnassignSchedule] = useState<VesselScheduleResponse | null>(null);
   const [createLoading, setCreateLoading] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const [assignLoading, setAssignLoading] = useState(false);
   const [unassignLoading, setUnassignLoading] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [assignError, setAssignError] = useState<string | null>(null);
   const [unassignError, setUnassignError] = useState<string | null>(null);
 
@@ -119,6 +138,61 @@ export function VesselSchedulePage() {
     setAssignOpen(scheduleId);
   };
 
+  const openEdit = (scheduleId: number) => {
+    setEditError(null);
+    planningApi
+      .getVesselSchedule(scheduleId)
+      .then((s) => {
+        setEditForm({
+          vesselName: s.vesselName,
+          imoNumber: s.imoNumber,
+          voyageNumber: s.voyageNumber,
+          plannedArrival: s.plannedArrival,
+          plannedDeparture: s.plannedDeparture,
+          teuCapacity: s.teuCapacity,
+          berthId: s.berthId ?? '',
+          distanceKm: s.distanceKm ?? 1200,
+          speedKmh: s.speedKmh ?? 30,
+          weather: s.weather ?? 'calm',
+          traffic: s.traffic ?? 'medium',
+        });
+        setEditOpen(scheduleId);
+      })
+      .catch((e) => setEditError(getApiErrorMessage(e)));
+  };
+
+  const handleEdit = () => {
+    if (editOpen == null) return;
+    setEditError(null);
+    setEditLoading(true);
+    planningApi
+      .updateVesselSchedule(editOpen, {
+        ...editForm,
+        plannedArrival: new Date(editForm.plannedArrival).toISOString(),
+        plannedDeparture: new Date(editForm.plannedDeparture).toISOString(),
+      })
+      .then(() => {
+        setEditOpen(null);
+        setRefreshKey((k) => k + 1);
+      })
+      .catch((e) => setEditError(getApiErrorMessage(e)))
+      .finally(() => setEditLoading(false));
+  };
+
+  const handleDelete = () => {
+    if (deleteOpen == null) return;
+    setDeleteError(null);
+    setDeleteLoading(true);
+    planningApi
+      .deleteVesselSchedule(deleteOpen)
+      .then(() => {
+        setDeleteOpen(null);
+        setRefreshKey((k) => k + 1);
+      })
+      .catch((e) => setDeleteError(getApiErrorMessage(e)))
+      .finally(() => setDeleteLoading(false));
+  };
+
   useEffect(() => {
     if (unassignScheduleId == null) {
       setUnassignSchedule(null);
@@ -162,7 +236,13 @@ export function VesselSchedulePage() {
         <Typography variant="body2" color="text.secondary" sx={{ p: 2, pt: 0 }}>
           {t('vessels.scheduleSubtitle')}
         </Typography>
-        <VesselScheduleTable refreshKey={refreshKey} onAssign={openAssign} onUnassign={setUnassignScheduleId} />
+        <VesselScheduleTable
+          refreshKey={refreshKey}
+          onAssign={openAssign}
+          onUnassign={setUnassignScheduleId}
+          onEdit={openEdit}
+          onDelete={setDeleteOpen}
+        />
       </Paper>
 
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="sm" fullWidth PaperProps={{ variant: 'outlined' }}>
@@ -324,6 +404,56 @@ export function VesselSchedulePage() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => { setUnassignScheduleId(null); setUnassignError(null); }}>{t('common.close')}</Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={editOpen !== null} onClose={() => setEditOpen(null)} maxWidth="sm" fullWidth PaperProps={{ variant: 'outlined' }}>
+        <DialogTitle>{t('common.edit')} {t('vessels.scheduleTitle').toLowerCase()}</DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            <TextField label={t('vessels.vesselName')} value={editForm.vesselName} onChange={(e) => setEditForm((p) => ({ ...p, vesselName: e.target.value }))} required size="small" fullWidth />
+            <TextField label={t('vessels.imoNumber')} value={editForm.imoNumber} onChange={(e) => setEditForm((p) => ({ ...p, imoNumber: e.target.value }))} required size="small" fullWidth />
+            <TextField label={t('vessels.voyageNumber')} value={editForm.voyageNumber} onChange={(e) => setEditForm((p) => ({ ...p, voyageNumber: e.target.value }))} required size="small" fullWidth />
+            <TextField label={t('vessels.plannedArrival')} type="datetime-local" value={editForm.plannedArrival.slice(0, 16)} onChange={(e) => setEditForm((p) => ({ ...p, plannedArrival: e.target.value ? new Date(e.target.value).toISOString() : p.plannedArrival }))} size="small" fullWidth InputLabelProps={{ shrink: true }} />
+            <TextField label={t('vessels.plannedDeparture')} type="datetime-local" value={editForm.plannedDeparture.slice(0, 16)} onChange={(e) => setEditForm((p) => ({ ...p, plannedDeparture: e.target.value ? new Date(e.target.value).toISOString() : p.plannedDeparture }))} size="small" fullWidth InputLabelProps={{ shrink: true }} />
+            <TextField label={t('vessels.teuCapacity')} type="number" value={editForm.teuCapacity} onChange={(e) => setEditForm((p) => ({ ...p, teuCapacity: parseInt(e.target.value, 10) || 0 }))} size="small" fullWidth inputProps={{ min: 1 }} />
+            <TextField label={t('vessels.berthId')} value={editForm.berthId ?? ''} onChange={(e) => setEditForm((p) => ({ ...p, berthId: e.target.value }))} size="small" fullWidth />
+            <TextField label={t('dashboard.distanceKm')} type="number" value={editForm.distanceKm} onChange={(e) => setEditForm((p) => ({ ...p, distanceKm: Number(e.target.value) }))} size="small" fullWidth inputProps={{ min: 1, step: 1 }} />
+            <TextField label={t('dashboard.speedKmh')} type="number" value={editForm.speedKmh} onChange={(e) => setEditForm((p) => ({ ...p, speedKmh: Number(e.target.value) }))} size="small" fullWidth inputProps={{ min: 1, step: 0.1 }} />
+            <TextField label={t('dashboard.weather')} value={editForm.weather} onChange={(e) => setEditForm((p) => ({ ...p, weather: e.target.value }))} size="small" select SelectProps={{ native: true }} fullWidth>
+              <option value="calm">{t('dashboard.weatherCalm')}</option>
+              <option value="windy">{t('dashboard.weatherWindy')}</option>
+              <option value="storm">{t('dashboard.weatherStorm')}</option>
+            </TextField>
+            <TextField label={t('dashboard.traffic')} value={editForm.traffic} onChange={(e) => setEditForm((p) => ({ ...p, traffic: e.target.value }))} size="small" select SelectProps={{ native: true }} fullWidth>
+              <option value="low">{t('dashboard.trafficLow')}</option>
+              <option value="medium">{t('dashboard.trafficMedium')}</option>
+              <option value="high">{t('dashboard.trafficHigh')}</option>
+            </TextField>
+            {editError && <Alert severity="error">{editError}</Alert>}
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditOpen(null)}>{t('common.cancel')}</Button>
+          <Button variant="contained" onClick={handleEdit} disabled={editLoading || !editForm.vesselName.trim() || !editForm.imoNumber.trim() || !editForm.voyageNumber.trim()}>
+            {editLoading ? t('common.loading') : t('common.save')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={deleteOpen !== null} onClose={() => !deleteLoading && setDeleteOpen(null)} maxWidth="xs" fullWidth PaperProps={{ variant: 'outlined' }}>
+        <DialogTitle>{t('common.delete')} {t('vessels.scheduleTitle').toLowerCase()}?</DialogTitle>
+        <DialogContent>
+          {deleteError && <Alert severity="error" sx={{ mt: 1 }}>{deleteError}</Alert>}
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            {t('vessels.deleteConfirm')}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteOpen(null)} disabled={deleteLoading}>{t('common.cancel')}</Button>
+          <Button variant="contained" color="error" onClick={handleDelete} disabled={deleteLoading}>
+            {deleteLoading ? t('common.loading') : t('common.delete')}
+          </Button>
         </DialogActions>
       </Dialog>
 

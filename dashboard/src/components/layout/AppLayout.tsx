@@ -10,6 +10,7 @@ import { operationsApi } from '../../api/client';
 import { normalizeRole } from '../../utils/roleHome';
 
 const CLIENT_ALLOWED_PATHS = ['/client-home', '/client-container-detail', '/client-reports', '/client-requests', '/yard', '/movements', '/notifications'];
+const CLIENT_ONLY_PATHS = ['/client-home', '/client-container-detail', '/client-reports', '/client-requests'];
 
 export function AppLayout() {
   const navigate = useNavigate();
@@ -113,6 +114,9 @@ export function AppLayout() {
   }
   if (isClient && !isAllowedForClient) {
     return <Navigate to="/client-home" replace />;
+  }
+  if (!isClient && CLIENT_ONLY_PATHS.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`))) {
+    return <Navigate to="/" replace />;
   }
 
   return (

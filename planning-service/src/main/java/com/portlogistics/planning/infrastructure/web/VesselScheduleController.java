@@ -76,6 +76,15 @@ public class VesselScheduleController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteSchedule(
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @PathVariable Long id) {
+        requireAgentOrAdmin(role);
+        vesselScheduleService.deleteSchedule(id);
+        return ResponseEntity.noContent().build();
+    }
+
     private static void requireAgentOrAdmin(String role) {
         if (role == null) {
             throw new PlanningAccessException("Role is required");

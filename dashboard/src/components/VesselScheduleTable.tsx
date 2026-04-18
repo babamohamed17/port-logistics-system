@@ -20,9 +20,11 @@ interface VesselScheduleTableProps {
   refreshKey?: number;
   onAssign?: (scheduleId: number) => void;
   onUnassign?: (scheduleId: number) => void;
+  onEdit?: (scheduleId: number) => void;
+  onDelete?: (scheduleId: number) => void;
 }
 
-export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: VesselScheduleTableProps) {
+export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign, onEdit, onDelete }: VesselScheduleTableProps) {
   const { t } = useTranslation();
   const [schedules, setSchedules] = useState<VesselScheduleResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,6 +56,8 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
     setPage(0);
   };
 
+  const hasActions = !!(onAssign || onUnassign || onEdit || onDelete);
+
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
       <Typography variant="h6" sx={{ p: 2, letterSpacing: '0.05em' }}>
@@ -76,7 +80,7 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
               <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }} align="right">
                 {t('vesselScheduleTable.operationalEta')}
               </TableCell>
-              {(onAssign || onUnassign) && (
+              {hasActions && (
                 <TableCell sx={{ fontWeight: 700, bgcolor: 'background.paper' }}>{t('vesselScheduleTable.actions')}</TableCell>
               )}
             </TableRow>
@@ -84,11 +88,11 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={(onAssign || onUnassign) ? 8 : 7}>Loading...</TableCell>
+                <TableCell colSpan={hasActions ? 8 : 7}>Loading...</TableCell>
               </TableRow>
             ) : paginated.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={(onAssign || onUnassign) ? 8 : 7}>
+                <TableCell colSpan={hasActions ? 8 : 7}>
                   {schedules.length === 0 ? t('vesselScheduleTable.noSchedules') : t('common.noData')}
                 </TableCell>
               </TableRow>
@@ -114,18 +118,30 @@ export function VesselScheduleTable({ refreshKey = 0, onAssign, onUnassign }: Ve
                     {s.teuAssigned} / {s.teuCapacity}
                   </TableCell>
                   <TableCell align="right" sx={{ fontFamily: 'monospace' }}>
-                    {s.etaPredictedHours != null ? `${s.etaPredictedHours.toFixed(2)} h` : '—'}
+                    {s.etaPredictedHours != null
+                      ? `${s.etaPredictedHours.toFixed(2)} h${s.etaSource ? ` (${s.etaSource})` : ''}`
+                      : t('vessels.etaUnavailable')}
                   </TableCell>
-                  {(onAssign || onUnassign) && (
+                  {hasActions && (
                     <TableCell>
+                      {onEdit && (
+                        <Button size="small" variant="outlined" onClick={() => onEdit(s.id)} sx={{ mr: 1, mb: 0.5 }}>
+                          {t('common.edit')}
+                        </Button>
+                      )}
+                      {onDelete && (
+                        <Button size="small" variant="outlined" color="error" onClick={() => onDelete(s.id)} sx={{ mr: 1, mb: 0.5 }}>
+                          {t('common.delete')}
+                        </Button>
+                      )}
                       {onAssign && (
-                        <Button size="small" variant="outlined" onClick={() => onAssign(s.id)} sx={{ mr: 1 }}>
-                          Assign
+                        <Button size="small" variant="outlined" onClick={() => onAssign(s.id)} sx={{ mr: 1, mb: 0.5 }}>
+                          {t('vessels.assign')}
                         </Button>
                       )}
                       {onUnassign && (
-                        <Button size="small" variant="outlined" color="secondary" onClick={() => onUnassign(s.id)}>
-                          Unassign
+                        <Button size="small" variant="outlined" color="secondary" onClick={() => onUnassign(s.id)} sx={{ mb: 0.5 }}>
+                          {t('vessels.unassign')}
                         </Button>
                       )}
                     </TableCell>

@@ -197,6 +197,61 @@ curl http://localhost:8080/actuator/health
 
 ---
 
+## 7. Phase 2 cross-service smoke test (PowerShell)
+
+Run from project root after the stack is up and seeded:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\docs\phase2-e2e-smoke.ps1
+```
+
+- **What it validates:** login, planning ETA trigger on schedule create/update, planning assignment flow, operations fallback ETA assignment, ETA source priority check, analytics `dataStatus`/`dataMessage`.
+- **Credentials used by default:** `admin` / `password` (override with parameters).
+- **Custom gateway URL example:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\docs\phase2-e2e-smoke.ps1 -GatewayBaseUrl "http://localhost:8080" -Username "admin" -Password "password"
+```
+
+---
+
+## 8. Request-ID propagation verification (PowerShell)
+
+Run from project root after rebuilding gateway + services:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\docs\verify-request-id.ps1
+```
+
+- **What it validates:** `X-Request-Id` response header and JSON `requestId` field on unauthorized and authorized calls, plus log correlation in `port-logistics-gateway` and `port-logistics-analytics`.
+- **Default credentials:** `admin` / `password`.
+- **Use custom request id:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\docs\verify-request-id.ps1 -RequestId "demo-request-123"
+```
+
+- **Skip log check only:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\docs\verify-request-id.ps1 -SkipLogs
+```
+
+---
+
+## 9. Negative regression validation (PowerShell)
+
+Run from project root after stack + seed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\docs\phase2-negative-regression.ps1
+```
+
+- **What it validates:** role denial for CLIENT on planning endpoints, planning capacity violation rejection, operations invalid lifecycle transition rejection.
+- **Expected result:** all negative checks return controlled error responses and script ends with `PASSED`.
+
+---
+
 ## Quick reference
 
 | Goal                    | Command |
@@ -207,6 +262,9 @@ curl http://localhost:8080/actuator/health
 | Seed auth users         | Run the first seed command (auth DB). |
 | Seed operations         | Run create-client, then seed-data (operations DB). |
 | Seed planning           | Run seed-planning (planning DB). |
+| Run Phase 2 smoke test | `powershell -ExecutionPolicy Bypass -File .\docs\phase2-e2e-smoke.ps1` |
+| Verify request-id flow | `powershell -ExecutionPolicy Bypass -File .\docs\verify-request-id.ps1` |
+| Run negative regression | `powershell -ExecutionPolicy Bypass -File .\docs\phase2-negative-regression.ps1` |
 | Run dashboard           | `cd dashboard` then `npm install` and `npm run dev` |
 | Check containers        | `docker ps` |
 | Check API               | `curl http://localhost:8080/actuator/health` |

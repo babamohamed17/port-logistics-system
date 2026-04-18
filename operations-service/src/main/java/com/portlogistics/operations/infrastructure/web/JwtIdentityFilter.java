@@ -17,6 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.LinkedHashSet;
@@ -53,7 +54,7 @@ public class JwtIdentityFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String auth = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (auth == null || !auth.startsWith(BEARER)) {
-            writeUnauthorized(response, "Missing or invalid Authorization header");
+            writeUnauthorized(request, response, "unauthorized", "Missing or invalid Authorization header");
             return;
         }
 
@@ -66,7 +67,7 @@ public class JwtIdentityFilter extends OncePerRequestFilter {
             Long clientId = claims.get("clientId", Long.class);
 
             if ("CLIENT".equals(normalizedRole) && clientId == null) {
-                writeForbidden(response, "Client account is not linked to a client profile");
+                writeForbidden(request, response, "forbidden", "Client account is not linked to a client profile");
                 return;
             }
 
@@ -78,20 +79,43 @@ public class JwtIdentityFilter extends OncePerRequestFilter {
             );
             filterChain.doFilter(wrapped, response);
         } catch (Exception ex) {
-            writeUnauthorized(response, "Invalid token");
+            writeUnauthorized(request, response, "unauthorized", "Invalid token");
         }
     }
 
-    private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
+    private void writeUnauthorized(HttpServletRequest request, HttpServletResponse response, String code, String message) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write("{\"error\":\"" + message.replace("\"", "\\\"") + "\"}");
+        String requestId = request.getHeader("X-Request-Id");
+        if (requestId != null && !requestId.isBlank()) {
+            response.setHeader("X-Request-Id", requestId);
+        }
+        response.getWriter().write(errorBody(code, message, request.getRequestURI(), requestId));
     }
 
-    private void writeForbidden(HttpServletResponse response, String message) throws IOException {
+    private void writeForbidden(HttpServletRequest request, HttpServletResponse response, String code, String message) throws IOException {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write("{\"error\":\"" + message.replace("\"", "\\\"") + "\"}");
+        String requestId = request.getHeader("X-Request-Id");
+        if (requestId != null && !requestId.isBlank()) {
+            response.setHeader("X-Request-Id", requestId);
+        }
+        response.getWriter().write(errorBody(code, message, request.getRequestURI(), requestId));
+    }
+
+    private static String errorBody(String code, String message, String path, String requestId) {
+        String safeCode = escapeJson(code == null ? "error" : code);
+        String safeMessage = escapeJson(message == null ? "Unexpected error" : message);
+        String safePath = escapeJson(path == null ? "" : path);
+        String timestamp = escapeJson(Instant.now().toString());
+        String safeRequestId = escapeJson(requestId == null ? "" : requestId);
+        return "{\"code\":\"" + safeCode + "\",\"message\":\"" + safeMessage + "\",\"timestamp\":\""
+                + timestamp + "\",\"path\":\"" + safePath + "\",\"requestId\":\"" + safeRequestId
+                + "\",\"error\":\"" + safeMessage + "\"}";
+    }
+
+    private static String escapeJson(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     private static class IdentityHeadersRequestWrapper extends HttpServletRequestWrapper {

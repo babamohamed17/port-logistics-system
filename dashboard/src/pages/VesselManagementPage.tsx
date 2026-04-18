@@ -24,10 +24,12 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/layout/PageHeader';
 import {
   operationsApi,
+  planningApi,
   getApiErrorMessage,
   type VesselListItemResponse,
   type VesselDetailResponse,
   type VesselRequest,
+  type VesselScheduleResponse,
 } from '../api/client';
 
 const VESSEL_STATUSES = [
@@ -71,6 +73,7 @@ export function VesselManagementPage() {
   const { t } = useTranslation();
   const [list, setList] = useState<VesselListItemResponse[]>([]);
   const [vesselEtaMap, setVesselEtaMap] = useState<Record<number, VesselDetailResponse>>({});
+  const [scheduleEtaMap, setScheduleEtaMap] = useState<Record<string, VesselScheduleResponse>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -109,6 +112,19 @@ export function VesselManagementPage() {
           });
           setVesselEtaMap(next);
         });
+        planningApi
+          .getVesselSchedules()
+          .then((schedules) => {
+            const byVoyage: Record<string, VesselScheduleResponse> = {};
+            schedules.forEach((s) => {
+              const key = `${(s.imoNumber ?? '').trim().toUpperCase()}|${(s.voyageNumber ?? '').trim().toUpperCase()}`;
+              if (s.etaPredictedHours != null) {
+                byVoyage[key] = s;
+              }
+            });
+            setScheduleEtaMap(byVoyage);
+          })
+          .catch(() => setScheduleEtaMap({}));
       })
       .catch((e) => setError(getApiErrorMessage(e)))
       .finally(() => setLoading(false));
@@ -229,6 +245,30 @@ export function VesselManagementPage() {
 
   const etaDetail = etaPopoverVesselId != null ? vesselEtaMap[etaPopoverVesselId] : undefined;
 
+  const scheduleEtaFor = (imo?: string, voyage?: string): VesselScheduleResponse | undefined => {
+    const key = `${(imo ?? '').trim().toUpperCase()}|${(voyage ?? '').trim().toUpperCase()}`;
+    return scheduleEtaMap[key];
+  };
+
+  const effectiveEta = (v: VesselListItemResponse) => {
+    const ops = vesselEtaMap[v.id];
+    const schedule = scheduleEtaFor(v.imoNumber, v.voyageNumber);
+    if (schedule?.etaPredictedHours != null) {
+      return {
+        etaHours: schedule.etaPredictedHours,
+        confidence: schedule.etaConfidenceScore,
+        predictedAt: schedule.etaPredictedAt,
+        source: schedule.etaSource ?? 'SCHEDULE_TRIGGER',
+      };
+    }
+    return {
+      etaHours: ops?.lastEtaPredictedHours,
+      confidence: ops?.lastEtaConfidenceScore,
+      predictedAt: ops?.lastEtaPredictedAt,
+      source: ops?.lastEtaSource,
+    };
+  };
+
   const formFields = (
     <>
       <TextField
@@ -344,15 +384,20 @@ export function VesselManagementPage() {
                 ) : (
                   list.map((v) => (
                     <TableRow key={v.id}>
+                      {(() => {
+                        const eta = effectiveEta(v);
+                        const hasEta = eta.etaHours != null || !!eta.predictedAt;
+                        return (
+                          <>
                       <TableCell>{v.vesselName}</TableCell>
                       <TableCell sx={{ fontFamily: 'monospace' }}>{v.imoNumber}</TableCell>
                       <TableCell sx={{ fontFamily: 'monospace' }}>{v.voyageNumber}</TableCell>
                       <TableCell>
                         <Chip
                           size="small"
-                          color={(vesselEtaMap[v.id]?.lastEtaPredictedAt || vesselEtaMap[v.id]?.lastEtaPredictedHours != null) ? 'success' : 'default'}
-                          variant={(vesselEtaMap[v.id]?.lastEtaPredictedAt || vesselEtaMap[v.id]?.lastEtaPredictedHours != null) ? 'filled' : 'outlined'}
-                          label={(vesselEtaMap[v.id]?.lastEtaPredictedAt || vesselEtaMap[v.id]?.lastEtaPredictedHours != null)
+                          color={hasEta ? 'success' : 'default'}
+                          variant={hasEta ? 'filled' : 'outlined'}
+                          label={hasEta
                             ? t('vessels.etaSynced')
                             : t('vessels.etaUnavailable')}
                           onClick={(event) => openEtaPopover(event, v.id)}
@@ -366,6 +411,9 @@ export function VesselManagementPage() {
                           {t('common.delete')}
                         </Button>
                       </TableCell>
+                          </>
+                        );
+                      })()}
                     </TableRow>
                   ))
                 )}
@@ -398,19 +446,29 @@ export function VesselManagementPage() {
           ) : (
             <>
               {formFields}
-              {(editDetail.lastEtaPredictedHours != null || editDetail.lastEtaConfidenceScore != null) && (
+              {(() => {
+                const schedule = scheduleEtaFor(editDetail.imoNumber, editDetail.voyageNumber);
+                const etaHours = schedule?.etaPredictedHours ?? editDetail.lastEtaPredictedHours;
+                const confidence = schedule?.etaConfidenceScore ?? editDetail.lastEtaConfidenceScore;
+                const predictedAt = schedule?.etaPredictedAt ?? editDetail.lastEtaPredictedAt;
+                const source = schedule?.etaSource ?? editDetail.lastEtaSource;
+                return (etaHours != null || confidence != null) && (
                 <Box sx={{ mt: 1 }}>
                   <Typography variant="caption" color="text.secondary" display="block">
-                    {t('vessels.lastEta')}: {editDetail.lastEtaPredictedHours != null ? `${editDetail.lastEtaPredictedHours.toFixed(2)} h` : '—'}
+                    {t('vessels.lastEta')}: {etaHours != null ? `${etaHours.toFixed(2)} h` : '—'}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" display="block">
-                    {t('vessels.lastEtaConfidence')}: {editDetail.lastEtaConfidenceScore != null ? editDetail.lastEtaConfidenceScore.toFixed(4) : '—'} (0-1)
+                    {t('vessels.lastEtaConfidence')}: {confidence != null ? confidence.toFixed(4) : '—'} (0-1)
                   </Typography>
                   <Typography variant="caption" color="text.secondary" display="block">
-                    {t('vessels.lastEtaAt')}: {formatDateTime(editDetail.lastEtaPredictedAt)}
+                    {t('vessels.lastEtaAt')}: {formatDateTime(predictedAt)}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    Source: {source ?? '—'}
                   </Typography>
                 </Box>
-              )}
+                );
+              })()}
             </>
           )}
         </DialogContent>
@@ -447,15 +505,30 @@ export function VesselManagementPage() {
           <Typography variant="subtitle2" gutterBottom>
             {t('vessels.etaDetails')}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t('vessels.lastEta')}: {etaDetail?.lastEtaPredictedHours != null ? `${etaDetail.lastEtaPredictedHours.toFixed(2)} h` : t('vessels.etaUnavailable')}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t('vessels.lastEtaConfidence')}: {etaDetail?.lastEtaConfidenceScore != null ? etaDetail.lastEtaConfidenceScore.toFixed(4) : '—'} (0-1)
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t('vessels.lastEtaAt')}: {formatDateTime(etaDetail?.lastEtaPredictedAt)}
-          </Typography>
+          {(() => {
+            const vessel = list.find((v) => v.id === etaPopoverVesselId);
+            const schedule = vessel ? scheduleEtaFor(vessel.imoNumber, vessel.voyageNumber) : undefined;
+            const etaHours = schedule?.etaPredictedHours ?? etaDetail?.lastEtaPredictedHours;
+            const confidence = schedule?.etaConfidenceScore ?? etaDetail?.lastEtaConfidenceScore;
+            const predictedAt = schedule?.etaPredictedAt ?? etaDetail?.lastEtaPredictedAt;
+            const source = schedule?.etaSource ?? etaDetail?.lastEtaSource;
+            return (
+              <>
+                <Typography variant="body2" color="text.secondary">
+                  {t('vessels.lastEta')}: {etaHours != null ? `${etaHours.toFixed(2)} h` : t('vessels.etaUnavailable')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t('vessels.lastEtaConfidence')}: {confidence != null ? confidence.toFixed(4) : '—'} (0-1)
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t('vessels.lastEtaAt')}: {formatDateTime(predictedAt)}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Source: {source ?? '—'}
+                </Typography>
+              </>
+            );
+          })()}
         </Box>
       </Popover>
     </>
