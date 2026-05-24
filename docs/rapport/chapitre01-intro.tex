@@ -1,0 +1,189 @@
+%=============================================================================
+% CHAPITRE 1 — INTRODUCTION GÉNÉRALE
+%=============================================================================
+\chapter{Introduction G\'en\'erale}
+
+\section{Contexte et motivation}
+
+La logistique portuaire constitue l'une des infrastructures n\'evralgiques de l'\'economie mondiale. Plus de 80\,\% du commerce international transite par voie maritime, faisant des terminaux \`a conteneurs des n{\oe}uds strat\'egiques de la cha\^ine d'approvisionnement mondiale. Un terminal \`a conteneurs moderne traite des milliers de bo\^ites par jour, mobilise des centaines d'op\'erateurs, de grues, de tracteurs, et doit coordonner en temps r\'eel l'arriv\'ee et le d\'epart de navires respectant des fen\^etres temporelles tr\`es strictes.
+
+Face \`a cette complexit\'e op\'erationnelle, les syst\`emes logiciels sp\'ecialis\'es -- appel\'es \textbf{TOS} (\textit{Terminal Operating Systems}) -- sont devenus indispensables. Ces syst\`emes g\`erent la totalit\'e du cycle de vie d'un conteneur au sein du terminal : r\'eception \`a la porte, positionnement dans le parc, affectation aux navires, chargement/d\'echargement, et sortie. Cependant, les solutions commerciales existantes (NAVIS N4, TBA TOPS, Inform DOLOG) sont co\^uteuses, rigides et difficiles \`a adapter aux sp\'ecificit\'es de chaque terminal.
+
+Ce projet r\'epond \`a ce besoin en proposant une \textbf{plateforme open-source, modulaire et extensible}, con\c{c}ue selon les principes de l'architecture microservices, int\'egrant un module d'intelligence artificielle pour la pr\'ediction de l'ETA des navires.
+
+\section{Probl\'ematique}
+
+Les principales probl\'ematiques adress\'ees par ce projet sont :
+
+\begin{itemize}
+    \item \textbf{Tra\c{c}abilit\'e} : Comment garantir un historique complet et infalsifiable de chaque mouvement de conteneur ?
+    \item \textbf{Temps r\'eel} : Comment informer instantan\'ement tous les op\'erateurs des changements d'\'etat du parc ?
+    \item \textbf{S\'ecurit\'e} : Comment impl\'ementer un contr\^ole d'acc\`es fin avec isolation des donn\'ees par client ?
+    \item \textbf{Scalabilit\'e} : Comment concevoir une architecture capable d'\'evoluer ind\'ependamment service par service ?
+    \item \textbf{Pr\'ediction} : Comment anticiper les retards d'arriv\'ee des navires pour optimiser l'allocation des ressources ?
+\end{itemize}
+
+\section{Objectifs du projet}
+
+\subsection{Objectifs fonctionnels}
+\begin{itemize}
+    \item G\'erer le cycle de vie complet des conteneurs de l'entr\'ee \`a la sortie du terminal
+    \item Impl\'ementer les op\'erations terminales (gate-in, gate-out, chargement, d\'echargement, relocalisation)
+    \item Permettre la planification des escales de navires et la gestion des chargements pr\'evus (TEU)
+    \item Fournir un tableau de bord analytique en temps r\'eel avec KPIs op\'erationnels
+    \item Proposer un portail client isol\'e permettant le suivi de leurs propres conteneurs
+    \item Int\'egrer une pr\'ediction de l'ETA par intelligence artificielle
+\end{itemize}
+
+\subsection{Objectifs techniques}
+\begin{itemize}
+    \item Temps de r\'eponse API inf\'erieur \`a 2 secondes pour 95\,\% des requ\^etes
+    \item Authentification JWT stateless avec propagation de l'identit\'e entre services
+    \item D\'eploiement conteneuris\'e via Docker Compose avec health checks
+    \item S\'eparation stricte des bases de donn\'ees entre les contextes m\'etier
+    \item Coh\'erence des donn\'ees garantie par des invariants de domaine (lifecycle, capacity, uniqueness)
+\end{itemize}
+
+
+\section{Pr\'esentation de l'organisme d'accueil}
+
+\subsection{Africa Corner}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/images/entreprise/logo_africa_corner.png}{%
+  \includegraphics[height=3cm]{rapport/images/entreprise/logo_africa_corner.png}%
+}{%
+\IfFileExists{logo_africa_corner.png}{%
+  \includegraphics[height=3cm]{logo_africa_corner.png}%
+}{%
+  \begin{tikzpicture}
+    \draw[primaryColor, line width=2pt, rounded corners=6pt]
+      (0,0) rectangle (5,2);
+    \node[font=\bfseries\large, color=primaryColor] at (2.5,1.2)
+      {Africa Corner};
+    \node[font=\small, color=gray] at (2.5,0.5)
+      {Logistique \& Commerce};
+  \end{tikzpicture}
+}}
+\caption{Logo de la soci\'et\'e Africa Corner}
+\label{fig:logo_africa_corner}
+\end{figure}
+
+\textbf{Africa Corner} est une entreprise sp\'ecialis\'ee dans les solutions logistiques et commerciales, op\'erant dans le secteur du n\'egoce et de la gestion des flux de marchandises. Son expertise dans la coordination des op\'erations de transit, la gestion des stocks et le suivi des livraisons lui conf\`ere une vision strat\'egique et terrain particuli\`erement pr\'ecieuse pour la conception d'un syst\`eme TOS (\textit{Terminal Operating System}).
+
+\begin{table}[H]
+\centering
+\caption{Fiche d'identit\'e de l'organisme d'accueil}
+\label{tab:organisme}
+\begin{tabular}{ll}
+\toprule
+\textbf{Raison sociale}    & Africa Corner \\
+\textbf{Secteur d'activit\'e} & Logistique, Commerce, N\'egoce \\
+\textbf{Encadrant entreprise} & M. Abderrahim Bellamjid \\
+\textbf{Type de projet}    & Projet de fin d'\'etudes (PFE) \\
+\textbf{Dur\'ee}          & 4 mois (2025--2026) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/images/entreprise/organigramme_africa_corner.png}{%
+  \includegraphics[width=0.85\textwidth]{rapport/images/entreprise/organigramme_africa_corner.png}%
+}{%
+\IfFileExists{organigramme_africa_corner.png}{%
+  \includegraphics[width=0.85\textwidth]{organigramme_africa_corner.png}%
+}{%
+\fbox{\parbox{0.85\textwidth}{\centering\vspace{2.5cm}
+\textbf{Organigramme -- Africa Corner}\\[0.3cm]
+\textit{[Ins\'erer ici l'organigramme de la soci\'et\'e]}\\[0.2cm]
+\texttt{rapport/images/entreprise/organigramme\_africa\_corner.png}
+\vspace{2.5cm}}}}
+}
+\caption{Organigramme de la soci\'et\'e Africa Corner}
+\label{fig:organigramme}
+\end{figure}
+
+Le projet de plateforme logistique portuaire s'inscrit dans la strat\'egie de digitalisation d'Africa Corner, visant \`a remplacer les processus manuels de suivi des conteneurs par un syst\`eme inform\'e, tra\c{c}able et temps r\'eel. L'encadrant entreprise, M.~Abderrahim Bellamjid, a apport\'e les contraintes m\'etier r\'eelles (gestion des escales, suivi des marchandises clients, reporting) qui ont guid\'e la conception fonctionnelle de la plateforme.
+
+\section{M\'ethode de travail}
+
+Le projet a \'et\'e men\'e sur \textbf{quatre mois (2025--2026)} par un bin\^ome (\textbf{Baba Mohamed} et \textbf{Youssef Zaia}), selon une \textbf{approche it\'erative et incr\'ementale}~: chaque cycle produit un \emph{incr\'ement} logiciel testable, puis int\`egre les retours des encadrants avant de passer au suivant. Cette organisation limite les risques d'int\'egration tardive et aligne progressivement le livrable sur les besoins m\'etier du terminal.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/images/iteratif-incremental.png}{%
+  \includegraphics[width=\textwidth]{rapport/images/iteratif-incremental.png}%
+}{%
+  \fbox{\parbox{0.92\textwidth}{\centering\vspace{2cm}
+  \textbf{Diagramme m\'ethode it\'erative et incr\'ementale}\\[0.3cm]
+  \texttt{rapport/images/iteratif-incremental.png}
+  \vspace{2cm}}}%
+}
+\caption{Processus it\'eratif du projet~: chaque it\'eration r\'eutilise le cycle des phases~; le d\'ecoupage en trois livraisons regroupe les mois~3--4 (voir aussi le tableau~\ref{tab:plan_incremental}).}
+\label{fig:methode-iteratif-incremental}
+\end{figure}
+
+\subsection{Principes retenus}
+
+\begin{itemize}
+    \item \textbf{It\'eratif}~: r\'ep\'etition de cycles courts (conception $\to$ impl\'ementation $\to$ test $\to$ correction), avec possibilit\'e de revenir sur les choix techniques ou fonctionnels.
+    \item \textbf{Incr\'emental}~: livraison progressive de briques autonomes (infrastructure, authentification, op\'erations, planification, analytics, IA, tableau de bord) plut\^ot qu'un unique bloc final.
+    \item \textbf{Validation continue}~: d\'emonstrations locales via Docker Compose, tests manuels (Postman) et, en fin de projet, tests automatis\'es (Playwright) sur le dashboard.
+    \item \textbf{Tra\c{c}abilit\'e documentaire}~: le pr\'esent rapport suit les grandes phases (analyse, architecture, conception, r\'ealisation, s\'ecurit\'e, tests) tout en refl\'etant l'\'evolution r\'eelle du code.
+\end{itemize}
+
+\subsection{Outils et pratiques de collaboration}
+
+\begin{itemize}
+    \item \textbf{Gestion de version}~: Git et d\'ep\^ot GitHub pour l'historique du code, les branches de fonctionnalit\'es et les revues entre co\'equipiers.
+    \item \textbf{Backend}~: Maven multi-modules (Java~17, Spring Boot), bases MySQL s\'epar\'ees par contexte m\'etier.
+    \item \textbf{Frontend}~: React/Vite, consommation des API via la passerelle (\texttt{/api/...}).
+    \item \textbf{D\'eploiement local}~: Docker Compose (MySQL, Eureka, gateway, microservices, \texttt{ai-eta-service}).
+    \item \textbf{Encadrement}~: points r\'eguliers avec l'encadrante acad\'emique (Mme~Oumayma Ouedrhiri) et l'encadrant entreprise (M.~Abderrahim Bellamjid) pour valider les priorit\'es et les sc\'enarios m\'etier.
+\end{itemize}
+
+\subsection{Planification par incr\'ements (4 mois)}
+
+Le tableau~\ref{tab:plan_incremental} synth\'etise la d\'ecoupe retenue. Les fronti\`eres entre mois sont indicatives~; certaines activit\'es se chevauchent (conception et codage, tests et corrections).
+
+\begin{table}[H]
+\centering
+\caption{Plan it\'eratif et incr\'emental du projet (2025--2026)}
+\label{tab:plan_incremental}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{6.8cm}@{}}
+\toprule
+\textbf{P\'eriode} & \textbf{Incr\'ement / livrable} & \textbf{Activit\'es principales} \\
+\midrule
+Mois 1 & Analyse et socle technique & Cadrage des besoins (TOS, r\^oles ADMIN/AGENT/CLIENT), \'etat de l'art, choix microservices~; Docker, MySQL, Eureka, API Gateway~; \texttt{auth-service} et JWT. \\
+Mois 2 & C{\oe}ur op\'erationnel & \texttt{operations-service} (cycle de vie conteneur, mouvements, parc, SSE)~; mod\`ele de domaine et invariants~; jeux de donn\'ees de d\'emonstration. \\
+Mois 3 & Services \'etendus et UI & \texttt{planning-service}, \texttt{analytics-service}, proxy ETA~; tableau de bord React (pages staff)~; planification des escales et KPIs. \\
+Mois 4 & Portail, IA et qualit\'e & \texttt{ai-eta-service} (Random Forest), portail \texttt{CLIENT}, gouvernance admin~; durcissement s\'ecurit\'e (RBAC), tests E2E, finalisation du rapport. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{R\'epartition indicative au sein du bin\^ome.} Les deux membres interviennent sur l'ensemble du stack~; une r\'epartition souple a \'et\'e adopt\'ee~: un axe \emph{backend / microservices / s\'ecurit\'e} et un axe \emph{frontend / UX / int\'egration API}, avec revues crois\'ees syst\'ematiques avant chaque d\'emonstration \`a l'encadrante ou \`a l'entreprise.
+
+\section{Structure du rapport}
+
+Ce rapport est organis\'e comme suit :
+\begin{itemize}
+    \item \textbf{Chapitre 2} : \'Etat de l'art -- syst\`emes TOS existants, justification des microservices
+    \item \textbf{Chapitre 3} : Analyse des besoins -- exigences fonctionnelles, non-fonctionnelles, diagrammes de cas d'utilisation
+    \item \textbf{Chapitre 4} : Architecture g\'en\'erale -- vue microservices, justification technologique
+    \item \textbf{Chapitre 5} : Conception d\'etaill\'ee -- diagrammes de classes, de s\'equence, ERD
+    \item \textbf{Chapitre 6} : Impl\'ementation -- extraits de code, captures d'\'ecran
+    \item \textbf{Chapitre 7} : Intelligence Artificielle -- mod\`ele ETA, m\'etriques, int\'egration
+    \item \textbf{Chapitre 8} : S\'ecurit\'e et qualit\'e -- RBAC, invariants de domaine, OWASP
+    \item \textbf{Chapitre 9} : Tests et validation -- tests de fum\'ee, r\'egression
+    \item \textbf{Conclusion et perspectives}
+    \item \textbf{Bibliographie et annexes}
+\end{itemize}
+
+%=============================================================================
+% CHAPITRE 2 — ÉTAT DE L'ART
+%=============================================================================

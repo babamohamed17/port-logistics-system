@@ -50,7 +50,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-port-logistics-jwt-secret-change-in-production-min-256-bits}
       ETA_SERVICE_URL: http://ai-eta-service:8090
     ports:
-      - "8080:8080"
+      - "${GATEWAY_HOST_PORT:-18080}:8080"
     depends_on:
       service-discovery:
         condition: service_healthy
@@ -78,7 +78,7 @@ services:
       AI_ETA_BASE_URL: http://ai-eta-service:8090
       JWT_SECRET: ${JWT_SECRET:-port-logistics-jwt-secret-change-in-production-min-256-bits}
     ports:
-      - "8081:8081"
+      - "${AUTH_HOST_PORT:-18081}:8081"
     depends_on:
       mysql:
         condition: service_healthy
@@ -107,7 +107,7 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       AI_ETA_BASE_URL: http://ai-eta-service:8090
     ports:
-      - "8082:8082"
+      - "${OPERATIONS_HOST_PORT:-18082}:8082"
     depends_on:
       mysql:
         condition: service_healthy
@@ -138,7 +138,7 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       AI_ETA_BASE_URL: http://ai-eta-service:8090
     ports:
-      - "8083:8083"
+      - "${PLANNING_HOST_PORT:-18083}:8083"
     depends_on:
       mysql:
         condition: service_healthy
@@ -165,7 +165,7 @@ services:
       EUREKA_URI: http://service-discovery:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker
     ports:
-      - "8084:8084"
+      - "${ANALYTICS_HOST_PORT:-18084}:8084"
     depends_on:
       mysql:
         condition: service_healthy
@@ -186,7 +186,8 @@ services:
       dockerfile: ai-eta-service/Dockerfile
     container_name: port-logistics-ai-eta
     ports:
-      - "8090:8090"
+      # Host port: default 18090 avoids Windows Hyper-V reserved range on 8090 (container still listens on 8090)
+      - "${AI_ETA_HOST_PORT:-18090}:8090"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8090/health')"]
       interval: 15s

@@ -1,0 +1,86 @@
+%=============================================================================
+% CONCLUSION ET PERSPECTIVES
+%=============================================================================
+\chapter*{Conclusion et Perspectives}
+\addcontentsline{toc}{chapter}{Conclusion et Perspectives}
+
+\section*{Conclusion}
+
+Ce projet a abouti \`a la conception et au d\'eveloppement d'une \textbf{Plateforme de Gestion Logistique Portuaire} compl\`ete et fonctionnelle, d\'eploy\'ee en conteneurs Docker. La plateforme r\'epond \`a l'ensemble des exigences fonctionnelles et non-fonctionnelles identifi\'ees :
+
+\begin{itemize}
+    \item \textbf{Architecture microservices robuste} : sept services ind\'ependants communiquant via Spring Cloud Eureka et Gateway, avec s\'eparation stricte des bases de donn\'ees
+    \item \textbf{Mod\`ele de domaine terminal r\'ealiste} : cycle de vie complet des conteneurs avec invariants d'\'etat, tra\c{c}abilit\'e totale via les enregistrements de mouvements
+    \item \textbf{S\'ecurit\'e en profondeur} : JWT valid\'e en passerelle, RBAC appliqu\'e \`a deux niveaux, isolation stricte des donn\'ees CLIENT
+    \item \textbf{Intelligence artificielle int\'egr\'ee} : mod\`ele Random Forest (R\textsuperscript{2}=0,98) pour la pr\'ediction ETA, avec d\'egradation gracieuse si le service est indisponible
+    \item \textbf{Temps r\'eel} : flux SSE permettant la mise \`a jour automatique du tableau de bord apr\`es chaque op\'eration terminal
+    \item \textbf{Internationalisation} : interface en fran\c{c}ais, anglais et arabe (avec support RTL)
+\end{itemize}
+
+\section*{Perspectives d'\'evolution}
+
+\begin{itemize}
+    \item \textbf{Migration Kubernetes} : d\'eploiement sur cluster K8s avec auto-scaling horizontal des services \`a forte charge (operations, analytics)
+    \item \textbf{Am\'elioration du mod\`ele ETA} : int\'egration de donn\'ees AIS (\textit{Automatic Identification System}) r\'eelles, mod\`ele LSTM pour pr\'ediction sur s\'eries temporelles
+    \item \textbf{Optimisation du parc} : algorithme d'optimisation multi-objectif pour la suggestion automatique d'emplacements (minimiser les d\'eplacements de conteneurs)
+    \item \textbf{Int\'egration EDI} : \'echange de messages standardis\'es EDIFACT avec les compagnies maritimes et les autorit\'es portuaires
+    \item \textbf{Module de facturation} : g\'en\'eration automatique des factures d'escale bas\'ees sur les mouvements enregistr\'es
+    \item \textbf{Application mobile} : version React Native pour les op\'erateurs terrain (grutiers, v\'erificateurs de parc)
+    \item \textbf{Monitoring} : int\'egration Prometheus + Grafana pour visualisation des m\'etriques de performance en temps r\'eel
+\end{itemize}
+
+%=============================================================================
+% BIBLIOGRAPHIE
+%=============================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+\bibitem{newman2015}
+Newman, S. (2015). \textit{Building Microservices: Designing Fine-Grained Systems}. O'Reilly Media.
+
+\bibitem{richardson2019}
+Richardson, C. (2019). \textit{Microservices Patterns}. Manning Publications.
+
+\bibitem{zhang2019}
+Zhang, Z., Yin, J., \& Mu, L. (2019). Big data analysis of vessel arrival prediction. \textit{Journal of Marine Science and Technology}, 24(4), 1300--1317.
+
+\bibitem{spring_cloud}
+Spring.io. (2024). \textit{Spring Cloud Reference Documentation 2023.0.1}. \url{https://docs.spring.io/spring-cloud/docs/current/reference/html/}
+
+\bibitem{fastapi_docs}
+Fastapi.tiangolo.com. (2024). \textit{FastAPI Documentation}. \url{https://fastapi.tiangolo.com/}
+
+\bibitem{sklearn_rf}
+Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+
+\bibitem{breiman2001}
+Breiman, L. (2001). Random Forests. \textit{Machine Learning}, 45(1), 5--32.
+
+\bibitem{jwt_rfc}
+Jones, M., et al. (2015). \textit{JSON Web Token (JWT) -- RFC 7519}. IETF. \url{https://tools.ietf.org/html/rfc7519}
+
+\bibitem{owasp_top10}
+OWASP Foundation. (2021). \textit{OWASP Top 10:2021}. \url{https://owasp.org/www-project-top-ten/}
+
+\bibitem{docker_docs}
+Docker Inc. (2024). \textit{Docker Documentation}. \url{https://docs.docker.com/}
+
+\bibitem{react_docs}
+Meta Open Source. (2024). \textit{React Documentation}. \url{https://react.dev/}
+
+\bibitem{mui_docs}
+MUI Core. (2024). \textit{Material UI Documentation v6}. \url{https://mui.com/}
+
+\bibitem{hinton2019}
+Hinton, G., Vinyals, O., \& Dean, J. (2015). Distilling the knowledge in a neural network. \textit{arXiv preprint arXiv:1503.02531}.
+
+\bibitem{navis_n4}
+Cargotec Corporation. (2024). \textit{NAVIS N4 Terminal Operating System}. \url{https://www.cargotec.com/}
+
+\bibitem{eureka_docs}
+Netflix OSS. (2023). \textit{Eureka -- Service Discovery}. \url{https://github.com/Netflix/eureka}
+
+\bibitem{sse_rfc}
+WHATWG. (2024). \textit{Server-Sent Events -- Web Standard}. \url{https://html.spec.whatwg.org/multipage/server-sent-events.html}
+
+\end{thebibliography}

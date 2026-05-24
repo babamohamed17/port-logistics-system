@@ -1,0 +1,198 @@
+\chapter{S\'ecurit\'e et Qualit\'e}
+
+\section{Architecture de contr\^ole d'acc\`es (RBAC)}
+
+\subsection{Matrice des droits}
+
+\begin{table}[H]
+\centering
+\caption{Matrice RBAC -- Endpoints vs R\^oles}
+\label{tab:rbac}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm} c c c >{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+\textbf{Endpoint} & \textbf{ADMIN} & \textbf{AGENT} & \textbf{CLIENT} & \textbf{Note} \\
+\midrule
+POST /gate-in           & \checkmark & \checkmark & --         & \\
+POST /gate-out          & \checkmark & \checkmark & --         & \\
+POST /move-container    & \checkmark & \checkmark & --         & \\
+POST /assign-to-vessel  & \checkmark & \checkmark & --         & \\
+GET /yard-slots         & \checkmark & \checkmark & \checkmark & CLIENT: filtr\'e \\
+GET /containers/search  & \checkmark & \checkmark & \checkmark & CLIENT: filtr\'e \\
+GET /movements          & \checkmark & \checkmark & \checkmark & CLIENT: filtr\'e \\
+GET /analytics/dashboard & \checkmark & \checkmark & \checkmark & CLIENT: filtr\'e \\
+POST /vessels           & \checkmark & \checkmark & --         & \\
+PUT /admin/policies     & \checkmark & --         & --         & ADMIN only \\
+GET /admin/policies     & \checkmark & --         & --         & ADMIN only \\
+GET /agent/requests     & \checkmark & \checkmark & --         & \\
+POST /client/requests   & --         & --         & \checkmark & CLIENT only \\
+GET /client/alerts      & --         & --         & \checkmark & CLIENT only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Deux niveaux d'isolation CLIENT}
+
+L'isolation des donn\'ees CLIENT est appliqu\'ee \`a deux niveaux distincts :
+
+\begin{enumerate}
+    \item \textbf{Passerelle} (\texttt{JwtValidationGlobalFilter}) : v\'erifie que le r\^ole CLIENT n'acc\`ede qu'\`a la liste blanche de chemins autoris\'es et que les m\'ethodes non-GET sont rejet\'ees (sauf cr\'eation/annulation de demandes et marquage notifications).
+    \item \textbf{Service} (\texttt{OperationsController}) : extrait \texttt{X-Client-Id} du header inject\'e par la passerelle et le transmet aux services m\'etier, qui filtrent toutes les requ\^etes SQL par cet identifiant.
+\end{enumerate}
+
+\section{Fronti\`eres de confiance JWT}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm]
+  \node[draw, fill=red!10, minimum width=3cm, minimum height=1cm, align=center] (ext)
+    at (0,6) {Zone non-fiable\\(Internet)};
+  \node[draw, fill=yellow!10, minimum width=3cm, minimum height=1cm, align=center] (gw)
+    at (0,4) {API Gateway :8080\\Validation JWT};
+  \node[draw, fill=green!10, minimum width=5cm, minimum height=2cm, align=center] (int)
+    at (0,1.5) {Zone interne (Docker network)\\Services Spring Boot\\Headers X-* inject\'es};
+  \node[draw, fill=purple!10, minimum width=3cm, minimum height=1cm, align=center] (db)
+    at (0,-0.5) {Bases MySQL\\(acc\`es interne seulement)};
+
+  \draw[arrow, red] (ext) -- node[right,font=\tiny]{JWT requis} (gw);
+  \draw[arrow, green!50!black] (gw) -- node[right,font=\tiny]{Identit\'e propag\'ee} (int);
+  \draw[arrow] (int) -- (db);
+
+  \draw[dashed, red, thick] (-3.5,2.8) -- (3.5,2.8);
+  \node[red, font=\tiny\bfseries] at (3.2,2.6) {Fronti\`ere de confiance};
+\end{tikzpicture}
+\caption{Fronti\`eres de confiance JWT dans l'architecture microservices}
+\label{fig:jwt_boundary}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme de fronti\`eres JWT :} Ce diagramme illustre les zones de confiance du syst\`eme. La \textbf{zone non-fiable} (rouge) correspond \`a Internet : toutes les requ\^etes doivent porter un JWT valide. La \textbf{fronti\`ere de confiance} (ligne rouge en tiret\'es) est appliqu\'ee au niveau de l'\textit{API Gateway} : apr\`es validation du token, les en-t\^etes \texttt{X-Auth-Username}, \texttt{X-User-Role} et \texttt{X-Client-Id} sont inject\'es par la passerelle elle-m\^eme dans la requ\^ete aval. La \textbf{zone interne} (vert) -- r\'eseau Docker priv\'e -- fait confiance \`a ces en-t\^etes sans re-valider le JWT. Les bases de donn\'ees MySQL ne sont jamais expos\'ees en dehors du r\'eseau interne Docker.
+
+\section{Invariants de domaine}
+
+Les invariants garantissent la coh\'erence des donn\'ees ind\'ependamment des appels API :
+
+\begin{table}[H]
+\centering
+\caption{Invariants de domaine impl\'ement\'es}
+\label{tab:invariants}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{3.0cm}}
+\toprule
+\textbf{Invariant} & \textbf{Description} & \textbf{Impl\'ementation} \\
+\midrule
+Lifecycle conteneur & Transitions d'\'etat strictement valid\'ees & \texttt{transitionTo()} \\
+Occupation slot & Coh\'erence statut + requ\^ete DB & \texttt{assertSlotIsFreeAndUnoccupied()} \\
+Capacit\'e TEU & teuAssign\'e $\le$ teuCapacit\'e & \texttt{assignContainer()} \\
+Unicit\'e voyage & imoNumber + voyageNumber unique & \texttt{ensureVoyageUniqueness()} \\
+Timeline escale & plannedArrival $<$ plannedDeparture & \texttt{validateTimeline()} \\
+Assignation unique & M\^eme conteneur non assign\'e 2x & \texttt{existsByVesselScheduleAndContainer()} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Consid\'erations OWASP}
+
+\begin{itemize}
+    \item \textbf{A01 -- Broken Access Control} : RBAC appliqu\'e \`a 2 niveaux (gateway + service), isolation CLIENT stricte
+    \item \textbf{A02 -- Cryptographic Failures} : BCrypt(12) pour mots de passe, HMAC-SHA256 pour JWT, secret configurable via variable d'environnement
+    \item \textbf{A03 -- Injection} : Spring Data JPA avec param\`etres li\'es, pas de SQL dynamique dans les services m\'etier
+    \item \textbf{A04 -- Insecure Design} : mod\`ele de domaine avec invariants ; aucun CRUD direct sur les \'etats sensibles
+    \item \textbf{A07 -- Authentication Failures} : tokens stateless JWT, pas de sessions server-side; authentification sur chaque requ\^ete
+    \item \textbf{A09 -- Security Logging} : \texttt{X-Request-Id} sur chaque requ\^ete pour corr\'elation des logs
+\end{itemize}
+
+\section{Mod\`ele de menaces (threat model)}
+
+Le tableau suivant synth\'etise les menaces principales, leur surface d'attaque et les contre-mesures en place. Cette analyse est align\'ee sur le contexte d'un TOS expos\'e via API Gateway et consomm\'e par plusieurs profils (ADMIN/AGENT/CLIENT).
+
+\begin{table}[H]
+\centering
+\caption{Threat model simplifi\'e de la plateforme}
+\label{tab:threat_model}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Menace} & \textbf{Vecteur} & \textbf{Mitigation impl\'ement\'ee} & \textbf{Niveau r\'esiduel} \\
+\midrule
+Vol de token JWT & Interception locale / stockage navigateur & Dur\'ee de vie born\'ee, signature HMAC, contr\^ole syst\'ematique en gateway, d\'econnexion c\^ot\'e UI & Moyen \\
+Escalade de privil\`ege & Appel direct d'un endpoint ADMIN & RBAC \`a 2 niveaux (gateway + service), filtres par r\^ole, tests n\'egatifs 403 & Faible \\
+Exposition de donn\'ees client & Requ\^etes multi-tenant mal filtr\'ees & Injection \texttt{X-Client-Id} par gateway + filtrage SQL sur \texttt{operationsClientId} & Faible \\
+Alt\'eration d'\'etat m\'etier & Transition non autoris\'ee de conteneur & Invariants de domaine (\texttt{transitionTo()}, validation slot/capacit\'e) & Faible \\
+Rejeu d'appels critiques & R\'ep\'etition d'op\'erations de mouvement & Validation de statut courant + idempotence partielle m\'etier + audit mouvements & Moyen \\
+D\'eni de service applicatif & Rafales d'appels API / SSE & Isolation microservices, healthchecks, red\'emarrage conteneurs, supervision logs & Moyen \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Contr\^oles de s\'ecurit\'e par couche}
+
+\subsection{Couche front-end}
+\begin{itemize}
+    \item Masquage des routes sensibles selon le r\^ole (ex. \texttt{/admin-governance}, \texttt{/user-management}).
+    \item Redirection des profils CLIENT vers leur espace et blocage des pages hors p\'erim\`etre.
+    \item Gestion explicite des erreurs 401/403 pour \'eviter les comportements ambigus.
+\end{itemize}
+
+\subsection{Couche API Gateway}
+\begin{itemize}
+    \item Validation cryptographique du JWT et extraction des claims (\texttt{sub}, \texttt{role}, \texttt{clientId}).
+    \item Injection des headers de contexte d'identit\'e vers les services internes.
+    \item Filtrage de chemins pour les clients et refus des m\'ethodes non autoris\'ees.
+\end{itemize}
+
+\subsection{Couche services m\'etier}
+\begin{itemize}
+    \item Validation des pr\'econditions m\'etier avant mutation (slot libre, statut coh\'erent, capacit\'e disponible).
+    \item Journalisation des changements critiques (mouvements, changements de r\^ole, statut demandes client).
+    \item Isolation de la logique de s\'ecurit\'e dans les services d'application, pas dans le front-end.
+\end{itemize}
+
+\section{Plan de durcissement (roadmap s\'ecurit\'e)}
+
+\begin{table}[H]
+\centering
+\caption{Mesures de durcissement recommand\'ees}
+\label{tab:security_hardening}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Action} & \textbf{B\'en\'efice attendu} & \textbf{Priorit\'e} \\
+\midrule
+Rotation p\'eriodique du secret JWT & R\'eduction de l'impact d'une compromission de secret & Haute \\
+Rate limiting en gateway & Limitation des abus et du bruit applicatif & Haute \\
+En-t\^etes HTTP de s\'ecurit\'e (CSP, HSTS, X-Frame-Options) & Renforcement contre attaques navigateur & Moyenne \\
+Audit trail unifi\'e vers SIEM (ELK/Datadog) & Corr\'elation incidents + tra\c{c}abilit\'e forensique & Moyenne \\
+Scan SAST/Dependency check en CI & D\'etection pr\'ecoce de vuln\'erabilit\'es code/librairies & Moyenne \\
+Tests de p\'en\'etration semestriels & Validation ind\'ependante de la posture s\'ecurit\'e & Basse \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Synth\`ese qualit\'e-s\'ecurit\'e}
+
+La qualit\'e logicielle de la plateforme repose sur la combinaison suivante :
+\begin{itemize}
+    \item \textbf{Conception pilot\'ee par le domaine} (invariants explicites, transitions d'\'etat valid\'ees),
+    \item \textbf{D\'efense en profondeur} (front, gateway, services),
+    \item \textbf{Validation continue} (tests positifs/n\'egatifs, smoke cross-services, revues de coh\'erence m\'etier),
+    \item \textbf{Observabilit\'e} (correlation ID, logs structur\'es, health checks).
+\end{itemize}
+
+\section{Tra\c{c}abilit\'e et observabilit\'e}
+
+Chaque requ\^ete entrante re\c{c}oit un UUID (\texttt{X-Request-Id}) g\'en\'er\'e ou propagé par la passerelle. Cet identifiant est :
+\begin{itemize}
+    \item Inject\'e dans tous les headers aval par \texttt{JwtValidationGlobalFilter}
+    \item Propag\'e dans chaque service via \texttt{RequestCorrelationFilter} (MDC)
+    \item Retourné dans les headers de r\'eponse pour les clients
+    \item Inclus dans tous les messages de log structur\'es
+\end{itemize}
+
+%=============================================================================
+% CHAPITRE 9 — TESTS ET VALIDATION
+%=============================================================================

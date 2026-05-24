@@ -1,0 +1,87 @@
+\chapter{\'Etat de l'Art}
+
+\section{Syst\`emes de gestion de terminal (TOS) existants}
+
+\subsection{Solutions commerciales}
+
+Les syst\`emes TOS commerciaux de r\'ef\'erence sont pr\'esent\'es dans le tableau~\ref{tab:tos_comparison}.
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des principaux TOS commerciaux}
+\label{tab:tos_comparison}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Syst\`eme} & \textbf{\'Editeur} & \textbf{Architecture} & \textbf{Co\^ut} & \textbf{Flexibilit\'e} \\
+\midrule
+NAVIS N4       & Cargotec   & Monolithique  & Tr\`es \'elev\'e & Faible \\
+TBA TOPS       & TBA Group  & Client-serveur & \'Elev\'e      & Moyenne \\
+Inform DOLOG   & Inform     & SOA            & \'Elev\'e      & Moyenne \\
+Tideworks      & Fortna     & Monolithique   & \'Elev\'e      & Faible  \\
+\textbf{Notre plateforme} & \textbf{EMSI} & \textbf{Microservices} & \textbf{Open-source} & \textbf{\'Elev\'ee} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limites des solutions existantes}
+
+Les solutions commerciales pr\'esentent plusieurs limitations :
+\begin{itemize}
+    \item \textbf{Rigidité architecturale} : les modules ne peuvent \^etre d\'eploy\'es et mis \`a jour ind\'ependamment
+    \item \textbf{Co\^ut prohibitif} : licences \`a six chiffres inaccessibles aux petits et moyens terminaux
+    \item \textbf{Absence d'IA native} : aucune pr\'ediction d'ETA int\'egr\'ee dans les solutions cl\'e-en-main
+    \item \textbf{Faible interop\'erabilit\'e} : APIs propri\'etaires difficiles \`a int\'egrer avec les syst\`emes portuaires existants
+\end{itemize}
+
+\section{Architecture microservices dans la logistique}
+
+\subsection{Principes fondamentaux}
+
+L'architecture microservices d\'ecoupe une application en services autonomes communicant via des APIs bien d\'efinies~\cite{newman2015}. Chaque service :
+\begin{itemize}
+    \item Poss\`ede sa propre base de donn\'ees (principe \textit{database per service})
+    \item Est d\'eployable ind\'ependamment
+    \item Peut \^etre \'ecrit dans le langage le mieux adapt\'e \`a son contexte
+    \item \'Echoue sans propager la panne \`a tout le syst\`eme (\textit{fault isolation})
+\end{itemize}
+
+\subsection{Spring Cloud comme infrastructure}
+
+Spring Cloud 2023.0.1 fournit l'\'ecosyst\`eme complet pour une architecture microservices :
+\begin{itemize}
+    \item \textbf{Eureka} : enregistrement et d\'ecouverte de services
+    \item \textbf{Spring Cloud Gateway} : passerelle r\'eactive (WebFlux) avec filtres globaux
+    \item \textbf{OpenFeign / WebClient} : clients HTTP pour appeler les autres services
+    \item \textbf{Spring Cloud LoadBalancer} : s\'election d'instance c\^ot\'e client (successeur de Ribbon)
+\end{itemize}
+
+\section{Intelligence artificielle dans la logistique maritime}
+
+\subsection{Pr\'ediction de l'ETA}
+
+La pr\'ediction de l'Estimated Time of Arrival est un probl\`eme de r\'egression bien \'etudi\'e dans la litt\'erature maritime~\cite{zhang2019}. Les approches incluent :
+\begin{itemize}
+    \item \textbf{M\'ethodes statistiques} : r\'egression lin\'eaire, ARIMA
+    \item \textbf{Machine Learning classique} : Random Forest, Gradient Boosting (XGBoost)
+    \item \textbf{Deep Learning} : LSTM, Transformer pour s\'eries temporelles
+\end{itemize}
+
+Le Random Forest a \'et\'e retenu pour ce projet en raison de son excellent \'equilibre entre performance (R\textsuperscript{2} = 0,98), interpr\'etabilit\'e et rapidit\'e d'inf\'erence, sans surapprentissage gr\^ace aux 300 arbres de d\'ecision.
+
+\subsection{FastAPI comme framework de service IA}
+
+FastAPI est devenu le standard de facto pour les micro-services IA en Python gr\^ace \`a :
+\begin{itemize}
+    \item Les performances comparables \`a Node.js et Go (async ASGI)
+    \item La g\'en\'eration automatique de documentation OpenAPI/Swagger
+    \item La validation des donn\'ees par Pydantic (sch\'emas typ\'es)
+    \item L'int\'egration native avec uvicorn pour un d\'eploiement production
+\end{itemize}
+
+\section{Technologies frontend pour syst\`emes op\'erationnels}
+
+React avec Material~UI s'impose comme choix \'evident pour les syst\`emes de tableau de bord industriels : composants riches, th\`eme sombre configurable, support RTL pour l'arabe, et l'\'ecosyst\`eme Recharts pour la visualisation de donn\'ees. Les \textbf{Server-Sent Events (SSE)} offrent une solution l\'eg\`ere de push temps r\'eel adapt\'ee aux flux d'op\'erations terminales unidirectionnels.
+
+%=============================================================================
+% CHAPITRE 3 — ANALYSE DES BESOINS
+%=============================================================================

@@ -33,3 +33,11 @@ Thumbs.db
 # Playwright / e2e artifacts
 dashboard/test-results/
 dashboard/playwright-report/
+
+# LaTeX build artifacts (report under docs/)
+docs/*.aux
+docs/*.lof
+docs/*.log
+docs/*.lot
+docs/*.out
+docs/*.toc

@@ -1,0 +1,256 @@
+\chapter{Analyse des Besoins}
+
+\section{Identification des acteurs}
+
+Le syst\`eme reconna\^it trois r\^oles principaux, chacun avec un p\'erim\`etre d'acc\`es d\'efini et une page d'accueil d\'edi\'ee :
+
+\begin{table}[H]
+\centering
+\caption{R\^oles et acc\`es dans la plateforme}
+\label{tab:roles}
+\begin{tabular}{lll}
+\toprule
+\textbf{R\^ole} & \textbf{Page d'accueil} & \textbf{P\'erim\`etre} \\
+\midrule
+ADMIN  & \texttt{/admin-governance} & Acc\`es total, gestion, politiques \\
+AGENT  & \texttt{/agent-queue}     & Op\'erations terminales, file d'attente \\
+CLIENT & \texttt{/client-home}     & Portail isol\'e, ses conteneurs uniquement \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exigences fonctionnelles}
+
+\subsection{RF1 -- Authentification et contr\^ole d'acc\`es}
+\begin{itemize}
+    \item Le syst\`eme doit authentifier les utilisateurs via JWT (HMAC-SHA256)
+    \item Les tokens doivent propager le r\^ole (\texttt{X-User-Role}) et l'identifiant client (\texttt{X-Client-Id}) entre services
+    \item L'inscription d'un nouvel utilisateur (AGENT/CLIENT) n\'ecessite une approbation administrative
+    \item Les utilisateurs CLIENT doivent \^etre li\'es \`a une entreprise cliente (\texttt{operationsClientId})
+\end{itemize}
+
+\subsection{RF2 -- Gestion du cycle de vie des conteneurs}
+\begin{itemize}
+    \item Cycle complet : RECEIVED $\to$ IN\_YARD $\to$ ASSIGNED $\to$ LOADED $\to$ DISCHARGED $\to$ GATED\_OUT
+    \item Tout changement d'\'etat cr\'ee un enregistrement de mouvement (\textit{Movement record})
+    \item Recherche de conteneur par num\'ero avec historique de mouvements
+    \item Lien conteneur-client pour isolation des donn\'ees
+\end{itemize}
+
+\subsection{RF3 -- Op\'erations de gate (entr\'ee/sortie)}
+\begin{itemize}
+    \item Gate-in : r\'eception d'un conteneur, affectation optionnelle \`a un emplacement de parc
+    \item Gate-out : sortie d'un conteneur, lib\'eration de l'emplacement
+    \item Mise \`a jour temps r\'eel des KPIs du tableau de bord via SSE apr\`es chaque op\'eration
+\end{itemize}
+
+\subsection{RF4 -- Gestion du parc (Yard Management)}
+\begin{itemize}
+    \item Grille de positionnement : zone / stack / tier / row
+    \item Statuts d'emplacement : FREE, OCCUPIED, BLOCKED, MAINTENANCE
+    \item V\'erification de coh\'erence double (statut + requ\^ete DB) avant toute affectation
+    \item Vue filtr\'ee par client pour le r\^ole CLIENT
+\end{itemize}
+
+\subsection{RF5 -- Gestion des navires (2 niveaux)}
+\begin{itemize}
+    \item \textit{Operations-service} : escales navires avec \'etats (EXPECTED/ARRIVED/BERTHED/DEPARTED), ETA/ATA/ETD/ATD, poste \`a quai
+    \item \textit{Planning-service} : planification des escales avec capacit\'e TEU et chargements pr\'evus (\textit{planned loads})
+    \item Affectation/d\'esaffectation de conteneurs \`a une escale, avec v\'erification de capacit\'e et calcul du taux de remplissage
+\end{itemize}
+
+\subsection{RF6 -- Pr\'ediction IA de l'ETA}
+\begin{itemize}
+    \item Entr\'ees : distance\_km, speed\_kmh, conditions m\'et\'eorologiques (calm/windy/storm), trafic (low/medium/high)
+    \item Sortie : \texttt{eta\_predicted} (heures) + \texttt{confidence\_score} (0--1)
+    \item Int\'egration automatique lors de la cr\'eation/modification d'une escale planifi\'ee
+    \item Widget interactif sur le tableau de bord pour simulations ad hoc
+\end{itemize}
+
+\subsection{RF7 -- Analytique et tableau de bord}
+\begin{itemize}
+    \item KPIs : conteneurs dans le terminal, d\'ebit journalier (TEU), taux d'occupation du parc, facteur de charge navire, dur\'ee de s\'ejour moyenne
+    \item Graphiques temps r\'eel : histogramme de d\'ebit (Recharts), graphique de charge navire
+    \item Flux d'activit\'e en direct via SSE EventSource
+    \item \'Etat de donn\'ees : OK / NO\_DATA / DEGRADED
+\end{itemize}
+
+\subsection{RF8 -- Gouvernance administrative}
+\begin{itemize}
+    \item Approbation des comptes utilisateurs en attente
+    \item Audit des changements de r\^ole avec horodatage et auteur
+    \item Contr\^ole des politiques op\'erationnelles (seuil max de dur\'ee de s\'ejour, etc.)
+    \item D\'etection des probl\`emes de liaison client-utilisateur
+\end{itemize}
+
+\subsection{RF9 -- File d'attente agent}
+\begin{itemize}
+    \item Liste des op\'erations \'echou\'ees ou bloqu\'ees
+    \item Conteneurs en retard (d\'epassement du seuil de dur\'ee de s\'ejour)
+    \item Suggestions de relocalisation massive (\textit{bulk relocate})
+    \item Affectation collective de conteneurs \`a un navire (\textit{bulk assign})
+    \item R\'esolution d'exceptions : conflits de slots, liens client manquants, \'etats de mouvement invalides
+\end{itemize}
+
+\subsection{RF10 -- Portail client (isolation stricte)}
+\begin{itemize}
+    \item \texttt{/client-home} : KPIs et alertes filtr\'es sur les conteneurs du client
+    \item \texttt{/client-container-detail} : chronologie de mouvements pour ses propres conteneurs
+    \item \texttt{/client-requests} : soumission et suivi de demandes au terminal
+    \item \texttt{/client-reports} : export CSV/PDF filtr\'e sur ses donn\'ees
+\end{itemize}
+
+\subsection{RF11 -- Syst\`eme de notifications}
+\begin{itemize}
+    \item Ic\^one de cloche avec badge de non-lus
+    \item Messages syst\`eme (changements de slots, alertes op\'erationnelles)
+    \item Marquage individuel et global comme lu
+    \item Ciblage par r\^ole et par client (CLIENT ne voit que ses notifications)
+\end{itemize}
+
+\subsection{RF12 -- Rapports et exports}
+\begin{itemize}
+    \item \'Equipe : mouvements, clients, navires, export PDF (jsPDF + autotable)
+    \item Client : export filtr\'e sur ses conteneurs uniquement
+\end{itemize}
+
+\subsection{RF13 -- Observabilit\'e}
+\begin{itemize}
+    \item Propagation de l'identifiant de requ\^ete \texttt{X-Request-Id} entre tous les services
+    \item Journalisation structur\'ee avec corr\'elation des traces
+    \item Endpoints \texttt{/actuator/health} sur chaque service Spring
+\end{itemize}
+
+\section{Exigences non-fonctionnelles}
+
+\begin{table}[H]
+\centering
+\caption{Exigences non-fonctionnelles}
+\label{tab:nfr}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+\textbf{Cat\'egorie} & \textbf{Exigence} & \textbf{Crit\`ere mesurable} \\
+\midrule
+Performance    & Temps de r\'eponse & $< 2$\,s pour 95\,\% des requ\^etes \\
+S\'ecurit\'e  & Auth JWT           & HMAC-SHA256, secret configurable \\
+S\'ecurit\'e  & Isolation CLIENT   & Requ\^etes filtr\'ees par clientId \`a 2 niveaux \\
+Scalabilit\'e & D\'eploiement      & Services ind\'ependants (Docker) \\
+Disponibilit\'e & D\'egradation gracieuse & Analytics retourne z\'eros si DB indisponible \\
+Maintenabilit\'e & Architecture & Clean Architecture (domain/application/infrastructure) \\
+Conformit\'e   & OWASP              & Validation JWT, aucun secret en dur \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Diagrammes de cas d'utilisation}
+
+\subsection{Cas d'utilisation -- Administrateur ADMIN}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.4cm]
+    % Actor
+    \node[draw, rectangle, rounded corners, fill=primaryColor!10, minimum width=1.5cm, minimum height=2.5cm] (admin) at (-5.5,0) {};
+    \node[above] at (-5.5,1.25) {\textbf{ADMIN}};
+    \node[draw, circle, minimum size=0.6cm, fill=white] at (-5.5,0.6) {};
+    \draw (-5.5,0.6) -- (-5.5,-0.3);
+    \draw (-5.8,-0.3) -- (-5.2,-0.3);
+    \draw (-5.5,-0.3) -- (-5.8,-0.9);
+    \draw (-5.5,-0.3) -- (-5.2,-0.9);
+
+    % System boundary
+    \draw[primaryColor, thick] (-3.8,-4.5) rectangle (4.5,4.5);
+    \node[primaryColor, font=\bfseries] at (0.4,4.2) {Syst\`eme -- Module Administration};
+
+    % Use cases
+    \node[usecase, fill=secondaryColor] (uc1) at (0.5, 3.5) {G\'erer les utilisateurs};
+    \node[usecase, fill=secondaryColor] (uc2) at (0.5, 2.3) {Approuver les comptes};
+    \node[usecase, fill=secondaryColor] (uc3) at (0.5, 1.1) {Changer les r\^oles};
+    \node[usecase, fill=secondaryColor] (uc4) at (0.5,-0.1) {Voir l'audit des r\^oles};
+    \node[usecase, fill=secondaryColor] (uc5) at (0.5,-1.3) {G\'erer les politiques};
+    \node[usecase, fill=secondaryColor] (uc6) at (0.5,-2.5) {Voir les KPIs globaux};
+    \node[usecase, fill=secondaryColor] (uc7) at (0.5,-3.7) {G\'erer les liens client-user};
+
+    % Arrows
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6,uc7}
+        \draw[arrow] (-4.7,0) -- (\uc);
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation -- R\^ole ADMIN}
+\label{fig:uc_admin}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme (ADMIN) :} L'acteur \textit{ADMIN} interagit avec sept cas d'utilisation au sein du module Administration (cadre bleu). Ses privil\`eges sont \'etendus : gestion compl\`ete du cycle de vie des comptes utilisateurs (cr\'eation, approbation, modification de r\^ole), acc\`es \`a l'audit trail des changements de r\^oles, contr\^ole des politiques op\'erationnelles du terminal (seuils d'alerte, dur\'ee maximale de s\'ejour), gestion des liaisons entre comptes utilisateurs et profils clients, et visualisation des KPIs globaux. L'ADMIN est le seul acteur autoris\'e \`a acc\'eder aux endpoints \texttt{/admin/*} du syst\`eme.
+
+\subsection{Cas d'utilisation -- Agent AGENT}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.4cm]
+    \node[draw, rectangle, rounded corners, fill=green!10, minimum width=1.5cm, minimum height=2.5cm] (agent) at (-5.5,0) {};
+    \node[above] at (-5.5,1.25) {\textbf{AGENT}};
+    \node[draw, circle, minimum size=0.6cm, fill=white] at (-5.5,0.6) {};
+    \draw (-5.5,0.6) -- (-5.5,-0.3);
+    \draw (-5.8,-0.3) -- (-5.2,-0.3);
+    \draw (-5.5,-0.3) -- (-5.8,-0.9);
+    \draw (-5.5,-0.3) -- (-5.2,-0.9);
+
+    \draw[primaryColor, thick] (-3.8,-5.2) rectangle (4.5,5.2);
+    \node[primaryColor, font=\bfseries] at (0.4,4.9) {Syst\`eme -- Module Op\'erations};
+
+    \node[usecase, fill=green!10] (uc1) at (0.5, 4.4) {Gate-In conteneur};
+    \node[usecase, fill=green!10] (uc2) at (0.5, 3.2) {Gate-Out conteneur};
+    \node[usecase, fill=green!10] (uc3) at (0.5, 2.0) {D\'eplacer conteneur};
+    \node[usecase, fill=green!10] (uc4) at (0.5, 0.8) {Affecter conteneur navire};
+    \node[usecase, fill=green!10] (uc5) at (0.5,-0.4) {G\'erer les navires};
+    \node[usecase, fill=green!10] (uc6) at (0.5,-1.6) {G\'erer emplacements parc};
+    \node[usecase, fill=green!10] (uc7) at (0.5,-2.8) {Traiter file d'attente};
+    \node[usecase, fill=green!10] (uc8) at (0.5,-4.0) {R\'esoudre exceptions};
+
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8}
+        \draw[arrow] (-4.7,0) -- (\uc);
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation -- R\^ole AGENT}
+\label{fig:uc_agent}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme (AGENT) :} L'acteur \textit{AGENT} (op\'erateur terminal) dispose de huit cas d'utilisation correspondant aux op\'erations physiques du terminal. Le \textit{Gate-In} enregistre l'arriv\'ee d'un conteneur et l'affecte optionnellement \`a un emplacement de parc~; le \textit{Gate-Out} valide sa sortie et lib\`ere son emplacement. Les op\'erations de d\'eplacement, d'affectation navire et de chargement/d\'echargement s'ex\'ecutent sous contrainte d'\'etat strict (machine \`a \'etats du conteneur). La file d'attente agent permet de traiter les situations exceptionnelles : conflits de slots, conteneurs en retard, liens client manquants. Chaque action g\'en\`ere automatiquement un enregistrement de \textit{Movement} pour assurer la tra\c{c}abilit\'e int\'egrale.
+
+\subsection{Cas d'utilisation -- Client CLIENT}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.4cm]
+    \node[draw, rectangle, rounded corners, fill=orange!10, minimum width=1.5cm, minimum height=2cm] (client) at (-5.5,0) {};
+    \node[above] at (-5.5,1.0) {\textbf{CLIENT}};
+    \node[draw, circle, minimum size=0.6cm, fill=white] at (-5.5,0.3) {};
+    \draw (-5.5,0.3) -- (-5.5,-0.6);
+    \draw (-5.8,-0.6) -- (-5.2,-0.6);
+    \draw (-5.5,-0.6) -- (-5.8,-1.2);
+    \draw (-5.5,-0.6) -- (-5.2,-1.2);
+
+    \draw[primaryColor, thick] (-3.8,-4.0) rectangle (4.5,4.0);
+    \node[primaryColor, font=\bfseries] at (0.4,3.7) {Syst\`eme -- Portail Client (isol\'e)};
+
+    \node[usecase, fill=orange!10] (uc1) at (0.5, 3.0) {Consulter ses KPIs};
+    \node[usecase, fill=orange!10] (uc2) at (0.5, 1.8) {Suivre ses conteneurs};
+    \node[usecase, fill=orange!10] (uc3) at (0.5, 0.6) {Voir emplacements parc};
+    \node[usecase, fill=orange!10] (uc4) at (0.5,-0.6) {Soumettre demande};
+    \node[usecase, fill=orange!10] (uc5) at (0.5,-1.8) {Suivre ses demandes};
+    \node[usecase, fill=orange!10] (uc6) at (0.5,-3.0) {Exporter ses rapports};
+
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6}
+        \draw[arrow] (-4.7,0) -- (\uc);
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation -- R\^ole CLIENT}
+\label{fig:uc_client}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme (CLIENT) :} L'acteur \textit{CLIENT} acc\`ede \`a un portail strictement isol\'e. Ses six cas d'utilisation sont tous filtr\'es par son identifiant entreprise (\texttt{clientId}) inject\'e dans le JWT. Il ne peut consulter que ses propres conteneurs, KPIs et emplacements de parc. L'isolation est garantie \`a deux niveaux : passerelle API et service m\'etier.
+
+%=============================================================================
+% CHAPITRE 4 - ARCHITECTURE GENERALE
+%=============================================================================

@@ -1,0 +1,158 @@
+\chapter{Architecture G\'en\'erale}
+
+\section{Vue d'ensemble microservices}
+
+La plateforme est d\'ecompos\'ee en sept services ind\'ependants, chacun avec sa propre responsabilit\'e et son propre port r\'eseau (figure~\ref{fig:arch_micro}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  svc/.style={draw, rectangle, rounded corners=4pt, minimum width=3.2cm,
+              minimum height=1.2cm, align=center, font=\small\bfseries,
+              line width=0.8pt},
+  dbase/.style={draw, rectangle, minimum width=2.8cm,
+                minimum height=1.0cm, align=center, font=\small,
+                line width=0.8pt},
+  arr/.style={->, >=Stealth, thick}
+]
+  % Row 1: Frontend
+  \node[svc, fill=blue!20, minimum width=4cm] (react) at (0,9)
+    {React 19 + Vite \\ Dashboard \\ \texttt{:5173}};
+
+  % Row 2: Gateway + Eureka
+  \node[svc, fill=primaryColor!25, minimum width=4.5cm] (gw) at (0,7)
+    {API Gateway \\ Spring Cloud Gateway \\ \texttt{:8080}};
+
+  \node[svc, fill=gray!25, minimum width=3.8cm] (eureka) at (7,7)
+    {Service Discovery \\ Eureka Server \\ \texttt{:8761}};
+
+  % Row 3: Spring Boot microservices
+  \node[svc, fill=green!20] (auth) at (-6,4.5)
+    {auth-service \\ Spring Boot \\ \texttt{:8081}};
+  \node[svc, fill=green!20] (ops) at (-2,4.5)
+    {operations-service \\ Spring Boot \\ \texttt{:8082}};
+  \node[svc, fill=green!20] (plan) at (2,4.5)
+    {planning-service \\ Spring Boot \\ \texttt{:8083}};
+  \node[svc, fill=green!20] (ana) at (6,4.5)
+    {analytics-service \\ Spring Boot \\ \texttt{:8084}};
+
+  % Row 4: AI service
+  \node[svc, fill=purple!25, minimum width=3.8cm] (ai) at (0,2)
+    {ai-eta-service \\ FastAPI + Python \\ \texttt{:8090}};
+
+  % Row 4: Databases
+  \node[dbase, fill=orange!25] (dba) at (-6,2)
+    {\textbf{MySQL} \\ port\_logistics\_auth};
+  \node[dbase, fill=orange!25] (dbo) at (-1.5,0)
+    {\textbf{MySQL} \\ port\_logistics\_operations};
+  \node[dbase, fill=orange!25] (dbp) at (4,0)
+    {\textbf{MySQL} \\ port\_logistics\_planning};
+
+  % Arrows
+  \draw[arr] (react)  -- (gw);
+  \draw[arr, dashed]  (gw) -- node[above,font=\tiny]{register} (eureka);
+  \draw[arr] (gw.south) .. controls (-0.5,6) and (-6,6) .. (auth.north);
+  \draw[arr] (gw)     -- (ops);
+  \draw[arr] (gw)     -- (plan);
+  \draw[arr] (gw.south) .. controls (0.5,6) and (6,6) .. (ana.north);
+  \draw[arr] (gw.south) .. controls (-0.3,5) and (-0.3,3) .. (ai.north);
+
+  \draw[arr] (auth.south) -- (dba.north);
+  \draw[arr] (ops.south)  .. controls (-2,1) .. (dbo.north);
+  \draw[arr] (plan.south) .. controls (2,1) .. (dbp.north);
+  \draw[arr, dashed] (ana.south) .. controls (6,-0.5) and (2,-0.5)
+    .. node[below,font=\tiny]{read-only} (dbo.east);
+  \draw[arr] (ops.south)  .. controls (-2,1.5) and (-1,2) .. (ai.west);
+  \draw[arr] (plan.south) .. controls (2,1.5) and (1,2)  .. (ai.east);
+
+  % Legend box
+  \node[draw, fill=white, align=left, font=\scriptsize,
+        inner sep=4pt] at (10,2) {
+    \textcolor{blue!60}{\rule{0.5cm}{0.3cm}} Frontend \\[2pt]
+    \textcolor{primaryColor!80}{\rule{0.5cm}{0.3cm}} Gateway \\[2pt]
+    \textcolor{green!50}{\rule{0.5cm}{0.3cm}} Microservices \\[2pt]
+    \textcolor{purple!60}{\rule{0.5cm}{0.3cm}} IA Python \\[2pt]
+    \textcolor{orange!60}{\rule{0.5cm}{0.3cm}} Base MySQL
+  };
+
+\end{tikzpicture}
+\caption{Architecture microservices de la plateforme logistique portuaire}
+\label{fig:arch_micro}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme d'architecture :} Ce diagramme illustre les sept composants de la plateforme et leurs interactions. Le \textit{React Dashboard} (bleu, haut) est le seul point d'acc\`es utilisateur ; toutes ses requ\^etes HTTP transitent par l'\textit{API Gateway} (port~8080) qui valide le JWT et route vers le bon service via Eureka. Les quatre services Spring Boot (vert) poss\`ede chacun leur propre base de donn\'ees MySQL (orange) -- principe \textit{database per service} -- garantissant l'isolation des contextes m\'etier. L'\textit{analytics-service} acc\`ede en lecture seule \`a la base d'operations (fl\`eche en tiret\'es). Le micro-service IA (violet, port~8090) est appel\'e par \textit{operations-service} lors des affectations et par \textit{planning-service} lors de la planification d'escales.
+
+\section{Description des services}
+
+\begin{table}[H]
+\centering
+\caption{Services de la plateforme et leurs responsabilit\'es}
+\label{tab:services}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{6.0cm}}
+\toprule
+\textbf{Service} & \textbf{Port} & \textbf{Technologie} & \textbf{Responsabilit\'e} \\
+\midrule
+service-discovery & 8761 & Spring Eureka & Registre de services, DNS interne \\
+api-gateway       & 8080 & Spring Cloud Gateway (WebFlux) & Point d'entr\'ee unique, JWT, routage \\
+auth-service      & 8081 & Spring Boot + JPA & Authentification, utilisateurs, JWT \\
+operations-service & 8082 & Spring Boot + JPA & Cycle de vie conteneurs, SSE, ETA proxy \\
+planning-service  & 8083 & Spring Boot + JPA & Escales, TEU, chargements planifi\'es \\
+analytics-service & 8084 & Spring Boot + JdbcTemplate & KPIs en lecture seule (SQL aggr\'eg\'e) \\
+ai-eta-service    & 8090 & FastAPI + scikit-learn & Pr\'ediction ETA par Random Forest \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Justification des choix technologiques}
+
+\begin{table}[H]
+\centering
+\caption{Justification des technologies utilis\'ees}
+\label{tab:tech_justif}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{4.8cm}}
+\toprule
+\textbf{Technologie} & \textbf{Alternative \'ecart\'ee} & \textbf{Justification} \\
+\midrule
+Spring Boot 3.2.5 & Quarkus, Micronaut & \'Ecosyst\`eme mature, support Spring Cloud complet, documentation abondante \\
+Spring Cloud Gateway & Netflix Zuul & Reactif (WebFlux), meilleures performances, filtres composables \\
+MySQL 8 & PostgreSQL & Tr\`es r\'epandu en production, support Docker natif, JSON partiel \\
+FastAPI & Flask, Django REST & Async natif, validation Pydantic, doc OpenAPI auto, d\'ebit \'elev\'e \\
+React + MUI & Angular, Vue & Composants riches, th\`eme sombre, RTL, \'ecosyst\`eme tr\`es actif \\
+Random Forest & LSTM, XGBoost & Bon \'equilibre perf/interpr\'etabilit\'e, R²=0.98 sans overfitting \\
+Docker Compose & Kubernetes & Simplicit\'e de d\'eploiement pour contexte acad\'emique/PME \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Flux de communication inter-services}
+
+\subsection{Routage via la passerelle}
+
+La passerelle API intercepte toutes les requ\^etes entrantes sur le port 8080 et les route vers les services cibles via Eureka (\texttt{lb://service-name}) apr\`es avoir valid\'e le JWT. Les pr\'efixes de chemin sont \'elagu\'es (\texttt{StripPrefix=2}) avant transmission.
+
+\begin{itemize}
+    \item \texttt{/api/auth/**} $\to$ \texttt{lb://auth-service}
+    \item \texttt{/api/operations/**} $\to$ \texttt{lb://operations-service}
+    \item \texttt{/api/planning/**} $\to$ \texttt{lb://planning-service}
+    \item \texttt{/api/analytics/**} $\to$ \texttt{lb://analytics-service}
+    \item \texttt{/api/eta/**} $\to$ \texttt{http://ai-eta-service:8090}
+\end{itemize}
+
+\subsection{Propagation de l'identit\'e}
+
+Apr\`es validation JWT, la passerelle injecte dans chaque requ\^ete aval :
+\begin{itemize}
+    \item \texttt{X-Auth-Username} : nom d'utilisateur extrait du token
+    \item \texttt{X-User-Role} : r\^ole normalis\'e (ADMIN/AGENT/CLIENT)
+    \item \texttt{X-Client-Id} : identifiant entreprise (CLIENT uniquement)
+    \item \texttt{X-Request-Id} : UUID g\'en\'er\'e ou propagé pour la tra\c{c}abilité
+\end{itemize}
+
+%=============================================================================
+% CHAPITRE 5 — CONCEPTION DÉTAILLÉE
+%=============================================================================

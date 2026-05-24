@@ -92,7 +92,15 @@ Example result: `{"etaPredicted":43.33,"confidenceScore":0.9053}`.
 
 Paste a **Postman** or **PowerShell** screenshot showing **`eta_predicted`** / **`confidence_score`** (direct AI) or **`etaPredicted`** / **`confidenceScore`** (gateway/operations).
 
-A text capture you can mirror is saved at: `docs/eta-predict-sample-output.txt`.
+Example bodies you can mirror on slides:
+
+```json
+{"etaPredicted":43.33,"confidenceScore":0.9053}
+```
+
+```json
+{"eta_predicted":43.33,"confidence_score":0.9053}
+```
 
 ---
 

@@ -1,0 +1,234 @@
+
+%=============================================================================
+% ANNEXES
+%=============================================================================
+\appendix
+
+\chapter{Sch\'ema complet des bases de donn\'ees}
+\label{ann:dbschema}
+
+\section{Base port\_logistics\_auth}
+
+\begin{lstlisting}[style=sql, caption={DDL complet -- port\_logistics\_auth}]
+CREATE DATABASE port_logistics_auth
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE port_logistics_auth;
+
+CREATE TABLE app_user (
+    id                   BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username             VARCHAR(64) NOT NULL UNIQUE,
+    password_hash        VARCHAR(255) NOT NULL,
+    role                 VARCHAR(32) DEFAULT 'AGENT',
+    approved             TINYINT(1) NOT NULL DEFAULT 1,
+    operations_client_id BIGINT,
+    INDEX idx_user_username (username)
+);
+
+CREATE TABLE role_change_audit (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    target_user_id   BIGINT NOT NULL,
+    target_username  VARCHAR(64),
+    from_role        VARCHAR(32),
+    to_role          VARCHAR(32),
+    changed_by       VARCHAR(64),
+    changed_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+\end{lstlisting}
+
+\chapter{Tableau des endpoints API}
+\label{ann:api_table}
+
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{1.1cm}%
+  >{\raggedright\arraybackslash}p{2.5cm}%
+  >{\centering\arraybackslash}p{1.25cm}%
+  >{\raggedright\arraybackslash}p{6.9cm}@{}}
+\caption{Tableau complet des endpoints REST}\label{tab:api_all}\\
+\toprule
+\textbf{M\'eth.} & \textbf{Chemin (via gateway)} & \textbf{R\^ole} & \textbf{Description} \\
+\midrule
+\endfirsthead
+\midrule
+\textbf{M\'eth.} & \textbf{Chemin} & \textbf{R\^ole} & \textbf{Description} \\
+\midrule
+\endhead
+\multicolumn{4}{l}{\textit{--- Auth Service ---}} \\
+POST & \path{/api/auth/login}    & Public & Connexion, retourne JWT \\
+POST & \path{/api/auth/register} & Public & Inscription (pending approval) \\
+GET  & \path{/api/auth/admin/users} & ADMIN & Liste des utilisateurs \\
+POST & \path{/api/auth/admin/users} & ADMIN & Cr\'eer un utilisateur \\
+PATCH & \path{/api/auth/admin/users/\{id\}/approve} & ADMIN & Approuver compte \\
+PUT  & \path{/api/auth/admin/users/\{id\}} & ADMIN & Modifier r\^ole/password \\
+DELETE & \path{/api/auth/admin/users/\{id\}} & ADMIN & Supprimer utilisateur \\
+\midrule
+\multicolumn{4}{l}{\textit{--- Operations Service ---}} \\
+POST & \path{/api/operations/gate-in} & \apirole{AGENT}{ADMIN} & Entr\'ee conteneur \\
+POST & \path{/api/operations/gate-out} & \apirole{AGENT}{ADMIN} & Sortie conteneur \\
+POST & \path{/api/operations/move-container} & \apirole{AGENT}{ADMIN} & D\'eplacement \\
+POST & \path{/api/operations/assign-container-to-vessel} & \apirole{AGENT}{ADMIN} & Affectation \\
+GET  & \path{/api/operations/yard-slots} & ALL & Grille de parc \\
+GET  & \path{/api/operations/containers/search} & ALL & Recherche conteneur \\
+GET  & \path{/api/operations/movements} & ALL & Historique mouvements \\
+GET  & \path{/api/operations/vessels} & \apirole{AGENT}{ADMIN} & Liste navires \\
+POST & \path{/api/operations/vessels} & \apirole{AGENT}{ADMIN} & Cr\'eer navire \\
+GET  & \path{/api/operations/events/stream} & ALL & SSE flux \'ev\'enements \\
+POST & \path{/api/operations/eta/predict-eta} & \apirole{AGENT}{ADMIN} & Pr\'ediction ETA \\
+\midrule
+\multicolumn{4}{l}{\textit{--- Planning Service ---}} \\
+POST & \path{/api/planning/vessel-schedules} & \apirole{AGENT}{ADMIN} & Planifier escale \\
+GET  & \path{/api/planning/vessel-schedules} & \apirole{AGENT}{ADMIN} & Lister escales \\
+PUT  & \path{/api/planning/vessel-schedules/\{id\}} & \apirole{AGENT}{ADMIN} & Modifier escale \\
+POST & \path{/api/planning/vessel-schedules/\{id\}/assign-container} & \apirole{AGENT}{ADMIN} & Assigner conteneur \\
+DELETE & \path{/api/planning/vessel-schedules/\{id\}/assignments/\{c\}} & \apirole{AGENT}{ADMIN} & D\'esassigner \\
+\midrule
+\multicolumn{4}{l}{\textit{--- Analytics Service ---}} \\
+GET & \path{/api/analytics/dashboard} & ALL & Tous les KPIs \\
+GET & \path{/api/analytics/kpis/containers-inside} & ALL & Conteneurs dans terminal \\
+GET & \path{/api/analytics/kpis/daily-throughput} & ALL & D\'ebit journalier \\
+GET & \path{/api/analytics/kpis/yard-occupancy} & ALL & Taux occupation parc \\
+GET & \path{/api/analytics/kpis/vessel-load-factor} & ALL & Charge navires \\
+GET & \path{/api/analytics/kpis/average-dwell-time} & ALL & Dur\'ee s\'ejour moyenne \\
+\midrule
+\multicolumn{4}{l}{\textit{--- AI ETA Service ---}} \\
+GET  & \path{/api/eta/health} & Public & Sant\'e du service IA \\
+POST & \path{/api/eta/predict-eta} & Public & Pr\'ediction ETA directe \\
+\bottomrule
+\end{longtable}
+
+\chapter{Guide d'installation}
+\label{ann:install}
+
+\section{Pr\'erequis}
+
+\begin{itemize}
+    \item Docker Desktop 24+ et Docker Compose v2
+    \item 8~Go de RAM minimum recommand\'es
+    \item Ports libres (configuration par d\'efaut de ce rapport) : 5173, 18080, 18081, 18082, 18083, 18084, 18090, 33060, 18761
+\end{itemize}
+
+\section{D\'emarrage avec Docker Compose}
+
+\begin{lstlisting}[language=bash, caption={Commandes de d\'emarrage}]
+# 1. Cloner le depot
+git clone https://github.com/babamohamed17/port-logistics-system
+cd port-logistics-system
+
+# 2. Configurer l'environnement
+cp .env.example .env
+# Modifier .env si necessaire (mot de passe MySQL, JWT secret, ports hote)
+
+# 3. Lancer toute la plateforme
+docker compose up --build -d
+
+# 4. Attendre ~2 minutes que tous les services soient healthy
+docker compose ps  # Verifier Status = healthy
+
+# 5. Charger les donnees de demonstration (optionnel)
+Get-Content docker/seed-auth.sql | docker exec -i \
+  port-logistics-mysql mysql -uroot -proot port_logistics_auth
+Get-Content docker/seed-data.sql | docker exec -i \
+  port-logistics-mysql mysql -uroot -proot port_logistics_operations
+Get-Content docker/seed-planning.sql | docker exec -i \
+  port-logistics-mysql mysql -uroot -proot port_logistics_planning
+
+# 6. Ouvrir le dashboard
+# http://localhost:5173 (frontend React)
+# http://localhost:18080 (API Gateway)
+# http://localhost:18761 (Eureka Dashboard)
+# http://localhost:18090/docs (AI ETA Swagger)
+\end{lstlisting}
+
+\section{Comptes de d\'emonstration}
+
+\begin{table}[H]
+\centering
+\caption{Comptes de d\'emonstration (apr\`es seed-auth.sql)}
+\label{tab:demo_accounts}
+\begin{tabular}{lll}
+\toprule
+\textbf{Utilisateur} & \textbf{Mot de passe} & \textbf{R\^ole} \\
+\midrule
+admin  & password & ADMIN  \\
+agent1 & password & AGENT  \\
+client1 & password & CLIENT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Runbook de d\'epannage}
+\label{ann:runbook}
+
+\section{Incidents fr\'equents et r\'esolution}
+
+\begin{longtable}{p{3.8cm}p{4.8cm}p{4.2cm}}
+\caption{Runbook op\'erationnel (environnement local Docker)}\label{tab:runbook}\\
+\toprule
+\textbf{Sympt\^ome} & \textbf{Cause probable} & \textbf{Action corrective} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Sympt\^ome} & \textbf{Cause probable} & \textbf{Action corrective} \\
+\midrule
+\endhead
+Erreur Vite \texttt{ECONNREFUSED} sur \texttt{/api/*} & Gateway non d\'emarr\'ee ou port h\^ote diff\'erent & V\'erifier \texttt{docker compose ps}, tester \texttt{/actuator/health}, aligner \texttt{VITE\_API\_PROXY\_TARGET} \\
+\texttt{bind ... access permissions} sur ports 808x/8090 & Plage de ports r\'eserv\'ee (Windows/Hyper-V) & Utiliser ports h\^ote 18080--18090 via \texttt{.env} \\
+Services bloqu\'es en \textit{Starting} & D\'ependance non healthy (MySQL/Eureka) & Attendre healthchecks, consulter logs du service en d\'efaut \\
+Login OK mais pages vides & Donn\'ees seed absentes & Ex\'ecuter \texttt{seed-auth.sql}, \texttt{seed-data.sql}, \texttt{seed-planning.sql} \\
+Operations Queue vide & Aucune demande client cr\'e\'ee & Cr\'eer des demandes via \texttt{/client-requests}, recharger \texttt{/agent-queue} \\
+Admin Governance vide & Pas de pending approvals/audit/mapping issue & Cr\'eer utilisateurs en attente, effectuer au moins un changement de r\^ole \\
+Erreur SSE c\^ot\'e dashboard & Token invalide/expir\'e ou backend indisponible & Reconnexion utilisateur + v\'erification gateway et endpoint \texttt{/events/stream} \\
+Erreur MySQL auth & Mot de passe root incoh\'erent & Harmoniser \texttt{MYSQL\_ROOT\_PASSWORD} dans \texttt{.env} et scripts \\
+Pr\'ediction ETA KO & Service IA non joignable & Contr\^oler \texttt{ai-eta-service} et endpoint \texttt{/health}; fallback m\'etier actif \\
+Eureka vide & Services non enregistr\'es & V\'erifier variable \texttt{EUREKA\_URI}, red\'emarrer services Spring \\
+\bottomrule
+\end{longtable}
+
+\section{Commandes de diagnostic rapide}
+
+\begin{lstlisting}[language=bash, caption={Checklist diagnostic en 60 secondes}]
+# Etat global des conteneurs
+docker compose ps
+
+# Health gateway
+curl http://localhost:18080/actuator/health
+
+# Health IA ETA
+curl http://localhost:18090/health
+
+# Logs gateway (50 dernieres lignes)
+docker compose logs api-gateway --tail 50
+
+# Logs operations-service
+docker compose logs operations-service --tail 50
+\end{lstlisting}
+
+\chapter{Acronymes et glossaire}
+\label{ann:glossary}
+
+\begin{table}[H]
+\centering
+\caption{Glossaire des termes techniques}
+\label{tab:glossary}
+\begin{tabular}{lp{9cm}}
+\toprule
+\textbf{Terme} & \textbf{D\'efinition} \\
+\midrule
+AIS   & Automatic Identification System -- syst\`eme de suivi des navires \\
+API   & Application Programming Interface \\
+ATA   & Actual Time of Arrival -- heure r\'eelle d'arriv\'ee \\
+ATD   & Actual Time of Departure -- heure r\'eelle de d\'epart \\
+ETA   & Estimated Time of Arrival -- heure estim\'ee d'arriv\'ee \\
+ETD   & Estimated Time of Departure -- heure estim\'ee de d\'epart \\
+JWT   & JSON Web Token -- token d'authentification stateless \\
+KPI   & Key Performance Indicator -- indicateur cl\'e de performance \\
+MAE   & Mean Absolute Error -- erreur absolue moyenne \\
+RBAC  & Role-Based Access Control -- contr\^ole d'acc\`es bas\'e sur les r\^oles \\
+RMSE  & Root Mean Square Error -- racine de l'erreur quadratique moyenne \\
+SSE   & Server-Sent Events -- \'ev\'enements envoy\'es par le serveur (temps r\'eel) \\
+TOS   & Terminal Operating System -- syst\`eme de gestion de terminal \\
+TEU   & Twenty-foot Equivalent Unit -- unit\'e \'equivalent vingt pieds (mesure conteneur) \\
+\bottomrule
+\end{tabular}
+\end{table}

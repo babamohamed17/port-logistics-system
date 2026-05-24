@@ -1,0 +1,78 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam ArrowColor #2962FF
+skinparam ClassBorderColor #2962FF
+skinparam ClassBackgroundColor #E3F2FD
+
+class Container {
+  - id : Long
+  - containerNumber : String
+  - size : String
+  - type : String
+  - status : ContainerStatus
+  - weightKg : Double
+  - receivedAt : Instant
+  - gatedOutAt : Instant
+}
+
+enum ContainerStatus {
+  RECEIVED
+  IN_YARD
+  ASSIGNED
+  LOADED
+  DISCHARGED
+  GATED_OUT
+}
+
+class ContainerMovement {
+  - id : Long
+  - movementType : MovementType
+  - status : MovementStatus
+  - plannedAt : Instant
+  - startedAt : Instant
+  - completedAt : Instant
+}
+
+class ContainerAssignment {
+  - id : Long
+  - assignmentType : AssignmentType
+  - status : AssignmentStatus
+  - plannedAt : Instant
+  - completedAt : Instant
+}
+
+class YardSlot {
+  - id : Long
+  - slotCode : String
+  - zone : String
+  - stack : String
+  - tier : String
+  - row : String
+  - status : SlotStatus
+}
+
+class Vessel {
+  - id : Long
+  - vesselName : String
+  - imoNumber : String
+  - voyageNumber : String
+  - status : VesselStatus
+  - berthId : String
+}
+
+class Client {
+  - id : Long
+  - name : String
+  - contactEmail : String
+  - active : boolean
+}
+
+Container --> ContainerStatus
+ContainerMovement "0..*" --> "1" Container
+ContainerAssignment "0..*" --> "1" Container
+Container "0..*" --> "1" Client
+ContainerAssignment "0..*" --> "1" YardSlot
+ContainerMovement "0..*" --> "1" Vessel
+
+@enduml

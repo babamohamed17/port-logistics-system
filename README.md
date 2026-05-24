@@ -19,11 +19,11 @@ The AI ETA microservice exposes:
 - `GET /health`
 - `POST /predict-eta` with payload `{distance, speed, weather, traffic}`.
 
+**Project overview** (roles, dashboard routes, tech stack, how it fits together): **[docs/PROJECT-OVERVIEW.md](docs/PROJECT-OVERVIEW.md)**.  
 **Full architecture** (microservices, APIs, databases, communication, frontend, and gaps for a complete demo): **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.  
 **Senior review and production-like improvements** (new pages, API integration, analytics): **[docs/REVIEW-AND-IMPROVEMENTS.md](docs/REVIEW-AND-IMPROVEMENTS.md)**.  
 **Phase 2 release notes** (security/domain hardening + migration): **[docs/RELEASE-NOTES-PHASE2.md](docs/RELEASE-NOTES-PHASE2.md)**.  
 **Phase 2 E2E smoke script** (cross-service validation): **[docs/phase2-e2e-smoke.ps1](docs/phase2-e2e-smoke.ps1)**.  
-**Phase 3 runbook** (final operator checklist + rollback): **[docs/PHASE3-RUNBOOK.md](docs/PHASE3-RUNBOOK.md)**.  
 **Dashboard guide** (what each page shows and how it works): **[docs/DASHBOARD-GUIDE.md](docs/DASHBOARD-GUIDE.md)**.  
 **All commands explained** (build, run, seed, check): **[docs/COMMANDS.md](docs/COMMANDS.md)**.
 

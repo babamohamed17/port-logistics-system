@@ -12,7 +12,7 @@ export async function loginViaApiAndSeedStorage(page: Page, role: Role): Promise
   const cfg = credsByRole[role];
   const username = process.env[cfg.usernameEnv];
   const password = process.env[cfg.passwordEnv];
-  const apiBase = process.env.E2E_API_BASE || 'http://localhost:8080';
+  const apiBase = process.env.E2E_API_BASE || 'http://localhost:18080';
 
   if (!username || !password) return false;
 

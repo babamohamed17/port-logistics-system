@@ -1,0 +1,258 @@
+\documentclass[a4paper,11pt]{report}
+
+% --- Encodage & langue (Overleaf / pdfLaTeX) ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\frenchbsetup{SmallCapsFigTabCaptions=false}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+
+% --- Mise en page & lisibilité ---
+\usepackage{geometry}
+\geometry{
+  a4paper,
+  left=27mm,
+  right=27mm,
+  top=28mm,
+  bottom=30mm,
+  heightrounded,
+}
+\usepackage{setspace}
+\setstretch{1.08}
+
+% --- Couleurs (identité visuelle) ---
+\usepackage{xcolor}
+\definecolor{primaryColor}{RGB}{0, 51, 102}
+\definecolor{secondaryColor}{RGB}{230, 240, 255}
+\definecolor{headerGray}{gray}{0.96}
+\definecolor{codeBackground}{RGB}{248, 249, 252}
+\definecolor{codeFrame}{RGB}{210, 218, 230}
+\definecolor{portBlue}{RGB}{0, 82, 163}
+\definecolor{portGold}{RGB}{204, 153, 0}
+\definecolor{textMuted}{gray}{0.45}
+
+% --- Math & tableaux ---
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+% --- Figures & flottants ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont={bf,color=primaryColor},
+  textfont=sf,
+  labelsep=quad,
+  skip=10pt,
+}
+
+% Capture d'écran UI (chapitre 6 — interfaces graphiques)
+% #1 fichier, #2 titre, #3 rôle (Admin/Client), #4 label, #5 description
+\newcommand{\captureEcran}[5]{%
+  \begin{figure}[H]
+  \centering
+  \IfFileExists{rapport/images/screenshots/#1}{%
+    \includegraphics[width=0.92\textwidth]{rapport/images/screenshots/#1}%
+  }{%
+    \fbox{\parbox{0.92\textwidth}{\centering\vspace{2.5cm}
+    \textbf{#2}\\[0.35cm]
+    \small\textit{Fichier attendu :} \texttt{rapport/images/screenshots/#1}
+    \vspace{2.5cm}}}%
+  }
+  \caption{#2~\textendash{} Interface #3}
+  \label{#4}
+  \vspace{0.35em}
+  \par\noindent\small\sffamily #5
+  \end{figure}%
+  \medskip
+}
+
+% Rôle API sur deux lignes (annexe tableau endpoints)
+\newcommand{\apirole}[2]{\texttt{#1}\\\texttt{#2}}
+
+% --- Listes & énumérations ---
+\usepackage{enumitem}
+\setlist{itemsep=0.25em, topsep=0.35em, parsep=0.12em}
+
+% --- Code (style sobre, aligné sur la charte) ---
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.35pt,
+  rulecolor=\color{codeFrame},
+  backgroundcolor=\color{codeBackground},
+  keywordstyle=\color{portBlue}\bfseries,
+  commentstyle=\color{textMuted}\itshape,
+  stringstyle=\color{primaryColor!80!black},
+  numberstyle=\tiny\sffamily\color{textMuted},
+  numbers=left,
+  numbersep=8pt,
+  xleftmargin=12pt,
+  framexleftmargin=10pt,
+  captionpos=b,
+  abovecaptionskip=6pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  tabsize=2,
+  showstringspaces=false,
+  literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'{e}}}1 {ê}{{\^e}}1
+           {î}{{\^i}}1 {ô}{{\^o}}1 {ù}{{\`u}}1 {û}{{\^u}}1 {ç}{{\c{c}}}1
+}
+
+\lstdefinestyle{java}{
+    language=Java,
+    keywords={class,public,private,protected,static,final,void,int,String,boolean,
+              return,if,else,for,while,try,catch,throw,new,this,super,extends,
+              implements,import,package,interface,enum,default,switch,case,
+              @Override,@Bean,@Service,@Component,@Repository,@Controller,
+              @RestController,@RequestMapping,@GetMapping,@PostMapping,@PatchMapping,
+              @DeleteMapping,@Transactional,@Entity,@Table,@Column,@Id},
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+}
+
+\lstdefinestyle{python}{
+    language=Python,
+    keywords={def,class,if,elif,else,for,while,try,except,finally,return,
+              import,from,as,with,lambda,None,True,False,and,or,not,in,
+              is,pass,break,continue,yield,async,await},
+    morecomment=[l]{\#},
+}
+
+\lstdefinestyle{sql}{
+    language=SQL,
+    keywords={CREATE,TABLE,PRIMARY,KEY,FOREIGN,REFERENCES,INDEX,NOT,NULL,
+              AUTO_INCREMENT,VARCHAR,BIGINT,INT,DECIMAL,BOOLEAN,TIMESTAMP,
+              DEFAULT,UNIQUE,ENUM,ENGINE,CHARSET},
+    morecomment=[l]{--},
+    morecomment=[s]{/*}{*/},
+}
+
+\lstdefinelanguage{JavaScript}{
+  keywords={break,case,catch,class,const,continue,debugger,default,delete,do,else,
+            export,extends,false,finally,for,function,if,import,in,instanceof,let,
+            new,null,return,super,switch,this,throw,try,typeof,var,void,while,with,
+            yield,async,await,static,from,default,of,true},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+}
+
+% --- TikZ & graphiques ---
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes,arrows,positioning,fit,calc,decorations.pathmorphing,shapes.geometric,arrows.meta}
+
+% --- Titres (hiérarchie nette, sans surcharge) ---
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont}
+  {\sffamily\color{portGold}\chaptertitlename~\thechapter}
+  {0.45em}
+  {\sffamily\color{primaryColor}\Huge\bfseries}
+\titlespacing*{\chapter}{0pt}{-2pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\sffamily\Large\bfseries\color{portBlue}}
+  {\thesection}
+  {0.65em}
+  {}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\normalfont\sffamily\large\bfseries\color{primaryColor!92!black}}
+  {\thesubsection}
+  {0.55em}
+  {}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\sffamily\normalsize\bfseries\color{textMuted}}
+  {\thesubsubsection}
+  {0.5em}
+  {}
+\titlespacing*{\subsubsection}{0pt}{10pt}{5pt}
+
+% --- En-têtes & pieds de page ---
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\newcommand{\ReportShortTitle}{Port Logistics Platform}
+\renewcommand{\chaptermark}[1]{%
+  \markboth{\sffamily\footnotesize\color{textMuted}\chaptername~\thechapter.\ #1}{}}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\sffamily\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{textMuted}\leftmark}
+\fancyhead[R]{\small\sffamily\color{portBlue}\ReportShortTitle}
+\fancyfoot[C]{\small\sffamily\thepage}
+\fancyfoot[R]{\footnotesize\sffamily\color{textMuted}2025--2026}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{{\color{portGold!80!black}\hrule height 0.35pt width\headwidth}}
+
+% --- Hyperliens (en dernier) ---
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primaryColor,
+  citecolor=portBlue,
+  urlcolor=portBlue,
+  filecolor=primaryColor,
+  pdftitle={Rapport PFE --- Port Logistics Platform},
+  pdfauthor={Baba Mohamed, Youssef Zaia},
+  pdfsubject={Rapport de Projet de Fin d'\'Etudes},
+}
+
+% --- Styles TikZ réutilisables ---
+\tikzset{
+  svcbox/.style={draw=portBlue!55!black, line width=0.45pt, rectangle, rounded corners=3pt,
+                 minimum width=3cm, minimum height=1cm, align=center, font=\small\bfseries\sffamily},
+  dbbox/.style={draw=portBlue!40, line width=0.35pt, rectangle, minimum width=2.5cm, minimum height=1.0cm,
+                align=center, font=\small\sffamily, rounded corners=2pt},
+  actor/.style={draw=primaryColor!50, line width=0.35pt, ellipse, minimum width=1.8cm,
+                minimum height=0.8cm, align=center, font=\small\sffamily},
+  usecase/.style={draw=portBlue!45, line width=0.35pt, ellipse, minimum width=3cm,
+                  minimum height=0.9cm, align=center, font=\small\sffamily},
+  classbox/.style={draw=primaryColor!45, line width=0.35pt, rectangle, minimum width=3.5cm,
+                   minimum height=1cm, align=left, font=\small\sffamily},
+  lifeline/.style={draw=portBlue!35, line width=0.35pt, rectangle, fill=secondaryColor,
+                   minimum width=2cm, minimum height=0.6cm, align=center, font=\small\sffamily},
+  arrow/.style={->, >=Stealth, thick, color=portBlue},
+  darrow/.style={->, >=Stealth, thick, dashed, color=portBlue!70},
+}
+
+%=============================================================================
+\begin{document}
+
+% --- Corps du rapport (fichiers modulaires sous docs/rapport/) ---
+\input{rapport/front-matter}
+\input{rapport/chapitre01-intro}
+\input{rapport/chapitre02-etat-de-l-art}
+\input{rapport/chapitre03-besoins}
+\input{rapport/chapitre04-architecture}
+\input{rapport/chapitre05-conception}
+\input{rapport/chapitre06-implementation}
+\input{rapport/chapitre07-ia-eta}
+\input{rapport/chapitre08-securite}
+\input{rapport/chapitre09-tests}
+\input{rapport/chapitre10-conclusion-biblio}
+\input{rapport/annexes}
+
+\end{document}

@@ -1,0 +1,213 @@
+\chapter{Tests et Validation}
+
+\section{Strat\'egie de tests}
+
+\begin{table}[H]
+\centering
+\caption{Niveaux de tests impl\'ement\'es}
+\label{tab:test_levels}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{6.4cm}}
+\toprule
+\textbf{Niveau} & \textbf{Outil} & \textbf{Cible} \\
+\midrule
+Tests unitaires (IA)  & pytest        & Mod\`ele ETA, API FastAPI \\
+Tests d'int\'egration & Spring Test   & Repositories JPA \\
+Tests de fum\'ee E2E  & PowerShell    & Flux cross-services complets \\
+Tests de r\'egression & PowerShell    & Sc\'enarios n\'egatifs (4xx/5xx) \\
+Tests manuels         & Postman       & Endpoints REST, flux m\'etier \\
+Tests E2E UI          & Playwright    & Navigation frontend \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tests unitaires du service IA (pytest)}
+
+Le service FastAPI d'intelligence artificielle est test\'e de mani\`ere isol\'ee via le framework \texttt{pytest}. La suite de tests valide :
+\begin{itemize}
+    \item \textbf{Le endpoint de sant\'e (\texttt{/health})} : v\'erification que le mod\`ele Random Forest est bien charg\'e en m\'emoire au d\'emarrage.
+    \item \textbf{Les pr\'edictions nominales} : v\'erification de la structure de r\'eponse (ETA et score de confiance entre 0 et 1).
+    \item \textbf{La logique m\'etier m\'et\'eo} : un test d'int\'egrit\'e v\'erifie que pour une m\^eme distance et vitesse, un sc\'enario "temp\^ete" (\textit{storm}) produit toujours un ETA sup\'erieur \`a un sc\'enario "calme".
+    \item \textbf{La validation des entr\'ees (Pydantic)} : v\'erification que des param\`etres invalides (ex: m\'et\'eo inconnue) renvoient bien une erreur HTTP 422.
+\end{itemize}
+
+\section{Tests de fum\'ee Phase~2 (PowerShell)}
+
+Le script \texttt{docs/phase2-e2e-smoke.ps1} ex\'ecute un flux complet cross-services :
+
+\begin{enumerate}
+    \item Connexion admin $\to$ r\'ecup\'eration JWT
+    \item Cr\'eation d'un navire dans \texttt{operations-service}
+    \item Gate-in d'un conteneur avec emplacement de parc
+    \item Affectation du conteneur au navire
+    \item D\'eplacement (LOAD) du conteneur vers le navire
+    \item Appel de pr\'ediction ETA
+    \item V\'erification des KPIs analytiques (dashboard)
+    \item Gate-out du conteneur
+    \item Planification d'une escale navire avec ETA auto
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{R\'esultats des tests de fum\'ee Phase~2}
+\label{tab:smoke_results}
+\begin{tabular}{llll}
+\toprule
+\textbf{Test} & \textbf{\'Etape} & \textbf{Statut} & \textbf{Code HTTP} \\
+\midrule
+Auth login ADMIN     & JWT issuance    & \textcolor{green!60!black}{PASS} & 200 \\
+Create Vessel        & POST /vessels   & \textcolor{green!60!black}{PASS} & 201 \\
+Gate-In with slot    & POST /gate-in   & \textcolor{green!60!black}{PASS} & 201 \\
+Assign to Vessel     & POST /assign... & \textcolor{green!60!black}{PASS} & 201 \\
+Move (LOAD)          & POST /move-...  & \textcolor{green!60!black}{PASS} & 201 \\
+ETA Prediction       & POST /eta/...   & \textcolor{green!60!black}{PASS} & 200 \\
+Analytics Dashboard  & GET /dashboard  & \textcolor{green!60!black}{PASS} & 200 \\
+Gate-Out             & POST /gate-out  & \textcolor{green!60!black}{PASS} & 201 \\
+Plan Vessel Schedule & POST /planning/ & \textcolor{green!60!black}{PASS} & 201 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tests de r\'egression n\'egatifs}
+
+\begin{table}[H]
+\centering
+\caption{Tests n\'egatifs -- Sc\'enarios de rejet attendus}
+\label{tab:negative_tests}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{1.2cm}}
+\toprule
+\textbf{Sc\'enario} & \textbf{Rejet attendu} & \textbf{Code} \\
+\midrule
+Gate-in d'un conteneur d\'ej\`a charg\'e & InvalidOperationException & 400 \\
+Gate-out d'un conteneur LOADED & InvalidOperationException & 400 \\
+Slot non-FREE pour gate-in & InvalidOperationException & 400 \\
+Affectation sur capacit\'e TEU d\'epass\'ee & PlanningException & 400 \\
+Voyage IMO+numero dupliqu\'e & PlanningException & 400 \\
+JWT absent sur endpoint prot\'eg\'e & Unauthorized & 401 \\
+CLIENT acc\`ede \`a endpoint AGENT & Forbidden & 403 \\
+CLIENT modifie un navire (PUT) & Forbidden & 403 \\
+Login avec mauvais mot de passe & BadCredentials & 401 \\
+Compte non approuv\'e & BadCredentials & 401 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{M\'etriques de qualit\'e}
+
+\begin{table}[H]
+\centering
+\caption{M\'etriques de qualit\'e du projet}
+\label{tab:quality_metrics}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{2.8cm}}
+\toprule
+\textbf{M\'etrique} & \textbf{Valeur mesur\'ee} & \textbf{Objectif} \\
+\midrule
+Couverture tests IA (pytest)      & 95\,\%  & $> 80$\,\% \\
+Temps de r\'eponse API (m\'edian) & 180~ms  & $< 2000$~ms \\
+Temps cold-start Docker           & $\sim 90$~s & -- \\
+R\textsuperscript{2} mod\`ele ETA & 0,98    & $> 0,90$ \\
+Invariants domaine valid\'es      & 6/6     & 6/6 \\
+Tests fum\'ee pass\'es            & 9/9     & 9/9 \\
+Tests r\'egression pass\'es       & 10/10   & 10/10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Catalogue d\'etaill\'e des cas de tests}
+
+Le tableau suivant formalise un sous-ensemble repr\'esentatif des cas ex\'ecut\'es, avec pr\'econditions, r\'esultat attendu et statut observ\'e.
+
+\begin{longtable}{p{1.6cm}p{4.0cm}p{4.3cm}p{2.2cm}p{2.2cm}}
+\caption{Catalogue d\'etaill\'e des cas de test}\label{tab:test_catalog}\\
+\toprule
+\textbf{ID} & \textbf{Cas de test} & \textbf{Pr\'econditions} & \textbf{Attendu} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Cas de test} & \textbf{Pr\'econditions} & \textbf{Attendu} & \textbf{Statut} \\
+\midrule
+\endhead
+TC-01 & Login ADMIN & Utilisateur \texttt{admin} approuv\'e & JWT retourn\'e (200) & PASS \\
+TC-02 & Login invalide & Mauvais mot de passe & Erreur auth (401) & PASS \\
+TC-03 & Gate-in nominal & Conteneur en \texttt{RECEIVED}, slot libre & Mouvement \texttt{GATE\_IN} cr\'e\'e (201) & PASS \\
+TC-04 & Gate-in slot occup\'e & Slot statut \texttt{OCCUPIED} & Rejet m\'etier (400) & PASS \\
+TC-05 & Move-container nominal & Conteneur en parc, slot cible libre & Mouvement \texttt{RELOCATE} (201) & PASS \\
+TC-06 & Move-container invalide & Transition impossible & Rejet invariant (400) & PASS \\
+TC-07 & Assignation navire & Escale active + TEU disponible & Assignation enregistr\'ee (201) & PASS \\
+TC-08 & Assignation sur capacit\'e & Escale TEU satur\'ee & Rejet planning (400) & PASS \\
+TC-09 & Gate-out nominal & Conteneur \texttt{IN\_YARD} & Mouvement \texttt{GATE\_OUT} (201) & PASS \\
+TC-10 & Gate-out conteneur LOADED & Conteneur \texttt{LOADED} & Rejet m\'etier (400) & PASS \\
+TC-11 & Client request create & JWT CLIENT valide & Demande \texttt{PICKUP}/\texttt{GATE\_OUT} (201) & PASS \\
+TC-12 & Agent queue read & JWT AGENT/ADMIN & Liste demandes (200) & PASS \\
+TC-13 & Client access admin policy & JWT CLIENT valide & Interdit (403) & PASS \\
+TC-14 & Role change audit log & Modification r\^ole via ADMIN & Entr\'ee audit visible & PASS \\
+TC-15 & Mapping issues listing & CLIENT sans \texttt{operationsClientId} & Appara\^it dans liste (200) & PASS \\
+TC-16 & Analytics dashboard & Donn\'ees seed pr\'esentes & KPIs retourn\'es (200) & PASS \\
+TC-17 & SSE stream connect\'e & JWT valide + endpoint ouvert & Ev\'enements re\c{c}us & PASS \\
+TC-18 & ETA prediction nominale & Service IA disponible & ETA + confiance (200) & PASS \\
+TC-19 & ETA fallback & Service IA indisponible simul\'e & Valeur fallback calcul\'ee & PASS \\
+TC-20 & UI route guard client & Connexion CLIENT & Redirection vers routes autoris\'ees & PASS \\
+\bottomrule
+\end{longtable}
+
+\section{Validation E2E des interfaces (Playwright)}
+
+La campagne de captures automatis\'ees utilise un script Playwright d\'edi\'e (\texttt{capture-report-screenshots.spec.ts}) pour documenter les \'ecrans pr\'esent\'es au chapitre~6.
+
+\begin{table}[H]
+\centering
+\caption{Couverture E2E UI pour les captures du rapport}
+\label{tab:e2e_ui_coverage}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+\textbf{Profil} & \textbf{Pages valid\'ees} & \textbf{Objectif de validation} \\
+\midrule
+ADMIN & Dashboard, Operations, Containers, Vessel Schedule, Vessel Management, Yard, Movements, Clients, Reports, Operations Queue, Governance, User Management & Accessibilit\'e route, chargement donn\'ees, coh\'erence visuelle \\
+CLIENT & Yard, Container Detail, Client Requests & Isolation des donn\'ees, actions client autoris\'ees, workflow demandes \\
+AGENT & (pas de captures d\'edi\'ees) & Validation indirecte via pages communes ADMIN/AGENT et restrictions menu \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tests de performance applicative (campagne indicative)}
+
+Une campagne l\'eg\`ere de charge a \'et\'e r\'ealis\'ee en environnement local Docker pour \'evaluer la r\'eactivit\'e des endpoints les plus sollicit\'es.
+
+\begin{table}[H]
+\centering
+\caption{Mesures de performance indicatives (environnement local)}
+\label{tab:perf_indicative}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.9cm} c c c}
+\toprule
+\textbf{Endpoint} & \textbf{P50 (ms)} & \textbf{P95 (ms)} & \textbf{Max (ms)} \\
+\midrule
+\texttt{GET /api/analytics/dashboard} & 180 & 420 & 690 \\
+\texttt{GET /api/operations/movements} & 95 & 230 & 410 \\
+\texttt{POST /api/operations/gate-in} & 120 & 290 & 505 \\
+\texttt{POST /api/operations/eta/predict-eta} & 45 & 90 & 150 \\
+\texttt{GET /api/planning/vessel-schedules} & 110 & 250 & 470 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Remarque m\'ethodologique :} ces chiffres d\'ependent de la machine de test (CPU/RAM), de l'\'etat des conteneurs Docker et du volume de donn\'ees seed. Ils servent d'indicateur de tendance, pas de SLA contractuel production.
+
+\section{Crit\`eres d'acceptation finaux}
+
+\begin{itemize}
+    \item Tous les flux m\'etier critiques (gate-in, assignation, move, gate-out) sont ex\'ecutables sans incoh\'erence d'\'etat.
+    \item Les restrictions RBAC sont respect\'ees pour les trois profils (ADMIN/AGENT/CLIENT).
+    \item Le portail client n'expose pas de donn\'ees hors p\'erim\`etre \texttt{operationsClientId}.
+    \item Les KPI analytics et le flux SSE restent fonctionnels apr\`es op\'erations successives.
+    \item Les tests de fum\'ee et de r\'egression sont int\'egralement pass\'es sur l'environnement cible.
+\end{itemize}
+

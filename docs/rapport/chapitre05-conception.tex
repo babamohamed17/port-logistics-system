@@ -1,0 +1,233 @@
+\chapter{Conception D\'etaill\'ee}
+
+\section{Diagramme de classes}
+
+Le diagramme~\ref{fig:class_diag} pr\'esente les entit\'es principales du domaine op\'erations.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/diagrams/class-diagram-operations.pdf}{%
+  \includegraphics[width=\textwidth]{rapport/diagrams/class-diagram-operations.pdf}%
+}{%
+  \IfFileExists{rapport/diagrams/class-diagram-operations.png}{%
+    \includegraphics[width=\textwidth]{rapport/diagrams/class-diagram-operations.png}%
+  }{%
+    \fbox{\parbox{0.92\textwidth}{\centering\small\vspace{1.2em}
+      Ex\'ecuter PlantUML sur \texttt{rapport/diagrams/class-diagram-operations.puml}\\
+      pour produire \texttt{class-diagram-operations.pdf} (ou .png).\vspace{1.2em}}}
+  }%
+}
+\caption{Diagramme de classes -- Domaine op\'erations}
+\label{fig:class_diag}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme de classes :} Les entit\'es centrales du domaine op\'erations sont repr\'esent\'ees avec leurs attributs essentiels et leurs relations. \texttt{Container} est l'entit\'e pivot : elle r\'ef\'erence son statut (\texttt{ContainerStatus}), son propri\'etaire (\texttt{Client}), les \texttt{ContainerMovement} (tra\c{c}abilit\'e des actions), les \texttt{ContainerAssignment} (liens op\'erationnels) et le parc via \texttt{YardSlot}. \texttt{ContainerStatus} est une \'enum\'eration g\'er\'ee par une machine \`a \'etats stricte. \texttt{Vessel} est reli\'e aux mouvements de type chargement/d\'echargement dans ce mod\`ele simplifi\'e.
+
+\section{Machine \`a \'etats -- Cycle de vie conteneur}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[->, >=Stealth, node distance=2.2cm, thick,
+  state/.style={draw, ellipse, fill=blue!10, minimum width=2.2cm, minimum height=0.9cm, align=center, font=\small\bfseries}]
+
+  \node[state] (recv)  at (0,0)   {RECEIVED};
+  \node[state] (yard)  at (4,0)   {IN\_YARD};
+  \node[state] (asn)   at (8,0)   {ASSIGNED};
+  \node[state] (load)  at (8,-2.5){LOADED};
+  \node[state] (dis)   at (4,-2.5){DISCHARGED};
+  \node[state] (gout)  at (0,-2.5){GATED\_OUT};
+
+  \draw (recv) -- node[above,font=\tiny]{gate-in (slot)} (yard);
+  \draw (recv) to[bend left=20] node[above,font=\tiny]{assign} (asn);
+  \draw (yard) -- node[above,font=\tiny]{assign} (asn);
+  \draw (asn)  -- node[right,font=\tiny]{LOAD} (load);
+  \draw (asn)  to[bend right=20] node[above,font=\tiny]{DISCHARGE} (dis);
+  \draw (load) to[bend right=10] node[above,font=\tiny]{DISCHARGE} (dis);
+  \draw (dis)  -- node[above,font=\tiny]{relocate} (yard);
+  \draw (recv) -- node[left,font=\tiny]{gate-out} (gout);
+  \draw (yard) -- node[left,font=\tiny]{gate-out} (gout);
+  \draw (dis)  -- node[below,font=\tiny]{gate-out} (gout);
+  \draw (gout) to[bend right=40] node[below,font=\tiny]{re-entry} (recv);
+\end{tikzpicture}
+\caption{Machine \`a \'etats -- Cycle de vie d'un conteneur}
+\label{fig:state_machine}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture de la machine \`a \'etats :} Ce diagramme repr\'esente le cycle de vie complet d'un conteneur dans le terminal. \textbf{RECEIVED} est l'\'etat initial \`a l'entr\'ee du terminal. \textbf{IN\_YARD} indique que le conteneur est positionn\'e dans un emplacement de parc. \textbf{ASSIGNED} signifie qu'une affectation navire a \'et\'e cr\'e\'ee. \textbf{LOADED} correspond au conteneur physiquement charg\'e \`a bord du navire. \textbf{DISCHARGED} indique qu'un conteneur d\'echarg\'e d'un navire est retour\'e dans le parc. \textbf{GATED\_OUT} est l'\'etat final. Chaque transition est valid\'ee par \texttt{transitionTo()} et g\'en\`ere un enregistrement \texttt{Movement} immuable. Toute transition non autoris\'ee lev\`ee une \texttt{InvalidOperationException}.
+
+\section{Diagrammes de s\'equence}
+
+\subsection{Flux d'authentification JWT}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[node distance=3.5cm]
+  \node[lifeline] (ui)  at (0,0)   {React UI};
+  \node[lifeline] (gw)  at (3.5,0) {API Gateway};
+  \node[lifeline] (auth) at (7,0)  {auth-service};
+  \node[lifeline] (db)  at (10.5,0){MySQL\\(auth)};
+
+  % Lifelines
+  \foreach \x in {0,3.5,7,10.5}
+    \draw[dashed] (\x,-0.3) -- (\x,-8);
+
+  % Messages
+  \draw[arrow] (0,-1) -- node[above,font=\tiny]{POST /api/auth/login \{user,pass\}} (3.5,-1);
+  \draw[arrow] (3.5,-1.7) -- node[above,font=\tiny]{skip JWT (public path)} (7,-1.7);
+  \draw[arrow] (7,-2.4) -- node[above,font=\tiny]{findByUsername()} (10.5,-2.4);
+  \draw[darrow] (10.5,-3.1) -- node[above,font=\tiny]{UserEntity} (7,-3.1);
+  \draw[arrow] (7,-3.8) -- node[above,font=\tiny]{BCrypt.matches()} (7,-3.8);
+  \draw[arrow] (7,-4.5) -- node[above,font=\tiny]{generateToken(user,role,clientId)} (7,-4.5);
+  \draw[darrow] (7,-5.2) -- node[above,font=\tiny]{\{token, username, role\}} (3.5,-5.2);
+  \draw[darrow] (3.5,-5.9) -- node[above,font=\tiny]{200 OK \{token, role\}} (0,-5.9);
+  \draw[arrow] (0,-6.6) -- node[above,font=\tiny]{localStorage.setItem(token)} (0,-6.6);
+  \draw[darrow, primaryColor] (0,-7.3) -- node[above,font=\tiny]{Prochaines requ\^etes: Authorization: Bearer <token>} (3.5,-7.3);
+\end{tikzpicture}
+}
+\caption{Diagramme de s\'equence -- Authentification JWT}
+\label{fig:seq_jwt}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme de s\'equence (JWT) :} Ce diagramme illustre le flux d'authentification complet. L'utilisateur soumet ses identifiants depuis l'interface React ; la passerelle laisse passer la requ\^ete sans validation JWT (chemin public \texttt{/api/auth/login}). L'\textit{auth-service} recherche l'utilisateur en base, v\'erifie le mot de passe avec BCrypt, contr\^ole le statut d'approbation du compte, puis g\'en\`ere un token JWT sign\'e HMAC-SHA256 contenant \texttt{sub=username}, \texttt{role=ROLE} et \texttt{clientId}. Le token est retourn\'e au frontend qui le stocke dans \texttt{localStorage}. Toutes les requ\^etes ult\'erieures incluent \texttt{Authorization: Bearer <token>} v\'erifi\'e par la passerelle.
+
+\subsection{Flux de Gate-In avec SSE}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[node distance=3cm]
+  \node[lifeline] (ui)  at (0,0)   {React UI};
+  \node[lifeline] (gw)  at (3,0)   {Gateway};
+  \node[lifeline] (ops) at (6,0)   {operations\\-service};
+  \node[lifeline] (db)  at (9,0)   {MySQL\\(ops)};
+  \node[lifeline] (sse) at (12,0)  {SSE\\Broadcast};
+
+  \foreach \x in {0,3,6,9,12}
+    \draw[dashed] (\x,-0.3) -- (\x,-9.5);
+
+  \draw[arrow] (0,-1)   -- node[above,font=\tiny]{POST /api/operations/gate-in} (3,-1);
+  \draw[arrow] (3,-1.7) -- node[above,font=\tiny]{validateJWT + inject X-User-Role} (6,-1.7);
+  \draw[arrow] (6,-2.4) -- node[above,font=\tiny]{requireAgentOrAdmin(role)} (6,-2.4);
+  \draw[arrow] (6,-3.1) -- node[above,font=\tiny]{findByContainerNumber()} (9,-3.1);
+  \draw[darrow] (9,-3.8) -- node[above,font=\tiny]{ContainerEntity|null} (6,-3.8);
+  \draw[arrow] (6,-4.5) -- node[above,font=\tiny]{save Movement(GATE\_IN)} (9,-4.5);
+  \draw[arrow] (6,-5.2) -- node[above,font=\tiny]{save Container(RECEIVED/IN\_YARD)} (9,-5.2);
+  \draw[arrow] (6,-5.9) -- node[above,font=\tiny]{save Slot(OCCUPIED)} (9,-5.9);
+  \draw[darrow] (9,-6.6) -- node[above,font=\tiny]{OK} (6,-6.6);
+  \draw[arrow] (6,-7.3) -- node[above,font=\tiny]{broadcast(GATE\_IN event)} (12,-7.3);
+  \draw[darrow] (6,-8.0) -- node[above,font=\tiny]{GateInResponse\{movementId,status\}} (3,-8.0);
+  \draw[darrow] (3,-8.7) -- node[above,font=\tiny]{201 Created} (0,-8.7);
+  \draw[darrow, dashed, primaryColor] (12,-9.4) -- node[above,font=\tiny]{SSE event $\to$ Dashboard refresh KPIs} (0,-9.4);
+\end{tikzpicture}
+}
+\caption{Diagramme de s\'equence -- Op\'eration Gate-In avec mise \`a jour SSE}
+\label{fig:seq_gatein}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme de s\'equence (Gate-In) :} Ce diagramme d\'ecrit le flux complet d'une op\'eration d'entr\'ee terminal. Apr\`es validation JWT par la passerelle, le service op\'erations v\'erifie le r\^ole (AGENT ou ADMIN requis), recherche ou cr\'ee l'entit\'e conteneur, cr\'ee un \texttt{Movement(GATE\_IN)} immuable, met \`a jour le statut du conteneur et l'emplacement de parc, puis diffuse un \'ev\'enement SSE. Ce broadcast d\'eclenche la mise \`a jour automatique du tableau de bord chez tous les utilisateurs connect\'es sans qu'ils aient \`a rafra\^ichir la page, gr\^ace \`a l'\texttt{OperationsEventContext} React qui \'ecoute le flux \texttt{EventSource}.
+
+\subsection{Flux de pr\'ediction ETA par IA}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[node distance=2.8cm]
+  \node[lifeline] (ui)   at (0,0)    {React UI\\EtaWidget};
+  \node[lifeline] (gw)   at (3,0)    {Gateway};
+  \node[lifeline] (ops)  at (6,0)    {operations\\-service};
+  \node[lifeline] (py)   at (10,0)   {ai-eta-service\\FastAPI};
+  \node[lifeline] (rf)   at (13.5,0) {RandomForest\\Model};
+
+  \foreach \x in {0,3,6,10,13.5}
+    \draw[dashed] (\x,-0.3) -- (\x,-8.5);
+
+  \draw[arrow] (0,-1)   -- node[above,font=\tiny]{POST /api/operations/eta/predict-eta} (3,-1);
+  \draw[arrow] (3,-1.7) -- node[above,font=\tiny]{JWT valid, X-User-Role=AGENT} (6,-1.7);
+  \draw[arrow] (6,-2.4) -- node[above,font=\tiny]{POST http://ai-eta-service:8090/predict-eta} (10,-2.4);
+  \draw[arrow] (10,-3.1) -- node[above,font=\tiny]{encode\{distance,speed,weather,traffic\}} (13.5,-3.1);
+  \draw[arrow] (13.5,-3.8) -- node[above,font=\tiny]{pipeline.predict()} (13.5,-3.8);
+  \draw[darrow] (13.5,-4.5) -- node[above,font=\tiny]{eta\_hours, tree\_predictions[]} (10,-4.5);
+  \draw[arrow] (10,-5.2) -- node[above,font=\tiny]{compute confidence = 1-(std/max(eta,1))} (10,-5.2);
+  \draw[darrow] (10,-5.9) -- node[above,font=\tiny]{\{eta\_predicted:42.3, confidence:0.91\}} (6,-5.9);
+  \draw[darrow] (6,-6.6) -- node[above,font=\tiny]{PredictEtaResponseDto} (3,-6.6);
+  \draw[darrow] (3,-7.3) -- node[above,font=\tiny]{200 OK \{etaPredicted, confidenceScore\}} (0,-7.3);
+  \draw[arrow] (0,-8.0) -- node[above,font=\tiny]{afficher sur widget: ETA 42.3h (91\%)} (0,-8.0);
+\end{tikzpicture}
+}
+\caption{Diagramme de s\'equence -- Pr\'ediction ETA (React $\to$ Gateway $\to$ Operations $\to$ Python IA)}
+\label{fig:seq_eta}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture du diagramme de s\'equence (ETA IA) :} Ce diagramme illustre le flux de pr\'ediction de l'ETA \`a travers quatre couches. L'utilisateur saisit les param\`etres dans le widget React (distance, vitesse, m\'et\'eo, trafic) ; la requ\^ete traverse la passerelle (avec validation JWT) puis le proxy \textit{operations-service} avant d'atteindre le micro-service Python FastAPI. Celui-ci transmet les donn\'ees au pipeline scikit-learn (encodage + Random Forest), collecte les pr\'edictions des 300 arbres, calcule l'ETA (moyenne) et l'indice de confiance (bas\'e sur l'\'ecart-type des arbres), et retourne le r\'esultat. Le widget affiche l'ETA pr\`evu en heures accompagn\'e du score de confiance.
+
+\section{Mod\`ele relationnel (ERD)}
+
+\subsection{Base port\_logistics\_operations}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[every node/.style={font=\small}, node distance=2cm]
+
+\node[draw, fill=blue!10, minimum width=3.5cm, align=left] (cont) at (0,7)
+  {\textbf{container}\\id PK\\container\_number\\size, type, weight\_kg\\status\\client\_id FK\\current\_location\_slot\_id FK\\received\_at, gated\_out\_at};
+
+\node[draw, fill=green!10, minimum width=3.5cm, align=left] (mov) at (6,7)
+  {\textbf{movement}\\id PK\\container\_id FK\\from\_slot\_id FK\\to\_slot\_id FK\\vessel\_id FK\\movement\_type\\status\\planned\_at, started\_at\\completed\_at};
+
+\node[draw, fill=orange!10, minimum width=3.5cm, align=left] (slot) at (0,2)
+  {\textbf{location\_slot}\\id PK\\slot\_code UNIQUE\\zone, stack, tier, row\\status};
+
+\node[draw, fill=purple!10, minimum width=3.5cm, align=left] (vessel) at (6,2)
+  {\textbf{vessel}\\id PK\\vessel\_name, imo\_number\\voyage\_number UNIQUE\\berth\_id\\status\\eta, ata, etd, atd};
+
+\node[draw, fill=red!10, minimum width=3.5cm, align=left] (asn) at (12,4.5)
+  {\textbf{assignment}\\id PK\\container\_id FK\\vessel\_id FK\\assignment\_type\\status\\planned\_at\\completed\_at};
+
+\node[draw, fill=gray!10, minimum width=3.5cm, align=left] (cli) at (-6,4.5)
+  {\textbf{client}\\id PK\\name\\contact\_email\\active};
+
+\draw[arrow] (cont.east) -- node[above,font=\tiny]{1..*} (mov.west);
+\draw[arrow] (cont.south) -- node[right,font=\tiny]{*..1} (slot.north);
+\draw[arrow] (cont.east) to[bend right=20] node[right,font=\tiny]{*} (asn.north);
+\draw[arrow] (vessel.east) to[bend left=20] node[right,font=\tiny]{1} (asn.south);
+\draw[arrow] (cli.east) -- node[above,font=\tiny]{1} (cont.west);
+\end{tikzpicture}
+}
+\caption{ERD -- Base de donn\'ees port\_logistics\_operations}
+\label{fig:erd_ops}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture de l'ERD (port\_logistics\_operations) :} Ce sch\'ema entit\'e-relation repr\'esente les six tables principales de la base d'op\'erations. La table \texttt{container} est centrale, li\'ee \`a \texttt{client} (propri\'etaire), \`a \texttt{location\_slot} (position actuelle dans le parc) et \`a \texttt{movement} (une ligne par action physique). La table \texttt{assignment} relie \texttt{container} \`a \texttt{vessel} pour les op\'erations de chargement/d\'echargement. Les cl\'es \'etrang\`eres garantissent l'int\'egrit\'e r\'ef\'erentielle. Les index sur \texttt{container\_number}, \texttt{status} et \texttt{client\_id} optimisent les recherches les plus fr\'equentes de l'interface op\'erateur.
+
+\subsection{Base port\_logistics\_planning}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[draw, fill=blue!10, minimum width=4cm, align=left] (vs) at (0,0)
+  {\textbf{vessel\_schedule}\\id PK\\vessel\_name, imo\_number\\voyage\_number\\planned\_arrival\\planned\_departure\\teu\_capacity\\berth\_id\\distance\_km, speed\_kmh\\weather, traffic\\eta\_predicted\_hours\\eta\_confidence\_score};
+
+\node[draw, fill=green!10, minimum width=3.5cm, align=left] (pl) at (6,0)
+  {\textbf{planned\_load}\\id PK\\vessel\_schedule\_id FK\\container\_number\\teu};
+
+\draw[arrow] (vs.east) -- node[above,font=\tiny]{1 *} (pl.west);
+\end{tikzpicture}
+\caption{ERD -- Base de donn\'ees port\_logistics\_planning}
+\label{fig:erd_plan}
+\end{figure}
+
+\medskip
+\noindent\textbf{Lecture de l'ERD (port\_logistics\_planning) :} La base de planification est compos\'ee de deux tables en relation 1-N. \texttt{vessel\_schedule} stocke les escales planifi\'ees avec leur capacit\'e TEU, les param\`etres de navigation (distance, vitesse, m\'et\'eo, trafic) et le snapshot ETA pr\'edit par le mod\`ele IA (\texttt{eta\_predicted\_hours}, \texttt{eta\_confidence\_score}, \texttt{eta\_predicted\_at}, \texttt{eta\_source}). \texttt{planned\_load} enregistre les conteneurs pr\'evus pour chaque escale avec leur valeur TEU (1 pour 20~pieds, 2 pour 40~pieds). La somme des TEU assign\'es ne peut d\'epasser la capacit\'e d\'eclar\'ee de l'escale.
+
+%=============================================================================
+%=============================================================================
+% CHAPITRE 6 - IMPLÉMENTATION ET INTERFACES
+%=============================================================================
