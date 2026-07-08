@@ -1,0 +1,31 @@
+@startuml activity-eta-prediction
+' Diagramme d'activité UML — Flux prédiction ETA (PortFlow)
+
+!include portflow-theme.puml
+
+title Diagramme d'activité — Flux de prédiction ETA
+
+start
+:Saisie des paramètres\n(distance, vitesse, météo, trafic);
+
+:Widget ETA\n(Tableau de bord React);
+
+:Validation JWT et routage\n(API Gateway);
+
+:Proxy vers le service IA\n(operations-service);
+
+:Prédiction ETA\n(ai-eta-service — FastAPI);
+
+partition "Intelligence artificielle" {
+  :Encodage des variables;
+  :Inférence Random Forest\n(scikit-learn);
+  :Calcul ETA et score de confiance;
+}
+
+:Retour du résultat\nvers l'interface;
+
+:Affichage ETA et confiance\n(Widget React);
+
+stop
+
+@enduml

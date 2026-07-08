@@ -1,0 +1,29 @@
+
+Les syst\`emes de gestion de terminal (TOS, \textit{Terminal Operating Systems}) constituent le socle logiciel des op\'erations portuaires modernes. Le tableau~\ref{tab:tos_comparison} compare les principales solutions commerciales de r\'ef\'erence avec l'approche retenue pour PortFlow.
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des principaux TOS commerciaux}
+\label{tab:tos_comparison}
+\begin{tabular}{lllll}
+\toprule
+Syst\`eme & \'Editeur & Architecture & Co\^ut & Flexibilit\'e \\
+\midrule
+NAVIS N4       & Cargotec   & Monolithique  & Tr\`es \'elev\'e & Faible \\
+TBA TOPS       & TBA Group  & Client-serveur & \'Elev\'e      & Moyenne \\
+Inform DOLOG   & Inform     & SOA            & \'Elev\'e      & Moyenne \\
+Tideworks      & Fortna     & Monolithique   & \'Elev\'e      & Faible  \\
+PortFlow & EMSI & Microservices & Open-source & \'Elev\'ee \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les solutions commerciales dominantes pr\'esentent toutefois des limites structurelles. Leur architecture, souvent monolithique ou fortement coupl\'ee, complique le d\'eploiement et la mise \`a jour ind\'ependante des modules m\'etier. Leur co\^ut de licence, fr\'equemment \'elev\'e, les rend difficilement accessibles aux terminaux de taille interm\'ediaire. Par ailleurs, elles int\`egrent rarement nativement une composante d'intelligence artificielle pour la pr\'ediction de l'ETA, et leurs interfaces propri\'etaires limitent l'interop\'erabilit\'e avec l'\'ecosyst\`eme portuaire existant.
+
+Face \`a ces contraintes, l'architecture microservices offre une alternative adapt\'ee aux exigences de modularit\'e et d'\'evolutivit\'e~\cite{newman2015}. Elle d\'ecoupe l'application en services autonomes communiquant via des API bien d\'efinies, chacun pouvant disposer de sa propre base de donn\'ees (\textit{database per service}), \^etre d\'eploy\'e ind\'ependamment, impl\'ement\'e dans le langage le plus pertinent, et isoler les pannes pour \'eviter leur propagation \`a l'ensemble du syst\`eme.
+
+Dans l'\'ecosyst\`eme Java retenu pour PortFlow, Spring Cloud 2023.0.1 fournit les briques d'orchestration indispensables~: \textit{Eureka} pour l'enregistrement et la d\'ecouverte de services, \textit{Spring Cloud Gateway} comme passerelle r\'eactive avec filtres globaux (notamment la validation JWT), ainsi que \textit{OpenFeign} et \textit{WebClient} pour les appels inter-services, compl\'et\'es par \textit{Spring Cloud LoadBalancer} pour la s\'election d'instances.
+
+La pr\'ediction de l'\textit{Estimated Time of Arrival} constitue par ailleurs un enjeu majeur de la logistique maritime, \'etudi\'e dans la litt\'erature sous l'angle de la r\'egression et des s\'eries temporelles~\cite{zhang2019}. Les approches vont des m\'ethodes statistiques (r\'egression lin\'eaire, ARIMA) au \textit{machine learning} classique (Random Forest, Gradient Boosting) et au \textit{deep learning} (LSTM, Transformers). Pour PortFlow, le \textit{Random Forest} a \'et\'e retenu pour son \'equilibre entre performance, interpr\'etabilit\'e et rapidit\'e d'inf\'erence ; les r\'esultats rapport\'es (R\textsuperscript{2} = 0,98) portent sur un jeu de donn\'ees synth\'etique contr\^ol\'e, une validation sur donn\'ees AIS r\'eelles restant une perspective d'\'evolution (voir chapitre~\ref{ch:technique}).
+
+Le micro-service IA est impl\'ement\'e en FastAPI, devenu un standard pour les services Python en production gr\^ace \`a ses performances ASGI, \`a la g\'en\'eration automatique de documentation OpenAPI et \`a la validation des donn\'ees par Pydantic. C\^ot\'e pr\'esentation, React associ\'e \`a Material~UI permet de construire des tableaux de bord industriels riches (th\`eme sombre, support RTL pour l'arabe, graphiques Recharts), tandis que les Server-Sent Events (SSE) offrent un m\'ecanisme l\'eger de diffusion temps r\'eel, particuli\`erement adapt\'e aux flux op\'erationnels unidirectionnels d'un terminal \`a conteneurs.

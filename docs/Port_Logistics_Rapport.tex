@@ -7,6 +7,7 @@
 \frenchbsetup{SmallCapsFigTabCaptions=false}
 \usepackage{lmodern}
 \usepackage[expansion=false]{microtype}
+\usepackage{ragged2e}
 
 % --- Mise en page & lisibilité ---
 \usepackage{geometry}
@@ -38,20 +39,20 @@
 \usepackage{longtable}
 \usepackage{booktabs}
 \usepackage{multirow}
-
 % --- Figures & flottants ---
 \usepackage{graphicx}
+\usepackage{pdfpages}
 \usepackage{float}
 \usepackage{caption}
 \captionsetup{
   font=small,
-  labelfont={bf,color=primaryColor},
+  labelfont={color=primaryColor},
   textfont=sf,
   labelsep=quad,
   skip=10pt,
 }
 
-% Capture d'écran UI (chapitre 6 — interfaces graphiques)
+% Capture d'écran UI (chapitre 5 — interfaces graphiques)
 % #1 fichier, #2 titre, #3 rôle (Admin/Client), #4 label, #5 description
 \newcommand{\captureEcran}[5]{%
   \begin{figure}[H]
@@ -60,7 +61,7 @@
     \includegraphics[width=0.92\textwidth]{rapport/images/screenshots/#1}%
   }{%
     \fbox{\parbox{0.92\textwidth}{\centering\vspace{2.5cm}
-    \textbf{#2}\\[0.35cm]
+    #2\\[0.35cm]
     \small\textit{Fichier attendu :} \texttt{rapport/images/screenshots/#1}
     \vspace{2.5cm}}}%
   }
@@ -156,24 +157,150 @@
 
 % --- Titres (hiérarchie nette, sans surcharge) ---
 \usepackage{titlesec}
+% Titres de chapitre dans le corps : masqués (page de titre dédiée avant le contenu)
 \titleformat{\chapter}[display]
   {\normalfont}
-  {\sffamily\color{portGold}\chaptertitlename~\thechapter}
-  {0.45em}
-  {\sffamily\color{primaryColor}\Huge\bfseries}
-\titlespacing*{\chapter}{0pt}{-2pt}{20pt}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{16pt}
+
+% --- Page de titre dédiée avant chaque chapitre ---
+\makeatletter
+\newcommand{\ChapterTitlePageContent}[2]{%
+  \clearpage
+  \thispagestyle{empty}
+  \null\vspace{2.2cm}
+  \begin{center}
+    {\color{portGold}\rule{0.14\linewidth}{0.9pt}}\par
+    \vspace{1.6cm}
+    \if\relax\detokenize{#1}\relax\else
+      {\sffamily\color{portGold}\LARGE\bfseries #1}\par
+      \vspace{1.4cm}
+    \fi
+    {\sffamily\color{primaryColor}\fontsize{26}{32}\selectfont\bfseries #2\par}
+    \vspace{1.2cm}
+    {\color{portGold}\rule{0.14\linewidth}{0.9pt}}
+  \end{center}
+  \vfill
+  {\centering\sffamily\footnotesize\color{textMuted}\ReportChapterTagline\par}
+  \vspace{1.8cm}
+  \clearpage
+}
+
+% Chapitre numéroté : page de titre puis contenu (sans répéter le titre)
+\newcommand{\RapportChapter}[2][]{%
+  \refstepcounter{chapter}%
+  \setcounter{section}{0}%
+  \setcounter{subsection}{0}%
+  \ChapterTitlePageContent{\chaptername~\thechapter}{#2}%
+  \chaptermark{#2}%
+  \phantomsection
+  \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#2}%
+  \ifx\relax#1\relax\else\label{#1}\fi
+}
+
+% Chapitre sans numéro (conclusion)
+\newcommand{\RapportChapterStar}[2][]{%
+  \ChapterTitlePageContent{}{#2}%
+  \chaptermark{#2}%
+  \phantomsection
+  \addcontentsline{toc}{chapter}{#2}%
+  \ifx\relax#1\relax\else\label{#1}\fi
+}
+
+% Annexe (après \appendix) : titre simple en tête de page, sans page décorative
+\newcommand{\RapportAnnexe}[2][]{%
+  \refstepcounter{chapter}%
+  \setcounter{section}{0}%
+  \setcounter{subsection}{0}%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{Annexe~\protect\numberline{\thechapter}#2}%
+  \markboth{\sffamily\footnotesize\color{textMuted}Annexe~\thechapter.\ #2}{}%
+  \vspace{0.4cm}
+  {\sffamily\color{portGold}\rule{0.12\linewidth}{0.7pt}}\par
+  \vspace{0.45cm}
+  {\normalfont\sffamily\large\bfseries\color{portBlue}Annexe~\thechapter\ ---\ #2\par}
+  \vspace{0.35cm}
+  {\color{portGold!75!black}\hrule height 0.35pt width\linewidth}
+  \vspace{0.75cm}
+  \ifx\relax#1\relax\else\label{#1}\fi
+}
+
+% Titre des pages préliminaires (Dédicaces, Remerciements, Abstract, Résumé, Introduction)
+\newcommand{\RapportFrontMatterTitle}[1]{%
+  \vspace{0.4cm}
+  {\normalfont\sffamily\Large\bfseries\color{portBlue}#1\par}%
+  \vspace{0.9cm}
+}
+
+% Bibliographie : même style, titre et références sur la même page
+\newcommand{\RapportBibliographieBegin}{%
+  \newpage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{Bibliographie}%
+  \markboth{\sffamily\footnotesize\color{textMuted}Bibliographie}{}%
+  \RapportFrontMatterTitle{Bibliographie}%
+  \begingroup
+  \makeatletter
+  \let\@schapter\@gobble
+  \let\clearpage\relax
+  \let\cleardoublepage\relax
+  \makeatother
+}
+\newcommand{\RapportBibliographieEnd}{\endgroup}
+
+% Introduction générale : début du corps (page 1, chiffres arabes)
+\newcommand{\RapportIntroductionGenerale}[1][]{%
+  \clearpage
+  \pagenumbering{arabic}
+  \setcounter{page}{1}%
+  \setcounter{subsection}{0}%
+  \phantomsection
+  \sectionmark{Introduction G\'en\'erale}%
+  \markboth{\sffamily\footnotesize\color{textMuted}Introduction G\'en\'erale}{}%
+  \addcontentsline{toc}{chapter}{Introduction G\'en\'erale}%
+  \vspace{0.4cm}
+  {\normalfont\sffamily\Large\bfseries\color{portBlue}Introduction G\'en\'erale\par}%
+  \vspace{0.55cm}%
+  \ifx\relax#1\relax\else\label{#1}\fi
+}
+
+% Abstract / Résumé : texte justifié avec espacement vertical entre paragraphes
+\newenvironment{justifyabstract}{%
+  \begin{justify}%
+  \setlength{\parskip}{0.55em}%
+  \setlength{\parindent}{0pt}%
+}{%
+  \end{justify}%
+}
+
+% Introduction générale : texte justifié, espacement entre paragraphes
+\newenvironment{justifyintro}{%
+  \begin{justify}%
+  \setlength{\parskip}{0.22cm}%
+  \setlength{\parindent}{0pt}%
+}{%
+  \end{justify}%
+}
+\makeatother
+
+% Sections en chiffres romains (I, II, III…), sous-sections en arabe (1, 2, 3…)
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{subsection}}
 
 \titleformat{\section}
   {\normalfont\sffamily\Large\bfseries\color{portBlue}}
-  {\thesection}
-  {0.65em}
+  {\thesection.}
+  {0.85em}
   {}
 \titlespacing*{\section}{0pt}{14pt}{8pt}
 
 \titleformat{\subsection}
   {\normalfont\sffamily\large\bfseries\color{primaryColor!92!black}}
   {\thesubsection}
-  {0.55em}
+  {0.65em}
   {}
 \titlespacing*{\subsection}{0pt}{12pt}{6pt}
 
@@ -187,7 +314,13 @@
 % --- En-têtes & pieds de page ---
 \usepackage{fancyhdr}
 \setlength{\headheight}{15pt}
-\newcommand{\ReportShortTitle}{Port Logistics Platform}
+% Titre du projet (centralisé — mettre à jour ici pour le rapport entier)
+\newcommand{\ReportProjectName}{PortFlow}
+\newcommand{\ReportShortTitle}{\ReportProjectName}
+\newcommand{\ReportTitleFR}{Conception et d\'eveloppement de \ReportProjectName{}~: plateforme microservices de gestion de terminaux \`a conteneurs avec pr\'ediction de l'ETA par IA}
+\newcommand{\ReportTitleEN}{Design and Development of \ReportProjectName{}: A Microservices Container Terminal Management Platform with AI-Based ETA Prediction}
+\newcommand{\ReportSubtitleFR}{Plateforme microservices de gestion de terminaux \`a conteneurs avec pr\'ediction de l'ETA par IA}
+\newcommand{\ReportChapterTagline}{Plateforme microservices --- gestion terminal \& pr\'ediction ETA (IA)}
 \renewcommand{\chaptermark}[1]{%
   \markboth{\sffamily\footnotesize\color{textMuted}\chaptername~\thechapter.\ #1}{}}
 
@@ -215,9 +348,9 @@
   citecolor=portBlue,
   urlcolor=portBlue,
   filecolor=primaryColor,
-  pdftitle={Rapport PFE --- Port Logistics Platform},
+  pdftitle={Conception et d\'eveloppement de PortFlow --- Gestion terminaux \`a conteneurs, microservices, pr\'ediction ETA (IA)},
   pdfauthor={Baba Mohamed, Youssef Zaia},
-  pdfsubject={Rapport de Projet de Fin d'\'Etudes},
+  pdfsubject={PFE --- Gestion terminal \`a conteneurs, architecture microservices, pr\'ediction ETA (IA)},
 }
 
 % --- Styles TikZ réutilisables ---
@@ -243,15 +376,11 @@
 
 % --- Corps du rapport (fichiers modulaires sous docs/rapport/) ---
 \input{rapport/front-matter}
-\input{rapport/chapitre01-intro}
-\input{rapport/chapitre02-etat-de-l-art}
-\input{rapport/chapitre03-besoins}
-\input{rapport/chapitre04-architecture}
-\input{rapport/chapitre05-conception}
-\input{rapport/chapitre06-implementation}
-\input{rapport/chapitre07-ia-eta}
-\input{rapport/chapitre08-securite}
-\input{rapport/chapitre09-tests}
+\input{rapport/introduction-generale}
+\input{rapport/chapitre02-analyse-projet}
+\input{rapport/chapitre03-modelisation}
+\input{rapport/chapitre04-aspects-techniques}
+\input{rapport/chapitre05-mise-en-oeuvre}
 \input{rapport/chapitre10-conclusion-biblio}
 \input{rapport/annexes}
 

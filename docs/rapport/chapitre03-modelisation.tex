@@ -1,0 +1,98 @@
+%=============================================================================
+% CHAPITRE 3 — MODÉLISATION ET CONCEPTION
+%=============================================================================
+\RapportChapter[ch:modelisation]{Mod\'elisation et Conception}
+
+\section{INTRODUCTION}
+
+Ce chapitre pr\'esente la mod\'elisation du syst\`eme PortFlow selon le langage UML. L'objectif est de traduire les besoins fonctionnels et non-fonctionnels identifi\'es au chapitre~\ref{ch:analyse} en artefacts graphiques exploitables par l'\'equipe de d\'eveloppement et validables par les encadrants. La d\'emarche retenue combine une vision par acteurs (cas d'utilisation), une vision dynamique des interactions (diagrammes de s\'equence et d'activit\'e) et une vision structurelle du domaine (classes, machine \`a \'etats et sch\'emas relationnels). Cette mod\'elisation constitue le pont entre l'analyse du projet et les choix d'impl\'ementation d\'ecrits au chapitre~\ref{ch:technique}.
+
+\section{LANGAGE UML}
+
+\subsection{D\'efinition}
+
+Le Unified Modeling Language (UML) est un langage graphique standardis\'e par l'Object Management Group (OMG) pour sp\'ecifier, visualiser, construire et documenter les artefacts d'un syst\`eme logiciel. Il propose un ensemble de diagrammes compl\'ementaires permettant de repr\'esenter \`a la fois la structure statique (classes, composants, d\'eploiement) et le comportement dynamique (s\'equences, activit\'es, \'etats) d'une application. Dans le cadre de PortFlow, UML a servi de support commun entre l'analyse m\'etier, la conception technique et la r\'edaction du pr\'esent rapport.
+
+\subsection{Le choix d'UML}
+
+UML a \'et\'e retenu pour les raisons suivantes :
+\begin{itemize}
+    \item Lisibilit\'e : les diagrammes facilitent la communication entre l'\'equipe, l'encadrante acad\'emique et l'encadrant entreprise.
+    \item Tra\c{c}abilit\'e : chaque besoin fonctionnel se d\'ecline en cas d'utilisation, classes, s\'equences et activit\'es.
+    \item Couverture : UML couvre la structure statique (classes, ERD) et le comportement dynamique (s\'equences, activit\'es, \'etats).
+    \item Alignement acad\'emique : la mod\'elisation UML est une attente standard des rapports de fin d'\'etudes en g\'enie logiciel.
+\end{itemize}
+
+En pratique, chaque besoin fonctionnel identifi\'e au chapitre~\ref{ch:analyse} a \'et\'e rattach\'e \`a au moins un artefact UML, ce qui assure une tra\c{c}abilit\'e bidirectionnelle entre exigences et conception.
+
+Les diagrammes UML respectent les conventions du langage (cas d'utilisation, s\'equences, activit\'es, classes, machine \`a \'etats). Ils sont int\'egr\'es au rapport sous forme de figures pour assurer une lecture homog\`ene entre les diff\'erentes vues du syst\`eme.
+
+\section{ANALYSE ET CONCEPTION G\'EN\'ERALE}
+
+\subsection{Diagramme de cas d'utilisation par r\^ole}
+
+Les cas d'utilisation traduisent les besoins fonctionnels en interactions acteur--syst\`eme. Chaque diagramme d\'ecrit ce qu'un profil utilisateur peut accomplir dans PortFlow, sans pr\'ejuger encore de l'impl\'ementation technique. PortFlow distingue trois profils (ADMIN, AGENT, CLIENT), organis\'es selon le principe de moindre privil\`ege d\'efini au chapitre~\ref{ch:analyse}~: un acteur ne voit et ne d\'eclenche que les fonctionnalit\'es strictement n\'ecessaires \`a sa mission.
+
+\input{rapport/fragments/cas-utilisation-body}
+
+\subsection{Diagrammes de s\'equence}
+
+Les diagrammes de s\'equence pr\'ecisent l'ordre chronologique des messages \'echang\'es entre les composants logiciels pour les sc\'enarios critiques du syst\`eme. Contrairement aux cas d'utilisation, qui restent au niveau fonctionnel, ils explicitent les collaborations entre l'interface React, la passerelle API, les microservices m\'etier et les bases de donn\'ees. Trois flux ont \'et\'e mod\'elis\'es en priorit\'e~: l'authentification JWT, l'op\'eration Gate-In avec notification SSE, et la pr\'ediction ETA via le micro-service Python.
+
+\input{rapport/fragments/conception-sequences-body}
+
+\subsection{Diagrammes d'activit\'e}
+
+Les diagrammes d'activit\'e compl\`etent les diagrammes de s\'equence en adoptant une perspective m\'etier plut\^ot que technique. Ils d\'ecrivent les \'etapes successives d'un processus terminal, les d\'ecisions conditionnelles et les points de synchronisation avec le tableau de bord temps r\'eel. Conform\'ement aux normes UML, ils emploient les \'el\'ements attendus (nœud initial et final, actions, d\'ecision, partition d'activit\'e). Deux flux repr\'esentatifs ont \'et\'e retenus~: l'entr\'ee d'un conteneur au terminal (Gate-In) et la pr\'ediction de l'ETA par intelligence artificielle.
+
+\subsubsection{Flux Gate-In complet}
+
+Le flux Gate-In mod\'elise l'enregistrement de l'entr\'ee d'un conteneur au terminal, depuis la saisie agent jusqu'\`a la notification temps r\'eel du tableau de bord. Il met en \'evidence la branche conditionnelle selon l'existence pr\'ealable du conteneur dans le syst\`eme, ainsi que la cha\^ine d'\'ev\'enements qui garantit la tra\c{c}abilit\'e (cr\'eation ou mise \`a jour du conteneur, affectation d'un emplacement, enregistrement du mouvement, diffusion SSE).
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/diagrams/activity-gate-in.png}{%
+  \includegraphics[width=0.72\textwidth]{rapport/diagrams/activity-gate-in.png}%
+}{%
+    \fbox{\parbox{0.92\textwidth}{\centering\small\vspace{1.2em}
+      Fichier \texttt{rapport/diagrams/activity-gate-in.png} manquant.\vspace{1.2em}}}
+}
+\caption{Diagramme d'activit\'e --- Flux Gate-In complet}
+\label{fig:act_gatein}
+\end{figure}
+
+\vspace{0.4em}
+\noindent Lecture du diagramme d'activit\'e (Gate-In) : Ce diagramme d\'ecrit le flux m\'etier d'une entr\'ee terminal, de l'arriv\'ee physique du conteneur jusqu'\`a la mise \`a jour du tableau de bord. L'agent saisit l'op\'eration \textit{gate-in} dans l'interface React~; la requ\^ete est authentifi\'ee par l'\textit{API Gateway} puis trait\'ee par \textit{operations-service}, qui v\'erifie le r\^ole (AGENT ou ADMIN). Si le conteneur n'existe pas encore, il est cr\'e\'e avec le statut RECEIVED~; dans tous les cas, un emplacement libre du parc lui est affect\'e. Le service enregistre un \texttt{Movement(GATE\_IN)} immuable, passe le conteneur au statut IN\_YARD, diffuse un \'ev\'enement SSE \texttt{GATE\_IN} et provoque le rafra\^ichissement automatique des KPIs du dashboard. La branche \og~Existe~?~\fg{} illustre la r\'eutilisation d'un conteneur d\'ej\`a connu (r\'eentr\'ee) ou la cr\'eation d'une nouvelle fiche. Ce flux compl\`ete le diagramme de s\'equence~\ref{fig:seq_gatein} en soulignant les activit\'es m\'etier plut\^ot que les appels inter-composants.
+
+\subsubsection{Flux de pr\'ediction ETA}
+
+Le flux de pr\'ediction ETA illustre le parcours des donn\'ees op\'erationnelles (distance, vitesse, m\'et\'eo, trafic) depuis le widget React jusqu'\`a l'inf\'erence du mod\`ele Random Forest et l'affichage du r\'esultat. Il montre comment une fonctionnalit\'e transverse --- l'aide \`a la d\'ecision maritime --- s'int\`egre dans la cha\^ene microservices sans rompre le mod\`ele de s\'ecurit\'e d\'ej\`a en place (validation JWT en amont, proxy via \textit{operations-service}).
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/diagrams/activity-eta-prediction.png}{%
+  \includegraphics[width=0.58\textwidth]{rapport/diagrams/activity-eta-prediction.png}%
+}{%
+    \fbox{\parbox{0.92\textwidth}{\centering\small\vspace{1.2em}
+      Fichier \texttt{rapport/diagrams/activity-eta-prediction.png} manquant.\vspace{1.2em}}}
+}
+\caption{Diagramme d'activit\'e --- Flux de pr\'ediction ETA}
+\label{fig:act_eta}
+\end{figure}
+
+\vspace{0.4em}
+\noindent Lecture du diagramme d'activit\'e (ETA) : Ce diagramme r\'esume le flux de pr\'ediction de l'heure d'arriv\'ee estim\'ee (ETA) du point de vue m\'etier. L'agent ou l'administrateur saisit les param\`etres op\'erationnels (distance, vitesse, m\'et\'eo, trafic) dans le \textit{widget ETA} du tableau de bord React. La requ\^ete est authentifi\'ee par l'\textit{API Gateway}, relay\'ee par \textit{operations-service} vers le micro-service \textit{ai-eta-service} (FastAPI). Le mod\`ele \textit{Random Forest} (scikit-learn) produit l'ETA en heures et un indice de confiance~; le r\'esultat remonte la cha\^ine jusqu'au widget, qui l'affiche sans rechargement de page. L'absence de branche conditionnelle refl\`ete un sc\'enario nominal~: en cas d'indisponibilit\'e du service IA, l'interface affiche un message de d\'egradation gracieuse plut\^ot qu'une erreur bloquante. Ce flux compl\`ete le diagramme de s\'equence~\ref{fig:seq_eta} en mettant l'accent sur les activit\'es successives plut\^ot que sur les interactions d\'etaill\'ees entre composants.
+
+\subsection{Diagramme de classes et mod\`ele relationnel}
+
+La structure statique du domaine est formalis\'ee par un diagramme de classes, une machine \`a \'etats du conteneur et les sch\'emas relationnels MySQL. Ces vues compl\'etent les diagrammes dynamiques en pr\'ecisant quelles entit\'es sont persist\'ees, comment elles sont reli\'ees et quelles r\`egles de coh\'erence s'appliquent au cycle de vie des conteneurs. Elles ont directement guid\'e l'impl\'ementation des entit\'es JPA dans \textit{operations-service} et \textit{planning-service}.
+
+\input{rapport/fragments/conception-classes-body}
+
+\section{CONCLUSION}
+
+La mod\'elisation UML men\'ee dans ce chapitre fournit une vision coh\'erente et exploitable du domaine terminal PortFlow. Les cas d'utilisation par r\^ole (ADMIN, AGENT, CLIENT) clarifient les responsabilit\'es de chaque acteur et mat\'erialisent les exigences fonctionnelles identifi\'es au chapitre pr\'ec\'edent. Les diagrammes de s\'equence et d'activit\'e explicitent, quant \`a eux, les flux critiques du syst\`eme --- authentification JWT, op\'eration Gate-In avec notification SSE, pr\'ediction ETA --- en pr\'ecisant l'ordre des interactions entre l'interface, la passerelle, les microservices et les bases de donn\'ees.
+
+La vue structurelle compl\`ete cette d\'emarche~: le diagramme de classes et la machine \`a \'etats du conteneur formalisent les invariants m\'etier (transitions autoris\'ees, tra\c{c}abilit\'e par mouvements immuables), tandis que les sch\'emas relationnels des bases \texttt{port\_logistics\_operations} et \texttt{port\_logistics\_planning} ancrent le mod\`ele dans une persistance conforme au principe \textit{database per service}. Cette base conceptuelle a servi de r\'ef\'erence tout au long du d\'eveloppement et facilite la tra\c{c}abilit\'e entre besoins, conception et code source.
+
+En ouvrant sur le chapitre~\ref{ch:technique}, ce travail de mod\'elisation constitue le socle \`a partir duquel les choix technologiques, l'architecture microservices, la s\'ecurit\'e et le module IA ont \'et\'e impl\'ement\'es de mani\`ere align\'ee avec le domaine m\'etier du terminal.

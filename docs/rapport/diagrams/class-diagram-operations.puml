@@ -1,9 +1,9 @@
-@startuml
-skinparam classAttributeIconSize 0
-skinparam classFontStyle Bold
-skinparam ArrowColor #2962FF
-skinparam ClassBorderColor #2962FF
-skinparam ClassBackgroundColor #E3F2FD
+@startuml class-diagram-operations
+' Diagramme de classes UML — Domaine opérations (PortFlow)
+
+!include portflow-theme.puml
+
+title Diagramme de classes — Domaine opérations
 
 class Container {
   - id : Long

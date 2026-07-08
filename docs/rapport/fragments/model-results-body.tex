@@ -1,0 +1,59 @@
+
+\subsection{R\'esultats du mod\`ele de pr\'ediction ETA}
+
+Cette section pr\'esente les r\'esultats quantitatifs du mod\`ele \textit{Random Forest} int\'egr\'e au micro-service \texttt{ai-eta-service}, apr\`es entra\^inement sur le jeu synth\'etique de 1~500 lignes (split 80/20). L'architecture du pipeline (pr\'e-traitement, for\^et de 300 arbres, agr\'egation) est d\'ecrite au chapitre~\ref{ch:technique} (figure~\ref{fig:rf_architecture}). Les figures ci-dessous ont \'et\'e g\'en\'er\'ees automatiquement par le script \texttt{scripts/plot\_model\_results.py} \`a partir du mod\`ele s\'erialis\'e (\texttt{model/eta\_model.pkl}) et du fichier \texttt{data/eta\_dataset.csv}.
+
+\subsubsection{Qualit\'e predictive sur le jeu de test}
+
+La figure~\ref{fig:eta_pred_vs_actual} compare les ETA pr\'edites aux valeurs de r\'ef\'erence sur l'\'echantillon de test (300 lignes). La proximit\'e des points avec la diagonale \og~pr\'ediction parfaite~\fg{} confirme la bonne ad\'equation du mod\`ele sur donn\'ees synth\'etiques.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{rapport/images/model/eta-predicted-vs-actual.png}
+\caption{Pr\'ediction vs r\'ealit\'e --- Random Forest (jeu de test)}
+\label{fig:eta_pred_vs_actual}
+\end{figure}
+
+\subsubsection{Comparaison avec des baselines}
+
+La figure~\ref{fig:eta_model_compare} reproduit la comparaison entre la r\`egle physique d\'eterministe ($d/v$ avec facteurs m\'et\'eo/trafic), la r\'egression lin\'eaire, un arbre unique et la for\^et al\'eatoire retenue. Le Random Forest minimise l'erreur absolue moyenne (MAE), ce qui justifie son d\'eploiement dans la plateforme.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{rapport/images/model/eta-model-comparison.png}
+\caption{Comparaison des mod\`eles --- MAE sur le jeu de test}
+\label{fig:eta_model_compare}
+\end{figure}
+
+\subsubsection{Importance des variables}
+
+La figure~\ref{fig:eta_feature_importance} illustre la contribution relative des entr\'ees du mod\`ele. La distance et la vitesse dominent logiquement la pr\'ediction, tandis que les variables cat\'egorielles m\'et\'eo et trafic modulent l'ETA dans les sc\'enarios d\'egrad\'es.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{rapport/images/model/eta-feature-importance.png}
+\caption{Importance des variables --- Random Forest}
+\label{fig:eta_feature_importance}
+\end{figure}
+
+\subsubsection{R\'esultat int\'egr\'e dans l'interface}
+
+Au-del\`a des m\'etriques offline, le mod\`ele est consomm\'e depuis le tableau de bord React via le widget ETA. La figure~\ref{fig:eta_widget_ui} montre une pr\'ediction op\'erationnelle (distance, vitesse, m\'et\'eo, trafic) avec l'ETA en heures et le score de confiance renvoy\'e par l'API.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{rapport/images/screenshots/admin-eta-widget.png}
+\caption{Widget ETA --- pr\'ediction affich\'ee dans le tableau de bord}
+\label{fig:eta_widget_ui}
+\end{figure}
+
+Au moment de la planification d'une escale, le r\'esultat du mod\`ele est \'egalement persist\'e et visible dans le module navires (source \texttt{SCHEDULE\_TRIGGER}). La figure~\ref{fig:eta_schedule_sync} illustre la synchronisation ETA et le score de confiance associ\'e.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{rapport/images/screenshots/admin-eta-schedule-sync.png}
+\caption{Synchronisation ETA --- int\'egration dans le planning navires}
+\label{fig:eta_schedule_sync}
+\end{figure}
+
+\noindent Limites. Ces r\'esultats portent sur un jeu synth\'etique contr\^ol\'e (voir section~\ref{sec:choix-dataset-synthetique}, chapitre~\ref{ch:technique})~; ils valident l'int\'egration technique et la capacit\'e d'apprentissage du Random Forest, mais ne remplacent pas une \'evaluation sur historiques AIS r\'eels en production.

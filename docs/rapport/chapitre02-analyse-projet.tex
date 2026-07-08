@@ -1,0 +1,225 @@
+%=============================================================================
+% CHAPITRE 1 — ORGANISME D'ACCUEIL ET ANALYSE DU PROJET
+%=============================================================================
+\RapportChapter[ch:analyse]{Organisme d'accueil et analyse du projet}
+\label{ch:organisme}
+
+\section{INTRODUCTION}
+
+Ce chapitre pr\'esente l'organisme d'accueil du stage, la soci\'et\'e Africa Corner Trading (appellation usuelle Africa Corner), puis analyse le projet sous l'angle fonctionnel et m\'ethodologique. Apr\`es la pr\'esentation de l'entreprise, de son organisation et du cadre du stage, il examine les syst\`emes de gestion terminal, identifie les acteurs et les besoins, d\'ecrit la m\'ethodologie de d\'eveloppement et la planification it\'erative sur quatre mois. Le contexte g\'en\'eral du secteur portuaire, la probl\'ematique et les objectifs ont d\'ej\`a \'et\'e expos\'es dans l'introduction g\'en\'erale.
+
+\section{PR\'ESENTATION G\'EN\'ERALE DE L'ORGANISME}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/images/entreprise/logo_africa_corner.png}{%
+  \includegraphics[height=3cm]{rapport/images/entreprise/logo_africa_corner.png}%
+}{%
+\IfFileExists{logo_africa_corner.png}{%
+  \includegraphics[height=3cm]{logo_africa_corner.png}%
+}{%
+  \begin{tikzpicture}
+    \draw[primaryColor, line width=2pt, rounded corners=6pt]
+      (0,0) rectangle (5,2);
+    \node[font=\bfseries\large, color=primaryColor] at (2.5,1.2)
+      {Africa Corner};
+    \node[font=\small, color=gray] at (2.5,0.5)
+      {Logistique \& Commerce};
+  \end{tikzpicture}
+}}
+\caption{Logo de la soci\'et\'e Africa Corner}
+\label{fig:logo_africa_corner}
+\end{figure}
+
+Africa Corner Trading est une entreprise sp\'ecialis\'ee dans le n\'egoce international et les solutions logistiques. Elle intervient sur l'ensemble de la cha\^ine commerciale et op\'erationnelle li\'ee aux flux de marchandises~: approvisionnement aupr\`es de fournisseurs, coordination des op\'erations d'import et d'export, organisation du transport, gestion des stocks et respect des exigences douani\`eres et r\'eglementaires. Cette double comp\'etence --- commerciale et logistique --- constitue un atout majeur pour appr\'ehender les besoins r\'eels d'un syst\`eme de gestion terminal.
+
+L'activit\'e d'Africa Corner s'inscrit dans un environnement o\`u la fiabilit\'e des d\'elais, la tra\c{c}abilit\'e des op\'erations et la qualit\'e de la relation client sont d\'eterminantes. Les \'equipes commerciales n\'egocient et suivent les commandes, tandis que les \'equipes logistiques assurent l'ex\'ecution physique et documentaire des flux. Cette articulation entre vente, achat et ex\'ecution op\'erationnelle explique l'int\'er\^et port\'e par l'entreprise \`a la digitalisation des processus de suivi, notamment pour les op\'erations li\'ees aux conteneurs et aux escales.
+
+Au-del\`a de son c{\oe}ur m\'etier, Africa Corner vise \`a renforcer sa comp\'etitivit\'e par une meilleure visibilit\'e sur les op\'erations en cours et par des outils capables de produire des indicateurs fiables \`a destination des clients et des partenaires. C'est dans cette perspective que le projet PortFlow a \'et\'e envisag\'e comme une r\'eponse structurante, en compl\'ement des outils bureautiques historiquement utilis\'es pour le suivi des flux.
+
+\begin{table}[H]
+\centering
+\caption{Fiche d'identit\'e de l'organisme d'accueil}
+\label{tab:organisme}
+\begin{tabular}{ll}
+\toprule
+Raison sociale       & Africa Corner Trading \\
+Appellation usuelle  & Africa Corner \\
+Secteur d'activit\'e    & N\'egoce, import-export, logistique \\
+Domaines couverts    & Commerce international, transport, stocks, douane \\
+Encadrant entreprise & M. Abderrahim Bellamjid \\
+Type de projet       & Projet de fin d'\'etudes (PFE) \\
+Dur\'ee du stage     & 4 mois (2025--2026) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{ORGANISATION INTERNE}
+
+La gouvernance d'Africa Corner repose sur une structure hi\'erarchique claire, organis\'ee autour d'un directeur g\'en\'eral assist\'e d'un assistant de direction. Cette organisation permet de piloter les activit\'es selon des p\^oles fonctionnels distincts, tout en maintenant une coordination centrale sur les objectifs strat\'egiques et op\'erationnels de l'entreprise. La figure~\ref{fig:organigramme} pr\'esente la structure organisationnelle retenue par Africa Corner Trading.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/images/entreprise/organigramme_africa_corner.png}{%
+  \includegraphics[width=0.92\textwidth]{rapport/images/entreprise/organigramme_africa_corner.png}%
+}{%
+\IfFileExists{organigramme_africa_corner.png}{%
+  \includegraphics[width=0.92\textwidth]{organigramme_africa_corner.png}%
+}{%
+\fbox{\parbox{0.92\textwidth}{\centering\vspace{2.5cm}
+Organigramme -- Africa Corner Trading\\[0.3cm]
+\textit{[Ins\'erer ici l'organigramme de la soci\'et\'e]}\\[0.2cm]
+\texttt{rapport/images/entreprise/organigramme\_africa\_corner.png}
+\vspace{2.5cm}}}}%
+}
+\caption{Organigramme de la soci\'et\'e Africa Corner Trading}
+\label{fig:organigramme}
+\end{figure}
+
+La Direction commerciale regroupe les services d'achats \`a l'import, de ventes \`a l'export et de gestion des relations fournisseurs et clients. Elle constitue l'interface entre l'entreprise et son environnement commercial~: n\'egociation des contrats, suivi des commandes, coordination avec les partenaires \`a l'international. La qualit\'e des informations \'echang\'ees au sein de cette direction conditionne directement la planification des op\'erations logistiques en aval.
+
+La Direction financi\`ere assure le pilotage \'economique de l'entreprise \`a travers la comptabilit\'e, le contr\^ole de gestion et la tr\'esorerie. Elle garantit le suivi des engagements financiers li\'es aux op\'erations d'import-export et fournit les indicateurs n\'ecessaires \`a la prise de d\'ecision. Dans un contexte de flux internationaux, la rigueur financi\`ere et la tra\c{c}abilit\'e des co\^uts constituent un compl\'ement indispensable \`a l'efficacit\'e op\'erationnelle.
+
+La Direction logistique et op\'erations occupe une place centrale dans l'organisation d'Africa Corner. Elle coordonne les activit\'es d'import et d'export, le transport, la gestion des stocks ainsi que les proc\'edures de douane et de conformit\'e r\'eglementaire. C'est au sein de ce p\^ole que se concentrent les enjeux de coordination des flux, de suivi des marchandises et de respect des d\'elais --- pr\'ecis\'ement ceux que la plateforme PortFlow vise \`a soutenir par des outils num\'eriques structur\'es.
+
+La Direction des ressources humaines prend en charge le recrutement et l'int\'egration des collaborateurs, la formation et le d\'eveloppement des comp\'etences, ainsi que l'administration du personnel. Elle contribue \`a la mont\'ee en comp\'etence des \'equipes confront\'ees aux \'evolutions technologiques et r\'eglementaires du secteur logistique.
+
+La Direction marketing et d\'eveloppement regroupe les services d'\'etudes, de marketing et de communication, ainsi que le d\'eveloppement commercial. Elle analyse les opportunit\'es de march\'e et accompagne la croissance de l'entreprise, en coh\'erence avec les capacit\'es op\'erationnelles r\'eelles du p\^ole logistique.
+
+Enfin, les \'equipes op\'erationnelles et de support interviennent de mani\`ere transversale pour l'ex\'ecution quotidienne des activit\'es. Elles assurent la continuit\'e des op\'erations sur le terrain et constituent le relais entre les directions fonctionnelles et la r\'ealit\'e des flux trait\'es par l'entreprise.
+
+\section{CADRE DU STAGE ET LIEN AVEC PORTFLOW}
+
+Le stage de projet de fin d'\'etudes a \'et\'e r\'ealis\'e au sein d'Africa Corner sous l'encadrement de M.~Abderrahim Bellamjid. Les \'echanges r\'eguliers avec l'encadrant entreprise ont permis d'identifier les processus existants, les irritants op\'erationnels et les priorit\'es m\'etier \`a adresser en priorit\'e. L'observation du fonctionnement de la Direction logistique et op\'erations a \'et\'e d\'eterminante pour traduire des besoins concrets en exigences fonctionnelles~: suivi des escales, tra\c{c}abilit\'e des conteneurs, visibilit\'e pour les clients et production de rapports d'activit\'e.
+
+Le d\'eveloppement de PortFlow s'inscrit dans la strat\'egie de digitalisation d'Africa Corner. L'objectif n'est pas de remplacer l'ensemble des syst\`emes de l'entreprise, mais de proposer une plateforme d\'edi\'ee \`a la gestion terminal, capable de centraliser les informations op\'erationnelles, de r\'eduire la d\'ependance aux outils dispers\'es et d'offrir une interface adapt\'ee aux diff\'erents profils d'utilisateurs (administrateurs, agents terrain, clients). Les contraintes formul\'ees par l'encadrant --- gestion des escales, suivi des marchandises clients, reporting --- ont directement orient\'e le p\'erim\`etre fonctionnel retenu pour la plateforme, sans pr\'ejuger des \'evolutions futures possibles au sein des autres directions.
+
+Par ailleurs, l'accueil au sein d'une structure organis\'ee en directions fonctionnelles a favoris\'e une approche par domaines m\'etier lors de la conception technique de PortFlow. La s\'eparation des responsabilit\'es observ\'ee dans l'organigramme trouve un \'echo dans l'architecture microservices retenue~: chaque service logiciel couvre un contexte m\'etier identifiable (authentification, op\'erations, planification, analytique, pr\'ediction IA), ce qui facilite la maintenance et l'\'evolution ind\'ependante des composants.
+
+\section{SYST\`EMES DE GESTION TERMINAL}
+
+\input{rapport/fragments/etat-de-l-art-body}
+
+\section{RECUEIL DE BESOINS}
+
+\input{rapport/fragments/besoins-recueil-body}
+
+\section{CHOIX DE LA M\'ETHODOLOGIE DE D\'EVELOPPEMENT}
+
+\subsection{La m\'ethode it\'erative et incr\'ementale}
+
+Le projet a \'et\'e men\'e sur quatre mois (2025--2026) par l'\'equipe projet (bin\^ome), selon une approche it\'erative et incr\'ementale~: chaque cycle produit un \emph{incr\'ement} logiciel testable, puis int\`egre les retours des encadrants avant de passer au suivant.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{rapport/images/iteratif-incremental.png}{%
+  \includegraphics[width=\textwidth]{rapport/images/iteratif-incremental.png}%
+}{%
+  \fbox{\parbox{0.92\textwidth}{\centering\vspace{2cm}
+  Diagramme m\'ethode it\'erative et incr\'ementale\\[0.3cm]
+  \texttt{rapport/images/iteratif-incremental.png}
+  \vspace{2cm}}}%
+}
+\caption{Processus it\'eratif du projet~: chaque it\'eration r\'eutilise le cycle des phases~; le d\'ecoupage en trois livraisons regroupe les mois~3--4 (voir aussi le tableau~\ref{tab:plan_incremental}).}
+\label{fig:methode-iteratif-incremental}
+\end{figure}
+
+\subsection{Principes retenus}
+
+\begin{itemize}
+    \item It\'eratif~: r\'ep\'etition de cycles courts (conception $\to$ impl\'ementation $\to$ test $\to$ correction).
+    \item Incr\'emental~: livraison progressive de briques autonomes (infrastructure, authentification, op\'erations, planification, analytics, IA, tableau de bord).
+    \item Validation continue~: d\'emonstrations locales via Docker Compose, tests manuels (Postman) et tests automatis\'es (Playwright).
+    \item Tra\c{c}abilit\'e documentaire~: le pr\'esent rapport refl\`ete l'\'evolution r\'eelle du code.
+\end{itemize}
+
+\subsection{Outils et pratiques de collaboration}
+
+\begin{itemize}
+    \item Gestion de version~: Git et d\'ep\^ot GitHub pour l'historique du code et les revues entre co\'equipiers.
+    \item Backend~: Maven multi-modules (Java~17, Spring Boot), bases MySQL s\'epar\'ees par contexte m\'etier.
+    \item Frontend~: React/Vite, consommation des API via la passerelle (\texttt{/api/...}).
+    \item D\'eploiement local~: Docker Compose (MySQL, Eureka, gateway, microservices, \texttt{ai-eta-service}).
+    \item Encadrement~: points r\'eguliers avec l'encadrante acad\'emique et l'encadrant entreprise.
+\end{itemize}
+
+\section{PLANIFICATION DU PROJET}
+
+\subsection{Planification par incr\'ements (4 mois)}
+
+Le tableau~\ref{tab:plan_incremental} synth\'etise la d\'ecoupe retenue sur quatre mois.
+
+\begin{table}[H]
+\centering
+\caption{Plan it\'eratif et incr\'emental du projet (2025--2026)}
+\label{tab:plan_incremental}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{6.8cm}@{}}
+
+\toprule
+
+P\'eriode & Incr\'ement / livrable & Activit\'es principales \\
+
+\midrule
+
+Mois 1 & Analyse et socle technique & Cadrage des besoins, \'etat de l'art, Docker, MySQL, Eureka, API Gateway, \texttt{auth-service} et JWT. \\
+
+Mois 2 & C{\oe}ur op\'erationnel & \texttt{operations-service} (cycle de vie, mouvements, parc, SSE), mod\`ele de domaine et invariants. \\
+
+Mois 3 & Services \'etendus et UI & \texttt{planning-service}, \texttt{analytics-service}, tableau de bord React, KPIs. \\
+
+Mois 4 & Portail, IA et qualit\'e & \texttt{ai-eta-service}, portail \texttt{CLIENT}, RBAC, tests E2E, rapport. \\
+
+\bottomrule
+
+\end{tabular}
+
+\end{table}
+
+
+
+\subsection{Diagramme de Gantt}
+
+
+
+La figure~\ref{fig:gantt} repr\'esente la planification temporelle du projet sur quatre mois (16 semaines), avec les jalons principaux par incr\'ement.
+
+
+
+\begin{figure}[H]
+
+\centering
+
+\IfFileExists{rapport/images/gantt-port-logistics.png}{%
+
+  \includegraphics[width=\textwidth]{rapport/images/gantt-port-logistics.png}%
+
+}{%
+
+  \fbox{\parbox{0.92\textwidth}{\centering\vspace{2cm}
+
+  Diagramme de Gantt --- PortFlow\\[0.3cm]
+
+  \texttt{rapport/images/gantt-port-logistics.png}
+
+  \vspace{2cm}}}%
+
+}
+
+\caption{Planification du projet --- PortFlow (4 mois, 16 semaines)}
+
+\label{fig:gantt}
+
+\end{figure}
+
+
+
+\section{CONCLUSION}
+
+Ce premier chapitre a permis de situer le projet PortFlow dans son contexte organisationnel et analytique. La pr\'esentation d'Africa Corner Trading --- activit\'e, fiche d'identit\'e, organigramme et cadre du stage --- montre comment les besoins m\'etiers ont \'emerg\'e d'une r\'ealit\'e op\'erationnelle concr\`ete, et non d'une simple sp\'ecification th\'eorique. La Direction logistique et op\'erations appara\^it comme le p\^ole le plus directement concern\'e par la digitalisation des flux, tandis que les \'echanges avec M.~Abderrahim Bellamjid ont orient\'e le p\'erim\`etre fonctionnel vers le suivi des conteneurs, la visibilit\'e client et le reporting d'activit\'e.
+
+Sur le plan fonctionnel, l'\'etude des syst\`emes de gestion terminal a confirm\'e les limites des solutions commerciales pour un terminal de taille interm\'ediaire et justifi\'e une approche microservices modulaire, compl\'et\'ee par un module d'intelligence artificielle pour la pr\'ediction de l'ETA. Le recueil des besoins a formalis\'e huit exigences fonctionnelles et un ensemble d'exigences non-fonctionnelles (s\'ecurit\'e, temps r\'eel, scalabilit\'e, tra\c{c}abilit\'e) qui structurent l'ensemble du d\'eveloppement. La matrice des acteurs ADMIN, AGENT et CLIENT traduit le principe de moindre privil\`ege retenu pour le portail multi-r\^oles.
+
+La m\'ethodologie it\'erative et incr\'ementale adopt\'ee sur quatre mois a permis de livrer progressivement un socle technique, un c{\oe}ur op\'erationnel, des services \'etendus et, enfin, le portail client ainsi que le module IA. Le plan par incr\'ements et le diagramme de Gantt ont servi de fil conducteur pour limiter les risques d'int\'egration tardive et pour valider r\'eguli\`erement les choix aupr\`es des encadrants. En synth\`ese, ce chapitre \'etablit le cadre dans lequel la mod\'elisation UML du chapitre~\ref{ch:modelisation} a \'et\'e conduite.
+

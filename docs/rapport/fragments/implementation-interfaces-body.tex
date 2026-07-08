@@ -1,0 +1,158 @@
+\subsection{Interfaces graphiques}
+\label{sec:interfaces-graphiques}
+
+L'interface utilisateur de PortFlow est impl\'ement\'ee sous la forme d'une application React (\texttt{port-logistics-dashboard}), servie par Vite et styl\'ee avec Material~UI. Elle consomme l'ensemble des API expos\'ees par la passerelle (\texttt{/api/...}) et adapte dynamiquement la navigation selon le r\^ole port\'e par le jeton JWT (\texttt{ADMIN}, \texttt{AGENT}, \texttt{CLIENT}). Cette organisation mat\'erialise le mod\`ele multi-r\^oles d\'efini au chapitre~\ref{ch:modelisation} et les exigences de portail isol\'e formul\'ees lors de l'analyse du projet.
+
+L'ergonomie repose sur une barre lat\'erale persistante, un th\`eme clair/sombre commutables et une internationalisation compl\`ete (fran\c{c}ais, anglais, arabe avec support RTL via i18next). Les tableaux de bord int\`egrent des graphiques Recharts et un flux Server-Sent Events (SSE) qui met \`a jour les indicateurs sans rechargement de page apr\`es chaque op\'eration terrain. Les captures ci-dessous illustrent les \'ecrans principaux d\'eploy\'es en d\'eveloppement local (stack Docker Compose + Vite). Les fichiers PNG sont stock\'es dans \texttt{rapport/images/screenshots/} (voir tableau~\ref{tab:screenshots-index}).
+
+\begin{table}[H]
+\centering
+\caption{Index des captures d'\'ecran --- chapitre~\ref{ch:mise-en-oeuvre} (section~\ref{sec:interfaces-graphiques})}
+\label{tab:screenshots-index}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{4.5cm} p{1.8cm} p{4cm} p{2.5cm}}
+\toprule
+Fichier PNG & R\^ole & Route dashboard & Section rapport \\
+\midrule
+\texttt{admin-dashboard.png} & ADMIN & \texttt{/} & Administrateur \\
+\texttt{admin-operations.png} & ADMIN & \texttt{/operations} & Administrateur \\
+\texttt{admin-containers.png} & ADMIN & \texttt{/containers} & Administrateur \\
+\texttt{admin-vessel-schedule.png} & ADMIN & \texttt{/vessels} & Administrateur \\
+\texttt{admin-vessel-management.png} & ADMIN & \texttt{/vessel-management} & Administrateur \\
+\texttt{admin-yard.png} & ADMIN & \texttt{/yard} & Administrateur \\
+\texttt{admin-movements.png} & ADMIN & \texttt{/movements} & Administrateur \\
+\texttt{admin-clients.png} & ADMIN & \texttt{/clients} & Administrateur \\
+\texttt{admin-reports.png} & ADMIN & \texttt{/reports} & Administrateur \\
+\texttt{admin-operations-queue.png} & ADMIN & \texttt{/agent-queue} & Administrateur \\
+\texttt{admin-governance.png} & ADMIN & \texttt{/admin-governance} & Administrateur \\
+\texttt{admin-user-management.png} & ADMIN & \texttt{/user-management} & Administrateur \\
+\texttt{admin-operations.png} & AGENT & \texttt{/operations} & Agent (m\^eme UI) \\
+\texttt{admin-operations-queue.png} & AGENT & \texttt{/agent-queue} & Agent (m\^eme UI) \\
+\texttt{client-yard.png} & CLIENT & \texttt{/yard} & Client \\
+\texttt{client-container-detail.png} & CLIENT & \texttt{/client-container-detail} & Client \\
+\texttt{client-requests.png} & CLIENT & \texttt{/client-requests} & Client \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interface administrateur}
+
+L'administrateur dispose de l'ensemble des modules op\'erationnels et des \'ecrans de gouvernance r\'eserv\'es au r\^ole \texttt{ADMIN}. Il combine les fonctions de supervision globale (KPIs, rapports, gouvernance) et d'intervention directe sur les flux terrain, au m\^eme titre que l'agent. Les \'ecrans sont regroup\'es ci-dessous par domaine fonctionnel~; chaque capture est pr\'ec\'ed\'ee d'une br\`eve introduction et suivie d'une description d\'etaill\'ee de son contenu et de son r\^ole dans le syst\`eme.
+
+\subsubsection{Tableau de bord et pilotage}
+
+Le tableau de bord constitue le point d'entr\'ee de l'administrateur. Il agr\`ege en un seul \'ecran les indicateurs de sant\'e du terminal, les graphiques d'activit\'e et le flux temps r\'eel des op\'erations, afin de r\'epondre au besoin de visibilit\'e consolid\'ee identifi\'e chez Africa Corner.
+
+\captureEcran{admin-dashboard.png}{Tableau de bord}{Admin}{fig:ui-admin-dashboard}{%
+Vue synth\'etique du terminal~: cartes KPI (conteneurs en parc, mouvements du jour, navires \`a quai), graphiques de d\'ebit TEU et de chargement navires, recherche rapide de conteneur, tableau des escales, flux d'activit\'e en direct (SSE) et widget de pr\'ediction ETA via le microservice \texttt{ai-eta-service}.%
+}
+\noindent Description~: L'\'ecran d'accueil (\texttt{/}) centralise les informations n\'ecessaires au pilotage quotidien. Les cartes KPI sont aliment\'ees par \texttt{analytics-service}~; le panneau d'activit\'e \'ecoute le flux SSE \texttt{OperationsEventContext} et se met \`a jour d\`es qu'un agent ex\'ecute un gate-in, un d\'eplacement ou une affectation. Le widget ETA permet de tester la pr\'ediction sans quitter le dashboard. Cet \'ecran illustre la convergence entre op\'erations, analytique et intelligence artificielle dans une m\^eme interface.
+
+\captureEcran{admin-reports.png}{Rapports}{Admin}{fig:ui-admin-reports}{%
+Indicateurs agr\'eg\'es et visualisations (tableaux, graphiques Recharts) pour le pilotage d'activit\'e. Permet d'exporter ou de documenter l'activit\'e du terminal sur une p\'eriode donn\'ee.%
+}
+\noindent Description~: La page Rapports (\texttt{/reports}) compl\`ete le tableau de bord par des vues analytiques plus d\'etaill\'ees. Les graphiques Recharts visualisent les tendances de flux (entr\'ees/sorties, occupation du parc, activit\'e navires). Cet \'ecran r\'epond au besoin de reporting exprim\'e par l'encadrant entreprise et s'appuie sur les agr\'egations calcul\'ees c\^ot\'e \texttt{analytics-service}.
+
+\subsubsection{Op\'erations terrain et file d'attente}
+
+Les \'ecrans op\'erationnels mat\'erialisent les cas d'utilisation AGENT/ADMIN li\'es aux flux physiques du terminal. Ils appellent \texttt{operations-service} via la passerelle et respectent les invariants de la machine \`a \'etats du conteneur.
+
+\captureEcran{admin-operations.png}{Op\'erations}{Admin}{fig:ui-admin-operations}{%
+\'Ecran d'ex\'ecution des flux m\'etier~: quatre panneaux \emph{Gate In}, \emph{Gate Out}, \emph{Assign to vessel} et \emph{Move container}. Les formulaires appellent l'API \texttt{operations-service} via la passerelle~; les erreurs m\'etier (emplacement occup\'e, statut incompatible) sont renvoy\'ees \`a l'interface.%
+}
+\noindent Description~: L'\'ecran Op\'erations (\texttt{/operations}) est le c{\oe}ur fonctionnel de PortFlow pour le staff terrain. Chaque formulaire correspond \`a un type de mouvement enregistr\'e de mani\`ere immuable. Les messages d'erreur m\'etier (statut incompatible, slot occup\'e) sont affich\'es directement dans l'interface, ce qui guide l'agent sans consultation de logs techniques.
+
+\captureEcran{admin-operations-queue.png}{File des op\'erations}{Admin}{fig:ui-admin-operations-queue}{%
+File d'attente des t\^aches et exceptions \`a traiter par l'\'equipe terrain (demandes client en attente, incidents de mouvement). Centralise le travail des agents sur les flux non termin\'es.%
+}
+\noindent Description~: La file d'op\'erations (\texttt{/agent-queue}) regroupe les demandes clients en attente de traitement et les exceptions op\'erationnelles. Elle constitue le lien entre le portail client et l'ex\'ecution terrain~: une demande \texttt{PICKUP} soumise par un client appara\^it ici jusqu'\`a validation par un agent.
+
+\subsubsection{Parc, conteneurs et tra\c{c}abilit\'e}
+
+Ces \'ecrans offrent une vision d\'etaill\'ee du parc \`a conteneurs, du r\'ef\'erentiel conteneurs et de l'historique des mouvements, en coh\'erence avec l'exigence de tra\c{c}abilit\'e int\'egrale du projet.
+
+\captureEcran{admin-yard.png}{Visualisation du parc (emplacements)}{Admin}{fig:ui-admin-yard}{%
+Repr\'esentation graphique du parc \`a conteneurs~: zones, slots et \'etat occup\'e/libre. Les filtres par zone et par statut facilitent l'affectation d'un emplacement lors d'un \emph{gate-in} ou d'un d\'eplacement.%
+}
+\noindent Description~: La visualisation du parc (\texttt{/yard}) repr\'esente les emplacements (\texttt{location\_slot}) sous forme de grille ou de liste filtrable par zone. L'\'etat occup\'e/libre est mis \`a jour en temps r\'eel apr\`es chaque op\'eration. Cet \'ecran facilite le choix d'un slot lors d'un gate-in ou d'un relocate.
+
+\captureEcran{admin-containers.png}{Gestion des conteneurs}{Admin}{fig:ui-admin-containers}{%
+Liste pagin\'ee et filtrable des conteneurs (num\'ero ISO, taille 20/40, type, statut \texttt{IN\_YARD}/\texttt{GATED\_OUT}, client associ\'e). Permet la consultation du cycle de vie et les actions de suivi sans quitter l'interface Material~UI.%
+}
+\noindent Description~: La liste des conteneurs (\texttt{/containers}) permet la recherche par num\'ero ISO, le filtrage par statut ou par client, et l'acc\`es au d\'etail du cycle de vie. Elle constitue le r\'ef\'erentiel op\'erationnel consult\'e quotidiennement par les agents et les administrateurs.
+
+\captureEcran{admin-movements.png}{Historique des mouvements}{Admin}{fig:ui-admin-movements}{%
+Journal audit\'e des mouvements (\texttt{GATE\_IN}, \texttt{GATE\_OUT}, \texttt{RELOCATE}, \texttt{LOAD}) avec horodatages, emplacements source/destination et navire \'eventuel. Utile pour le contr\^ole et la tra\c{c}abilit\'e op\'erationnelle.%
+}
+\noindent Description~: L'historique des mouvements (\texttt{/movements}) mat\'erialise la tra\c{c}abilit\'e exig\'ee par le cahier des charges~: chaque ligne correspond \`a une action physique enregistr\'ee de mani\`ere immuable, avec horodatage, type de mouvement et contexte (emplacements, navire). Cet \'ecran est essentiel pour le contr\^ole et l'audit op\'erationnel.
+
+\subsubsection{Navires et planification}
+
+Les \'ecrans navires relient les op\'erations \`a quai \`a la planification des escales et au service \texttt{planning-service}.
+
+\captureEcran{admin-vessel-schedule.png}{Plan des navires}{Admin}{fig:ui-admin-vessel-schedule}{%
+Planning des escales~: navire, quai, fen\^etres ETA/ETD, statut d'escale et chargements pr\'evus. Sert \`a coordonner les op\'erations \`a quai et \`a alimenter les graphiques du tableau de bord (\texttt{planning-service}).%
+}
+\noindent Description~: Le plan des navires (\texttt{/vessels}) affiche les escales planifi\'ees avec leurs fen\^etres temporelles et la charge TEU pr\'evue. Il permet de coordonner les op\'erations de chargement/d\'echargement et d'int\'egrer les pr\'edictions ETA issues du module IA.
+
+\captureEcran{admin-vessel-management.png}{Gestion des navires}{Admin}{fig:ui-admin-vessel-management}{%
+R\'ef\'erentiel des fiches navires (identifiant, nom, capacit\'e TEU, informations d'armement). Les donn\'ees alimentent le planificateur d'escales et les op\'erations de chargement/d\'echargement.%
+}
+\noindent Description~: La gestion des navires (\texttt{/vessel-management}) maintient le r\'ef\'erentiel des fiches navires (IMO, capacit\'e TEU, statut). Ces donn\'ees sont partag\'ees entre \texttt{operations-service} (affectations) et \texttt{planning-service} (escales).
+
+\subsubsection{R\'ef\'erentiels et gouvernance}
+
+Les \'ecrans suivants sont r\'eserv\'es au r\^ole \texttt{ADMIN} et couvrent la gestion des clients, des utilisateurs et des param\`etres sensibles de la plateforme.
+
+\captureEcran{admin-clients.png}{Gestion des clients}{Admin}{fig:ui-admin-clients}{%
+Gestion du r\'ef\'erentiel clients op\'erationnels (raison sociale, contacts, statut). Chaque client est reli\'e aux conteneurs et, c\^ot\'e authentification, au champ \texttt{operationsClientId} des comptes portail \texttt{CLIENT}.%
+}
+\noindent Description~: Le r\'ef\'erentiel clients (\texttt{/clients}) alimente \`a la fois les op\'erations (propri\'etaire des conteneurs) et l'authentification (liaison compte utilisateur--profil client). Toute cr\'eation de compte \texttt{CLIENT} doit \^etre associ\'ee \`a un client op\'erationnel pour garantir l'isolation des donn\'ees.
+
+\captureEcran{admin-governance.png}{Gouvernance administrative}{Admin}{fig:ui-admin-governance}{%
+\'Ecran r\'eserv\'e au r\^ole \texttt{ADMIN}~: politiques, audit des r\^oles, param\`etres sensibles et supervision de la plateforme. Compl\`ete les fonctions op\'erationnelles par une couche de gouvernance.%
+}
+\noindent Description~: La gouvernance (\texttt{/admin-governance}) regroupe les fonctions de supervision~: politiques op\'erationnelles (seuils d'alerte, dur\'ee maximale de s\'ejour), consultation de l'audit trail des changements de r\^oles et param\`etres sensibles. Seul le r\^ole \texttt{ADMIN} y acc\`ede.
+
+\captureEcran{admin-user-management.png}{Gestion des utilisateurs}{Admin}{fig:ui-admin-user-management}{%
+Cr\'eation et approbation des comptes, attribution des r\^oles (\texttt{ADMIN}, \texttt{AGENT}, \texttt{CLIENT}) et liaison utilisateur--client. S'appuie sur \texttt{auth-service}~; seuls les administrateurs y ont acc\`es.%
+}
+\noindent Description~: La gestion des utilisateurs (\texttt{/user-management}) permet le cycle de vie complet des comptes~: inscription, approbation par un administrateur, attribution du r\^ole et liaison \`a un profil client le cas \'ech\'eant. Cet \'ecran mat\'erialise le contr\^ole d'acc\`es RBAC d\'efini au chapitre~\ref{ch:technique}.
+
+\subsection{Interface agent}
+
+L'interface de l'agent repose sur la m\^eme application React que celle de l'administrateur~: m\^eme barre lat\'erale, m\^eme charte graphique et m\^emes composants Material~UI. Le routage et les appels API sont identiques pour les \'ecrans op\'erationnels partag\'es (tableau de bord, op\'erations, parc, conteneurs, mouvements, rapports). La diff\'erence r\'eside dans le p\'erim\`etre d'acc\`es~: le r\^ole \texttt{AGENT} ne voit pas les entr\'ees de menu \og~Gouvernance admin~\fg{} et \og~Gestion des utilisateurs~\fg{}, qui sont r\'eserv\'ees au r\^ole \texttt{ADMIN}.
+
+L'agent est ainsi positionn\'e comme acteur terrain principal~: il ex\'ecute les op\'erations physiques (gate-in, gate-out, d\'eplacements, affectations navire) et traite la file d'attente des demandes clients, sans pouvoir reconfigurer la plateforme ni administrer les comptes. Cette s\'eparation correspond aux cas d'utilisation AGENT du chapitre~\ref{ch:modelisation} et au principe de moindre privil\`ege. Les captures ci-dessous illustrent les deux \'ecrans les plus utilis\'es au quotidien par ce profil.
+
+\captureEcran{agent-operations.png}{Op\'erations terrain}{Agent}{fig:ui-agent-operations}{%
+\'Ecran principal de l'agent~: quatre panneaux \emph{Gate In}, \emph{Gate Out}, \emph{Assign to vessel} et \emph{Move container}. Le r\^ole \texttt{AGENT} acc\`ede aux m\^emes formulaires op\'erationnels que l'administrateur, sans les fonctions de gouvernance ni de gestion des comptes.%
+}
+\noindent Description~: Pour l'agent, l'\'ecran Op\'erations (\texttt{/operations}) est le point d'ex\'ecution des flux m\'etier. Chaque formulaire appelle \texttt{operations-service} via la passerelle, cr\'ee un mouvement immuable et diffuse un \'ev\'enement SSE vers le tableau de bord. Les erreurs de validation m\'etier (statut incompatible, slot occup\'e) s'affichent directement dans l'interface.
+
+\captureEcran{admin-operations-queue.png}{File des op\'erations}{Agent}{fig:ui-agent-queue}{%
+Vue centr\'ee sur le travail quotidien de l'agent~: demandes clients en attente, exceptions de mouvement et t\^aches \`a traiter. C'est l'\'ecran d'accueil recommand\'e pour le profil \texttt{AGENT} (\texttt{/agent-queue}).%
+}
+\noindent Description~: La file d'op\'erations constitue l'\'ecran d'accueil recommand\'e pour l'agent (\texttt{/agent-queue}). Elle centralise les t\^aches non termin\'ees~: demandes \texttt{PICKUP} ou \texttt{GATE\_OUT} soumises par les clients, conflits de slots, conteneurs en attente de traitement. L'agent y priorise son travail quotidien avant de basculer vers l'\'ecran Op\'erations pour ex\'ecuter les flux.
+
+\subsection{Interface client}
+
+Le portail client constitue la face visible de PortFlow pour les entreprises propri\'etaires de conteneurs. Con\c{c}u comme un espace strictement isol\'e, il n'expose que les donn\'ees rattach\'ees au \texttt{operationsClientId} port\'e par le jeton JWT~: conteneurs, emplacements de parc, demandes et indicateurs personnels. Cette s\'eparation r\'epond au besoin de visibilit\'e client identifi\'e chez Africa Corner, sans compromettre la confidentialit\'e des op\'erations internes du terminal.
+
+Le parcours utilisateur suit une logique simple~: consultation du parc pour localiser ses conteneurs, recherche par num\'ero ISO pour acc\'eder au d\'etail et \`a la timeline des mouvements, d\'epot d'une demande op\'erationnelle (\texttt{PICKUP} ou \texttt{GATE\_OUT}), puis suivi du statut jusqu'\`a traitement par un agent via la file d'op\'erations. L'isolation est garantie \`a deux niveaux~: la passerelle API et le filtrage syst\'ematique c\^ot\'e \texttt{operations-service}. Les trois captures ci-dessous illustrent les \'ecrans centraux de ce parcours.
+
+\captureEcran{client-yard.png}{Visualisation du parc (emplacements)}{Client}{fig:ui-client-yard}{%
+M\^eme composant de visualisation du parc que pour le staff, mais les donn\'ees affich\'ees sont restreintes au p\'erim\`etre du client authentifi\'e (filtrage API via \texttt{operationsClientId} dans le JWT).%
+}
+\noindent Description~: Le client visualise sur \texttt{/yard} uniquement les emplacements occup\'es par ses propres conteneurs. Le composant graphique est partag\'e avec le staff, mais les donn\'ees sont filtr\'ees c\^ot\'e API~: un client ne peut jamais voir les conteneurs d'un autre propri\'etaire, m\^eme en manipulant les requ\^etes HTTP.
+
+\captureEcran{client-container-detail.png}{D\'etail conteneur}{Client}{fig:ui-client-container-detail}{%
+Recherche par num\'ero de conteneur, affichage de la timeline et du contexte op\'erationnel (emplacement, statut, mouvements r\'ecents). Permet de d\'eposer une demande de retrait (\texttt{PICKUP}) directement depuis la fiche.%
+}
+\noindent Description~: La fiche d\'etail (\texttt{/client-container-detail}) permet la recherche par num\'ero ISO et l'affichage de la timeline des mouvements r\'ecents. Le client y consulte le statut courant (\texttt{IN\_YARD}, \texttt{ASSIGNED}, etc.) et peut initier une demande de retrait sans contacter l'agent par un autre canal.
+
+\captureEcran{client-requests.png}{Demandes client}{Client}{fig:ui-client-requests}{%
+Cr\'eation et suivi des demandes op\'erationnelles (\texttt{PICKUP}, \texttt{GATE\_OUT}) avec historique des statuts. Les demandes sont trait\'ees par les agents via la file d'op\'erations c\^ot\'e administration.%
+}
+\noindent Description~: L'\'ecran Demandes (\texttt{/client-requests}) formalise les interactions client--terminal hors consultation passive. Chaque demande cr\'ee une t\^ache dans la file d'op\'erations agent~; le client suit l'\'evolution du statut (en attente, en cours, trait\'ee) jusqu'\`a r\'esolution. Ce m\'ecanisme remplace les \'echanges informels par courriel identifi\'es comme irritant lors du recueil des besoins.

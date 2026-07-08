@@ -1,0 +1,130 @@
+\subsubsection{Pr\'erequis d'authentification}
+
+Avant tout cas d'utilisation m\'etier, l'utilisateur doit obtenir un jeton JWT valide (diagramme de s\'equence~\ref{fig:seq_jwt}). Seuls \texttt{/api/auth/login} et \texttt{/api/auth/register} sont publics~; tous les cas d'utilisation des diagrammes par r\^ole \textit{incluent} \og~S'authentifier~\fg{} (relation \texttt{<<include>>}).
+
+\subsubsection{Cas d'utilisation -- Administrateur ADMIN}
+
+L'administrateur assure la gouvernance globale de la plateforme~: gestion du cycle de vie des comptes utilisateurs, validation des inscriptions, attribution des r\^oles, configuration des politiques op\'erationnelles et consultation des indicateurs consolid\'es. Ce profil correspond aux besoins de supervision identifi\'es aupr\`es de l'encadrant entreprise, qui doit pouvoir contr\^oler qui acc\`ede au syst\`eme et avec quels droits. Le diagramme suivant regroupe les sept cas d'utilisation du module Administration.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.4cm]
+    % Actor
+    \node[draw, rectangle, rounded corners, fill=primaryColor!10, minimum width=1.5cm, minimum height=2.5cm] (admin) at (-5.5,0) {};
+    \node[above] at (-5.5,1.25) {ADMIN};
+    \node[draw, circle, minimum size=0.6cm, fill=white] at (-5.5,0.6) {};
+    \draw (-5.5,0.6) -- (-5.5,-0.3);
+    \draw (-5.8,-0.3) -- (-5.2,-0.3);
+    \draw (-5.5,-0.3) -- (-5.8,-0.9);
+    \draw (-5.5,-0.3) -- (-5.2,-0.9);
+
+    % System boundary (élargi pour inclure S'authentifier)
+    \draw[primaryColor, thick] (-3.8,-5.0) rectangle (7.0,4.5);
+    \node[primaryColor, font=\bfseries] at (0.4,4.2) {Syst\`eme -- Module Administration};
+    \node[align=center, font=\scriptsize, text=portBlue] at (0.4,-4.65)
+      {Pr\'econdition : JWT valide + r\^ole ADMIN};
+
+    % Use cases
+    \node[usecase, fill=secondaryColor] (uc1) at (0.5, 3.5) {G\'erer les utilisateurs};
+    \node[usecase, fill=secondaryColor] (uc2) at (0.5, 2.3) {Approuver les comptes};
+    \node[usecase, fill=secondaryColor] (uc3) at (0.5, 1.1) {Changer les r\^oles};
+    \node[usecase, fill=secondaryColor] (uc4) at (0.5,-0.1) {Voir l'audit des r\^oles};
+    \node[usecase, fill=secondaryColor] (uc5) at (0.5,-1.3) {G\'erer les politiques};
+    \node[usecase, fill=secondaryColor] (uc6) at (0.5,-2.5) {Voir les KPIs globaux};
+    \node[usecase, fill=secondaryColor] (uc7) at (0.5,-3.7) {G\'erer les liens client-user};
+    \node[usecase, fill=secondaryColor, minimum width=2.2cm] (auth) at (6.0, 0)
+      {S'authentifier};
+
+    % Arrows
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6,uc7}
+        \draw[arrow] (-4.7,0) -- (\uc);
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6,uc7}
+        \draw[darrow, color=portBlue!60] (\uc.east) -- (auth.west);
+    \node[font=\tiny, text=portBlue] at ($(auth.west)+(-0.65,0.4)$) {<<include>>};
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation -- R\^ole ADMIN}
+\label{fig:uc_admin}
+\end{figure}
+\noindent Lecture du diagramme (ADMIN) : L'acteur \textit{ADMIN} interagit avec sept cas d'utilisation au sein du module Administration (cadre du syst\`eme), \textbf{apr\`es authentification} (figure~\ref{fig:seq_jwt}). Chaque cas m\'etier \texttt{<<include>>} \og~S'authentifier~\fg{}~: sans JWT valide portant le r\^ole \texttt{ROLE\_ADMIN}, la passerelle rejette la requ\^ete (401). Ses privil\`eges sont \'etendus~: gestion compl\`ete du cycle de vie des comptes utilisateurs (cr\'eation, approbation, modification de r\^ole), acc\`es \`a l'audit trail des changements de r\^oles, contr\^ole des politiques op\'erationnelles du terminal (seuils d'alerte, dur\'ee maximale de s\'ejour), gestion des liaisons entre comptes utilisateurs et profils clients, et visualisation des KPIs globaux. L'ADMIN est le seul acteur autoris\'e \`a acc\'eder aux endpoints \texttt{/admin/*}.
+
+\subsubsection{Cas d'utilisation -- Agent AGENT}
+
+L'agent terminal est l'acteur op\'erationnel principal~: il ex\'ecute au quotidien les op\'erations physiques du parc et du quai (entr\'ees, sorties, d\'eplacements, affectations navire, gestion des exceptions). Son p\'erim\`etre couvre l'ensemble du module Op\'erations et s'appuie sur la machine \`a \'etats du conteneur pour garantir la coh\'erence des transitions. Le diagramme suivant recense les huit cas d'utilisation qui lui sont r\'eserv\'es.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.4cm]
+    \node[draw, rectangle, rounded corners, fill=green!10, minimum width=1.5cm, minimum height=2.5cm] (agent) at (-5.5,0) {};
+    \node[above] at (-5.5,1.25) {AGENT};
+    \node[draw, circle, minimum size=0.6cm, fill=white] at (-5.5,0.6) {};
+    \draw (-5.5,0.6) -- (-5.5,-0.3);
+    \draw (-5.8,-0.3) -- (-5.2,-0.3);
+    \draw (-5.5,-0.3) -- (-5.8,-0.9);
+    \draw (-5.5,-0.3) -- (-5.2,-0.9);
+
+    \draw[primaryColor, thick] (-3.8,-5.7) rectangle (7.0,5.2);
+    \node[primaryColor, font=\bfseries] at (0.4,4.9) {Syst\`eme -- Module Op\'erations};
+    \node[align=center, font=\scriptsize, text=portBlue] at (0.4,-5.35)
+      {Pr\'econdition : JWT valide + r\^ole AGENT ou ADMIN};
+
+    \node[usecase, fill=green!10] (uc1) at (0.5, 4.4) {Gate-In conteneur};
+    \node[usecase, fill=green!10] (uc2) at (0.5, 3.2) {Gate-Out conteneur};
+    \node[usecase, fill=green!10] (uc3) at (0.5, 2.0) {D\'eplacer conteneur};
+    \node[usecase, fill=green!10] (uc4) at (0.5, 0.8) {Affecter conteneur navire};
+    \node[usecase, fill=green!10] (uc5) at (0.5,-0.4) {G\'erer les navires};
+    \node[usecase, fill=green!10] (uc6) at (0.5,-1.6) {G\'erer emplacements parc};
+    \node[usecase, fill=green!10] (uc7) at (0.5,-2.8) {Traiter file d'attente};
+    \node[usecase, fill=green!10] (uc8) at (0.5,-4.0) {R\'esoudre exceptions};
+    \node[usecase, fill=green!10, minimum width=2.2cm] (auth) at (6.0, 0)
+      {S'authentifier};
+
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8}
+        \draw[arrow] (-4.7,0) -- (\uc);
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8}
+        \draw[darrow, color=portBlue!60] (\uc.east) -- (auth.west);
+    \node[font=\tiny, text=portBlue] at ($(auth.west)+(-0.65,0.4)$) {<<include>>};
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation -- R\^ole AGENT}
+\label{fig:uc_agent}
+\end{figure}
+\noindent Lecture du diagramme (AGENT) : L'acteur \textit{AGENT} (op\'erateur terminal) dispose de huit cas d'utilisation correspondant aux op\'erations physiques du terminal, accessibles uniquement \textbf{apr\`es authentification} (figure~\ref{fig:seq_jwt}). Chaque cas \texttt{<<include>>} \og~S'authentifier~\fg{} avec un JWT portant \texttt{ROLE\_AGENT} ou \texttt{ROLE\_ADMIN}. Le \textit{Gate-In} enregistre l'arriv\'ee d'un conteneur et l'affecte \`a un emplacement de parc~; le \textit{Gate-Out} valide sa sortie et lib\`ere son emplacement. Les op\'erations de d\'eplacement, d'affectation navire et de chargement/d\'echargement s'ex\'ecutent sous contrainte d'\'etat strict (machine \`a \'etats du conteneur, figure~\ref{fig:state_machine}). La file d'attente agent permet de traiter les situations exceptionnelles~: conflits de slots, conteneurs en retard, liens client manquants. Chaque action g\'en\`ere automatiquement un enregistrement de \textit{Movement} pour assurer la tra\c{c}abilit\'e int\'egrale.
+
+\subsubsection{Cas d'utilisation -- Client CLIENT}
+
+Le client repr\'esente une entreprise propri\'etaire de conteneurs. Il acc\`ede \`a un portail strictement isol\'e, dans lequel toutes les donn\'ees sont filtr\'ees par son identifiant entreprise (\texttt{clientId}) port\'e par le JWT. Ce profil r\'epond au besoin de visibilit\'e client identifi\'e lors du recueil des besoins, sans exposer les op\'erations internes du terminal. Le diagramme suivant pr\'esente les six cas d'utilisation du portail client.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.4cm]
+    \node[draw, rectangle, rounded corners, fill=orange!10, minimum width=1.5cm, minimum height=2cm] (client) at (-5.5,0) {};
+    \node[above] at (-5.5,1.0) {CLIENT};
+    \node[draw, circle, minimum size=0.6cm, fill=white] at (-5.5,0.3) {};
+    \draw (-5.5,0.3) -- (-5.5,-0.6);
+    \draw (-5.8,-0.6) -- (-5.2,-0.6);
+    \draw (-5.5,-0.6) -- (-5.8,-1.2);
+    \draw (-5.5,-0.6) -- (-5.2,-1.2);
+
+    \draw[primaryColor, thick] (-3.8,-4.5) rectangle (7.0,4.0);
+    \node[primaryColor, font=\bfseries] at (0.4,3.7) {Syst\`eme -- Portail Client (isol\'e)};
+    \node[align=center, font=\scriptsize, text=portBlue] at (0.4,-4.15)
+      {Pr\'econdition : JWT valide + r\^ole CLIENT + clientId};
+
+    \node[usecase, fill=orange!10] (uc1) at (0.5, 3.0) {Consulter ses KPIs};
+    \node[usecase, fill=orange!10] (uc2) at (0.5, 1.8) {Suivre ses conteneurs};
+    \node[usecase, fill=orange!10] (uc3) at (0.5, 0.6) {Voir emplacements parc};
+    \node[usecase, fill=orange!10] (uc4) at (0.5,-0.6) {Soumettre demande};
+    \node[usecase, fill=orange!10] (uc5) at (0.5,-1.8) {Suivre ses demandes};
+    \node[usecase, fill=orange!10] (uc6) at (0.5,-3.0) {Exporter ses rapports};
+    \node[usecase, fill=orange!10, minimum width=2.2cm] (auth) at (6.0, 0)
+      {S'authentifier};
+
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6}
+        \draw[arrow] (-4.7,0) -- (\uc);
+    \foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6}
+        \draw[darrow, color=portBlue!60] (\uc.east) -- (auth.west);
+    \node[font=\tiny, text=portBlue] at ($(auth.west)+(-0.65,0.4)$) {<<include>>};
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation -- R\^ole CLIENT}
+\label{fig:uc_client}
+\end{figure}
+\noindent Lecture du diagramme (CLIENT) : L'acteur \textit{CLIENT} acc\`ede \`a un portail strictement isol\'e (cadre du syst\`eme), \textbf{apr\`es authentification} (figure~\ref{fig:seq_jwt}). Chaque cas \texttt{<<include>>} \og~S'authentifier~\fg{}~; le JWT doit porter \texttt{ROLE\_CLIENT} et un \texttt{clientId} valide. Ses six cas d'utilisation sont tous filtr\'es par son identifiant entreprise. Il peut consulter ses KPIs, suivre l'\'etat de ses conteneurs, visualiser les emplacements de parc qui les concernent, soumettre des demandes (par exemple une sortie anticip\'ee) et exporter des rapports d'activit\'e. L'isolation est garantie \`a deux niveaux~: la passerelle API rejette toute requ\^ete ne correspondant pas au profil CLIENT, et le service m\'etier applique un filtre syst\'ematique sur \texttt{client\_id} dans les requ\^etes SQL. Aucun cas d'utilisation client ne permet de modifier directement l'\'etat op\'erationnel du parc.

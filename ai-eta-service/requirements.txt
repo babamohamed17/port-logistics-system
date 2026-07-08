@@ -6,3 +6,6 @@ joblib==1.4.2
 numpy==2.1.2
 pytest==8.3.3
 httpx==0.27.2
+
+# Optional — figures for the PFE report (scripts/plot_model_results.py)
+# matplotlib>=3.8

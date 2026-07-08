@@ -1,0 +1,18 @@
+%=============================================================================
+% INTRODUCTION GÉNÉRALE
+%=============================================================================
+\RapportIntroductionGenerale[ch:intro-generale]
+
+\begin{justifyintro}
+
+La logistique portuaire occupe une place centrale dans l'\'economie mondiale~: plus de 80\,\% des \'echanges commerciaux transitent par voie maritime, et les terminaux \`a conteneurs en constituent les points de passage indispensables. Les TOS (\textit{Terminal Operating Systems}) pilotent le cycle de vie des conteneurs et coordonnent les op\'erations de quai, de parc et les \'echanges avec les acteurs ext\'erieurs. Les solutions commerciales dominantes restent toutefois co\^uteuses et peu adaptables aux terminaux de taille interm\'ediaire ou aux structures souhaitant ma\^itriser leur patrimoine logiciel.
+
+Le pr\'esent projet de fin d'\'etudes s'inscrit dans ce contexte. R\'ealis\'e sur quatre mois (2025--2026) au sein de la soci\'et\'e Africa Corner (chapitre~\ref{ch:analyse}), sous l'encadrement de M.~Abderrahim Bellamjid, il a permis d'identifier les limites d'un suivi reposant sur des processus partiellement manuels et des outils dispers\'es~: absence de visibilit\'e temps r\'eel consolid\'ee, difficult\'e \`a anticiper les arriv\'ees de navires, faible autonomie des clients. Face \`a ces constats, nous avons con\c{c}u PortFlow~: une plateforme TOS modulaire fond\'ee sur une architecture microservices, int\'egrant un module d'intelligence artificielle pour la pr\'ediction de l'ETA (\textit{Estimated Time of Arrival}).
+
+La probl\'ematique peut se formuler ainsi~: \emph{comment concevoir une plateforme num\'erique de gestion terminal, fiable, s\'ecuris\'ee et \'evolutive, capable de soutenir les op\'erations quotidiennes d'un terminal \`a conteneurs tout en int\'egrant une aide \`a la d\'ecision pour l'estimation des temps d'arriv\'ee des navires~?} Les besoins recueillis aupr\`es de l'encadrant entreprise ont orient\'e le p\'erim\`etre retenu~: tra\c{c}abilit\'e du cycle de vie des conteneurs, gestion des escales et du parc, portail multi-r\^oles (ADMIN, AGENT, CLIENT), tableau de bord analytique et pr\'ediction ETA int\'egr\'ee au planning.
+
+L'objectif principal est de concevoir, impl\'ementer et valider une solution int\'egr\'ee r\'epondant aux exigences d'un terminal contemporain~: architecture microservices (sept services Spring Cloud), cycle de vie complet des conteneurs, interface web React multilingue avec mises \`a jour temps r\'eel (SSE), s\'ecurit\'e JWT/RBAC, micro-service IA FastAPI (\textit{Random Forest}) et validation par tests automatis\'es. Le projet a \'et\'e men\'e selon une d\'emarche it\'erative et incr\'ementale, avec d\'eploiement reproductible via Docker Compose.
+
+Ce rapport suit une progression du cadrage \`a la validation~: organisme d'accueil, \'etat de l'art et analyse du projet (ch.~\ref{ch:analyse}), mod\'elisation UML (ch.~\ref{ch:modelisation}), aspects techniques et IA (ch.~\ref{ch:technique}), mise en \oe{}uvre, tests et r\'esultats du mod\`ele (ch.~\ref{ch:mise-en-oeuvre}), puis conclusion, bibliographie et annexes.
+
+\end{justifyintro}

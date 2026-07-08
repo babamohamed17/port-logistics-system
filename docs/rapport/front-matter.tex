@@ -1,175 +1,148 @@
-% ─── PAGE DE TITRE ( sobre, centrée, respiration ) ───────────────────────────
-\begin{titlepage}
-  \thispagestyle{empty}
-  \centering
-  \vspace*{1.1cm}
-
-  {\color{portGold}\rule{0.14\linewidth}{0.9pt}}\par
-  \vspace{0.85cm}
-
-  \IfFileExists{logo_emsi.png}{%
-    \includegraphics[width=3.4cm]{logo_emsi.png}\\[0.9cm]
+% ─── PAGE DE TITRE (Word → PDF) ───────────────────────────────────────────────
+\IfFileExists{page-de-garde.pdf}{%
+  \includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{page-de-garde.pdf}%
+}{%
+  \IfFileExists{page-de-garde.docx}{%
+    \begin{titlepage}
+      \thispagestyle{empty}
+      \centering\vfill
+      {\sffamily\large\color{portBlue}Page de garde manquante}\\[0.5em]
+      {\sffamily\small\color{textMuted}Convertir \texttt{page-de-garde.docx} en PDF, puis recompiler.}\\[1em]
+      {\sffamily\footnotesize\color{textMuted}\ReportTitleFR}
+      \vfill
+    \end{titlepage}
   }{%
-    \begin{tikzpicture}
-      \fill[secondaryColor] (0,0) rectangle (4.1,1.72);
-      \draw[portBlue!55,line width=0.45pt] (0,0) rectangle (4.1,1.72);
-      \node[font=\sffamily\bfseries\LARGE, color=primaryColor] at (2.05,1.05) {EMSI};
-      \node[font=\sffamily\footnotesize, color=textMuted, align=center] at (2.05,0.4)
-        {\'Ecole Marocaine des Sciences de l'Ing\'enieur};
-    \end{tikzpicture}\\[0.9cm]
-  }
+    \begin{titlepage}
+      \thispagestyle{empty}
+      \centering\vfill
+      {\sffamily\Large\bfseries\color{primaryColor}\ReportProjectName\par}
+      \vspace{1.2em}
+      {\sffamily\large\color{portBlue}\ReportTitleFR\par}
+      \vspace{2em}
+      {\sffamily\normalsize\color{textMuted}Projet de Fin d'\'Etudes --- EMSI\par}
+      \vspace{0.8em}
+      {\sffamily\normalsize Baba Mohamed \& Youssef Zaia\par}
+      \vfill
+    \end{titlepage}
+  }%
+}
 
-  {\sffamily\footnotesize\bfseries\color{textMuted}\'ECOLE MAROCAINE DES SCIENCES DE L'ING\'ENIEUR}\\[0.1cm]
-  {\sffamily\footnotesize\color{textMuted}(EMSI) --- Casablanca}
-
-  \null\vfill
-
-  {\sffamily\bfseries\fontsize{26}{31}\selectfont\color{primaryColor}
-    Plateforme de Gestion\\[0.22em]
-    Logistique Portuaire}\par
-  \vspace{0.5cm}
-  {\sffamily\large\color{textMuted}Port Terminal Logistics Management Platform}\par
-  \vspace{0.95cm}
-  {\sffamily\bfseries\Large\color{portBlue}Rapport de projet de fin d'\'etudes}
-
-  \null\vfill
-
-  \begin{minipage}{0.88\linewidth}
-    \raggedright
-    \sffamily\small
-    \begin{tabular}{@{}>{\color{portBlue}\bfseries}p{0.30\linewidth}@{\hspace{1em}}p{0.58\linewidth}@{}}
-      Projet            & Port Logistics Platform \\
-      Ann\'ee           & 2025--2026 \\
-      Dur\'ee           & 4 mois (2025--2026) \\
-      D\'eploiement     & Docker Compose (multi-services) \\
-    \end{tabular}
-
-    \vspace{1.1em}
-    \begin{tabular}{@{}>{\color{portBlue}\bfseries}p{0.30\linewidth}@{\hspace{1em}}p{0.58\linewidth}@{}}
-      \'Equipe           & Baba Mohamed\\
-                         & Youssef Zaia \\
-      Encadrante        & M\textsuperscript{me} Oumayma Ouedrhiri \\
-      Entreprise        & M. Abderrahim Bellamjid --- Africa Corner \\
-    \end{tabular}
-  \end{minipage}
-
-  \null\vfill
-
-  {\sffamily\footnotesize\color{textMuted}Technologies principales}\\[0.45em]
-  \begin{tabular}{@{}>{\sffamily\bfseries\color{primaryColor}}l@{\quad}p{0.68\linewidth}@{}}
-    \toprule
-    Couche & Technologies \\
-    \midrule
-    Backend         & Java 17, Spring Boot 3.2.5, Spring Cloud 2023.0.1 \\
-    IA              & Python 3.12, FastAPI, scikit-learn (Random Forest) \\
-    Frontend        & React 19, Vite 7, Material UI v6, Recharts \\
-    Base de donn\'ees & MySQL 8 (3 sch\'emas s\'epar\'es) \\
-    DevOps          & Docker Compose, Maven multi-module \\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{1.1cm}
-  {\sffamily\footnotesize\color{textMuted}\today}
-\end{titlepage}
+% --- Pages préliminaires : numérotation romaine (i, ii, iii…) ---
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+\pagestyle{fancy}
 
 % ─── DÉDICACES ───────────────────────────────────────────────────────────────
 \newpage
-\thispagestyle{empty}
-\chapter*{D\'edicaces}
+\phantomsection
+\addcontentsline{toc}{chapter}{D\'edicaces}
+\markboth{\sffamily\footnotesize\color{textMuted}D\'edicaces}{}
+\RapportFrontMatterTitle{D\'edicaces}
 
 \begin{center}
-\textit{À tous ceux qui ont cru en l'avenir du num\'erique au service de la logistique.}
+\textit{À tous ceux qui croient en la place du num\'erique au service de la logistique portuaire.}
 \end{center}
 
 \vspace{1cm}
 
-\`A Dieu Tout-Puissant, source de toute sagesse et de toute intelligence, qui guide mes pas dans les moments de doute et fortifie ma d\'etermination dans les moments d'\'epreuve. Que Son nom soit exalt\'e \`a jamais.
+\`A Dieu Tout-Puissant, source de toute sagesse et de toute intelligence, qui guide nos pas dans l'incertitude et fortifie notre d\'etermination face aux \'epreuves. Que Son nom soit exalt\'e \`a jamais.
 
 \vspace{0.8cm}
 
-\`A mes tr\`es chers parents, qui ont tout sacrifi\'e pour que je puisse b\'en\'eficier d'une \'education de qualit\'e. Votre amour inconditionnel, vos encouragements constants et vos pri\`eres nocturnes ont \'et\'e la lumi\`ere qui \'eclaire mon chemin. Ce travail est le fruit de vos efforts autant que des miens. Que Dieu vous garde en bonne sant\'e et vous comble de Sa mis\'ericorde.
+\`A nos tr\`es chers parents, qui ont tant sacrifi\'e pour nous offrir une \'education de qualit\'e. Votre amour inconditionnel, vos encouragements constants et vos pri\`eres ont illumin\'e notre chemin. Ce travail est autant le v\^otre que le n\^otre. Que Dieu vous pr\'eserve et vous comble de Sa mis\'ericorde.
 
 \vspace{0.8cm}
 
-\`A mes fr\`eres et s{\oe}urs, compagnons de vie, qui m'ont soutenu dans les moments de difficult\'e avec humour et bienveillance. Votre pr\'esence \`a mes c\^ot\'es est un cadeau pr\'ecieux.
+\`A nos fr\`eres et s{\oe}urs, compagnons de vie, qui nous ont accompagn\'es avec humour et bienveillance dans les moments difficiles. Votre pr\'esence \`a nos c\^ot\'es constitue un pr\'ecieux soutien.
 
 \vspace{0.8cm}
 
-\`A mes professeurs et encadrants \`a l'EMSI, dont la passion pour la transmission du savoir a \'eveill\'e en moi la curiosit\'e intellectuelle et le go\^ut de l'excellence. Vos enseignements d\'epassent largement les fronti\`eres du cours magistral.
+\`A nos professeurs et encadrants \`a l'EMSI, dont la passion pour la transmission du savoir a \'eveill\'e en nous la curiosit\'e intellectuelle et le go\^ut de l'excellence. Vos enseignements d\'epassent largement le cadre du cours magistral.
 
 \vspace{0.8cm}
 
-\`A tous mes coll\`egues et amis qui ont partag\'e avec moi les nuits de d\'ebogage, les joies des \textit{builds} r\'eussis et les frustrations des services qui refusent de d\'emarrer. Cette aventure n'aurait pas eu la m\^eme saveur sans vous.
+\`A tous nos coll\`egues et amis qui ont partag\'e avec nous les nuits de d\'ebogage, la satisfaction des \textit{builds} r\'eussis et l'impatience face aux services r\'ecalcitrants. Cette aventure n'aurait pas eu la m\^eme saveur sans vous.
 
 \vspace{1cm}
 \begin{flushright}
-\textit{Baba Mohamed}
+\textit{Baba Mohamed}\\[0.3em]
+\textit{Youssef Zaia}
 \end{flushright}
 
 % ─── REMERCIEMENTS ───────────────────────────────────────────────────────────
 \newpage
-\thispagestyle{empty}
-\chapter*{Remerciements}
+\phantomsection
+\addcontentsline{toc}{chapter}{Remerciements}
+\markboth{\sffamily\footnotesize\color{textMuted}Remerciements}{}
+\RapportFrontMatterTitle{Remerciements}
 
-Nous exprimons notre sinc\`ere gratitude \`a l'\'etablissement \textbf{EMSI -- \'Ecole Marocaine des Sciences de l'Ing\'enieur} qui, par son programme de formation d'excellence, ses laboratoires \'equip\'es et son corps enseignant de qualit\'e, a cr\'e\'e les conditions optimales pour mener \`a bien ce projet ambitieux de fin d'\'etudes. L'\'ecole repr\'esente bien plus qu'un lieu d'enseignement : elle est un v\'eritable tremplin vers l'excellence professionnelle et la r\'eussite durable.
-
-\vspace{0.6cm}
-
-Nos plus vifs remerciements et notre profonde gratitude vont \`a notre \textbf{encadrante acad\'emique, Madame Oumayma Ouedrhiri}, pour son engagement remarquable, sa disponibilit\'e constante, ses conseils scientifiques avis\'es et sa rigueur p\'edagogique tout au long de ce travail. Ses orientations pr\'ecieuses, ses retours constructifs et ses encouragements bienveillants ont \'et\'e d\'eterminants dans la qualit\'e finale de ce rapport et de la plateforme d\'evelopp\'ee. Nous lui exprimons notre sinc\`ere admiration et notre profonde reconnaissance.
+Nous exprimons notre sinc\`ere gratitude \`a l'\'etablissement EMSI -- \'Ecole Marocaine des Sciences de l'Ing\'enieur qui, par son programme de formation d'excellence, ses laboratoires \'equip\'es et son corps enseignant de qualit\'e, a cr\'e\'e les conditions optimales pour mener \`a bien ce projet ambitieux de fin d'\'etudes. L'\'ecole repr\'esente bien plus qu'un lieu d'enseignement : elle est un v\'eritable tremplin vers l'excellence professionnelle et la r\'eussite durable.
 
 \vspace{0.6cm}
 
-Nous adressons \'egalement nos sinc\`eres remerciements \`a notre \textbf{encadrant entreprise, Monsieur Abderrahim Bellamjid}, au sein de la soci\'et\'e \textbf{Africa Corner}, pour l'accueil chaleureux r\'eserv\'e \`a notre \'equipe, la confiance accord\'ee et les opportunit\'es de d\'eveloppement professionnel offertes durant ce projet. Son expertise du secteur logistique, sa vision strat\'egique et ses retours terrain ont consid\'erablement enrichi la pertinence des solutions propos\'ees dans cette plateforme de gestion logistique portuaire. Que la soci\'et\'e Africa Corner trouve ici l'expression de notre profonde gratitude pour son soutien.
+Nos plus vifs remerciements et notre profonde gratitude vont \`a notre encadrante acad\'emique, Madame Oumayma Ouedrhiri, pour son engagement remarquable, sa disponibilit\'e constante, ses conseils scientifiques avis\'es et sa rigueur p\'edagogique tout au long de ce travail. Ses orientations pr\'ecieuses, ses retours constructifs et ses encouragements bienveillants ont \'et\'e d\'eterminants dans la qualit\'e finale de ce rapport et de la plateforme d\'evelopp\'ee. Nous lui exprimons notre sinc\`ere admiration et notre profonde reconnaissance.
 
 \vspace{0.6cm}
 
-Nous remercions chaleureusement l'ensemble du \textbf{corps professoral du d\'epartement G\'enie Logiciel de l'EMSI}, dont les enseignements en architecture logicielle, bases de donn\'ees, r\'eseaux, s\'ecurit\'e informatique et intelligence artificielle ont fourni les fondements th\'eoriques et pratiques indispensables \`a la conception et au d\'eveloppement de cette plateforme microservices.
+Nous adressons \'egalement nos sinc\`eres remerciements \`a notre encadrant entreprise, Monsieur Abderrahim Bellamjid, au sein de la soci\'et\'e Africa Corner, pour l'accueil chaleureux r\'eserv\'e \`a notre \'equipe, la confiance accord\'ee et les opportunit\'es de d\'eveloppement professionnel offertes durant ce projet. Son expertise du secteur logistique, sa vision strat\'egique et ses retours terrain ont consid\'erablement enrichi la pertinence des solutions propos\'ees dans la plateforme PortFlow. Que la soci\'et\'e Africa Corner trouve ici l'expression de notre profonde gratitude pour son soutien.
 
 \vspace{0.6cm}
 
-Un remerciement sinc\`ere est adress\'e \`a la communaut\'e open source, notamment les \'equipes de \textbf{Spring}, \textbf{React}, \textbf{FastAPI} et \textbf{scikit-learn}, dont les outils de haute qualit\'e ont rendu possible la r\'ealisation de ce syst\`eme. Les documentations rigoureuses et les forums actifs ont \'et\'e des ressources in\'estimables tout au long du d\'eveloppement.
+Nous remercions chaleureusement l'ensemble du corps professoral du d\'epartement G\'enie Logiciel de l'EMSI, dont les enseignements en architecture logicielle, bases de donn\'ees, r\'eseaux, s\'ecurit\'e informatique et intelligence artificielle ont fourni les fondements th\'eoriques et pratiques indispensables \`a la conception et au d\'eveloppement de cette plateforme microservices.
+
+\vspace{0.6cm}
+
+Un remerciement sinc\`ere est adress\'e \`a la communaut\'e open source, notamment les \'equipes de Spring, React, FastAPI et scikit-learn, dont les outils de haute qualit\'e ont rendu possible la r\'ealisation de ce syst\`eme. Les documentations rigoureuses et les forums actifs ont \'et\'e des ressources in\'estimables tout au long du d\'eveloppement.
 
 \vspace{0.6cm}
 
 Enfin, nous remercions sinc\`erement toute personne ayant, de pr\`es ou de loin, contribu\'e \`a la r\'eussite de ce projet : coll\`egues, famille et amis dont les encouragements, la patience et le soutien moral ont \'et\'e une source d'\'energie inestimable dans les moments de difficult\'e.
 
-% ─── RÉSUMÉ ──────────────────────────────────────────────────────────────────
-\newpage
-\thispagestyle{empty}
-\section*{R\'esum\'e}
-\addcontentsline{toc}{chapter}{R\'esum\'e}
-
-Ce rapport pr\'esente la conception et le d\'eveloppement d'une \textbf{Plateforme de Gestion Logistique Portuaire} (\textit{Port Terminal Logistics Management Platform}), un syst\`eme distribu\'e de niveau production destin\'e \`a informatiser et optimiser les op\'erations d'un terminal \`a conteneurs maritime.
-
-Le syst\`eme repose sur une \textbf{architecture microservices} compos\'ee de sept services ind\'ependants orchestr\'es par Spring Cloud : un serveur de d\'ecouverte Eureka, une passerelle API avec validation JWT, un service d'authentification, un service d'op\'erations terminales, un service de planification, un service analytique, et un micro-service Python de pr\'ediction de l'ETA (\textit{Estimated Time of Arrival}) par intelligence artificielle.
-
-Le c{\oe}ur du syst\`eme est le \textbf{service des op\'erations}, qui impl\'emente un mod\`ele de domaine terminal r\'ealiste : gestion du cycle de vie complet des conteneurs (RECEIVED $\to$ IN\_YARD $\to$ ASSIGNED $\to$ LOADED/DISCHARGED $\to$ GATED\_OUT), tra\c{c}abilit\'e int\'egrale via des enregistrements de mouvements, gestion des emplacements de parc (yard slots), gestion des navires et des affectations conteneur-navire. Une API \textbf{SSE} (\textit{Server-Sent Events}) permet la mise \`a jour en temps r\'eel du tableau de bord.
-
-Le \textbf{micro-service IA} (FastAPI + scikit-learn) utilise un mod\`ele Random Forest entra\^in\'e sur 1~500 sc\'enarios maritimes synth\'etiques pour pr\'edire l'ETA en heures \`a partir de quatre param\`etres : distance, vitesse, conditions m\'et\'eorologiques et trafic maritime. Les m\'etriques d'\'evaluation sont : MAE = 3,21~h, RMSE = 5,93~h, R\textsuperscript{2} = 0,98.
-
-Le \textbf{frontend} est une application React (Vite) avec Material~UI offrant des tableaux de bord KPI en temps r\'eel, des graphiques Recharts, un portail client isol\'e, une file d'attente agent, une gouvernance administrative et un syst\`eme de notifications.
-
-\textbf{Mots-cl\'es :} Logistique portuaire, Microservices, Spring Cloud, JWT, Random Forest, ETA, Docker, React, SSE, Architecture distribu\'ee
-
 % ─── ABSTRACT ────────────────────────────────────────────────────────────────
 \newpage
-\thispagestyle{empty}
-\section*{Abstract}
+\phantomsection
 \addcontentsline{toc}{chapter}{Abstract}
+\markboth{\sffamily\footnotesize\color{textMuted}Abstract}{}
+\RapportFrontMatterTitle{Abstract}
+\begin{justifyabstract}
+This report presents the design and development of PortFlow: a microservices Terminal Operating System (TOS) platform dedicated to container terminal operations management (yard, vessels, gate-in/out, multi-role portal) and ETA (\textit{Estimated Time of Arrival}) prediction using machine learning.
 
-This report presents the design and development of a \textbf{Port Terminal Logistics Management Platform}, a production-grade distributed system aimed at digitalizing and optimizing container terminal operations.
+The system is built on a microservices architecture consisting of seven independent services orchestrated by Spring Cloud: a Eureka service discovery server, a JWT-validating API gateway, an authentication service, a terminal operations service, a planning service, an analytics service, and a Python-based AI micro-service for ETA (\textit{Estimated Time of Arrival}) prediction.
 
-The system is built on a \textbf{microservices architecture} consisting of seven independent services orchestrated by Spring Cloud: a Eureka service discovery server, a JWT-validating API gateway, an authentication service, a terminal operations service, a planning service, an analytics service, and a Python-based AI micro-service for ETA (\textit{Estimated Time of Arrival}) prediction.
+The system core is the operations service, implementing a realistic terminal domain model: full container lifecycle management (RECEIVED $\to$ IN\_YARD $\to$ ASSIGNED $\to$ LOADED/DISCHARGED $\to$ GATED\_OUT), complete traceability through movement records, yard slot management, vessel management, and container-to-vessel assignments. A real-time SSE (Server-Sent Events) API keeps the dashboard synchronized with live terminal activity.
 
-The system core is the \textbf{operations service}, implementing a realistic terminal domain model: full container lifecycle management (RECEIVED $\to$ IN\_YARD $\to$ ASSIGNED $\to$ LOADED/DISCHARGED $\to$ GATED\_OUT), complete traceability through movement records, yard slot management, vessel management, and container-to-vessel assignments. A real-time \textbf{SSE} (Server-Sent Events) API keeps the dashboard synchronized with live terminal activity.
+The AI micro-service (FastAPI + scikit-learn) uses a Random Forest model trained on 1,500 synthetic maritime scenarios to predict ETA in hours from four inputs: distance, speed, weather conditions, and maritime traffic. Synthetic data were chosen because real AIS and port operational datasets were not accessible within the PFE timeframe (confidentiality and licensing constraints); the primary goal was to validate end-to-end AI integration before future retraining on real data. Evaluation metrics: MAE = 3.21~h, RMSE = 5.93~h, R\textsuperscript{2} = 0.98.
 
-The \textbf{AI micro-service} (FastAPI + scikit-learn) uses a Random Forest model trained on 1,500 synthetic maritime scenarios to predict ETA in hours from four inputs: distance, speed, weather conditions, and maritime traffic. Evaluation metrics: MAE = 3.21~h, RMSE = 5.93~h, R\textsuperscript{2} = 0.98.
+The frontend is a React (Vite) + Material~UI application featuring real-time KPI dashboards, Recharts charts, an isolated client portal, an agent queue, admin governance controls, and a notification system. Internationalization (EN/FR/AR with RTL) is handled via i18next.
 
-The \textbf{frontend} is a React (Vite) + Material~UI application featuring real-time KPI dashboards, Recharts charts, an isolated client portal, an agent queue, admin governance controls, and a notification system. Internationalization (EN/FR/AR with RTL) is handled via i18next.
+\vspace{0.25em}
+Keywords: PortFlow, TOS, Port logistics, Microservices, Spring Cloud, JWT, Random Forest, ETA prediction, Docker, React, SSE
+\end{justifyabstract}
 
-\textbf{Keywords:} Port logistics, Microservices, Spring Cloud, JWT, Random Forest, ETA prediction, Docker, React, SSE, Distributed architecture
+% ─── RÉSUMÉ ──────────────────────────────────────────────────────────────────
+\newpage
+\phantomsection
+\addcontentsline{toc}{chapter}{R\'esum\'e}
+\markboth{\sffamily\footnotesize\color{textMuted}R\'esum\'e}{}
+\RapportFrontMatterTitle{R\'esum\'e}
+\begin{justifyabstract}
+Ce rapport pr\'esente la conception et le d\'eveloppement de PortFlow~: une plateforme TOS (\textit{Terminal Operating System}) fond\'ee sur une architecture microservices, destin\'ee \`a la gestion des op\'erations d'un terminal \`a conteneurs (cycle de vie des conteneurs, parc, escales navires, portail client) et \`a la pr\'ediction de l'ETA par intelligence artificielle.
+
+Le syst\`eme repose sur une architecture microservices compos\'ee de sept services ind\'ependants orchestr\'es par Spring Cloud : un serveur de d\'ecouverte Eureka, une passerelle API avec validation JWT, un service d'authentification, un service d'op\'erations terminales, un service de planification, un service analytique, et un micro-service Python de pr\'ediction de l'ETA (\textit{Estimated Time of Arrival}) par intelligence artificielle.
+
+Le c{\oe}ur du syst\`eme est le service des op\'erations, qui impl\'emente un mod\`ele de domaine terminal r\'ealiste : gestion du cycle de vie complet des conteneurs (RECEIVED $\to$ IN\_YARD $\to$ ASSIGNED $\to$ LOADED/DISCHARGED $\to$ GATED\_OUT), tra\c{c}abilit\'e int\'egrale via des enregistrements de mouvements, gestion des emplacements de parc (yard slots), gestion des navires et des affectations conteneur-navire. Une API SSE (\textit{Server-Sent Events}) permet la mise \`a jour en temps r\'eel du tableau de bord.
+
+Le micro-service IA (FastAPI + scikit-learn) utilise un mod\`ele Random Forest entra\^in\'e sur 1~500 sc\'enarios maritimes synth\'etiques pour pr\'edire l'ETA en heures \`a partir de quatre param\`etres : distance, vitesse, conditions m\'et\'eorologiques et trafic maritime. Ce choix r\'epond \`a l'indisponibilit\'e d'un historique AIS ou portuaire exploitable dans le cadre du stage (confidentialit\'e, acc\`es restreint) et \`a l'objectif prioritaire de valider l'int\'egration de bout en bout du module IA avant un r\'eentra\^inement sur donn\'ees r\'eelles. Les m\'etriques d'\'evaluation sont : MAE = 3,21~h, RMSE = 5,93~h, R\textsuperscript{2} = 0,98.
+
+Le frontend est une application React (Vite) avec Material~UI offrant des tableaux de bord KPI en temps r\'eel, des graphiques Recharts, un portail client isol\'e, une file d'attente agent, une gouvernance administrative et un syst\`eme de notifications.
+
+\vspace{0.25em}
+Mots-cl\'es : PortFlow, TOS, Logistique portuaire, Microservices, Spring Cloud, JWT, Random Forest, ETA, Docker, React, SSE
+\end{justifyabstract}
 
 % ─── TABLES ──────────────────────────────────────────────────────────────────
+\input{rapport/glossaire}
 \tableofcontents
 \newpage
 \listoffigures

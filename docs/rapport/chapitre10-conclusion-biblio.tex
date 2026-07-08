@@ -1,86 +1,73 @@
 %=============================================================================
 % CONCLUSION ET PERSPECTIVES
 %=============================================================================
-\chapter*{Conclusion et Perspectives}
-\addcontentsline{toc}{chapter}{Conclusion et Perspectives}
+\RapportChapterStar{Conclusion et Perspectives}
 
-\section*{Conclusion}
+\begingroup
+\setlength{\parskip}{0.2cm}
 
-Ce projet a abouti \`a la conception et au d\'eveloppement d'une \textbf{Plateforme de Gestion Logistique Portuaire} compl\`ete et fonctionnelle, d\'eploy\'ee en conteneurs Docker. La plateforme r\'epond \`a l'ensemble des exigences fonctionnelles et non-fonctionnelles identifi\'ees :
+Ce projet de fin d'\'etudes a abouti \`a la conception et au d\'eveloppement de PortFlow~: une plateforme microservices de gestion terminal \`a conteneurs, int\'egrant une pr\'ediction de l'ETA par intelligence artificielle, d\'eploy\'ee en conteneurs Docker et valid\'ee par des tests (fum\'ee, r\'egression, E2E). R\'ealis\'e sur quatre mois au sein d'Africa Corner, le syst\`eme r\'epond aux exigences identifi\'ees lors de l'analyse (chapitre~\ref{ch:analyse})~: tra\c{c}abilit\'e du cycle de vie des conteneurs, portail multi-r\^oles (ADMIN, AGENT, CLIENT), tableau de bord temps r\'eel et aide \`a la d\'ecision maritime.
 
-\begin{itemize}
-    \item \textbf{Architecture microservices robuste} : sept services ind\'ependants communiquant via Spring Cloud Eureka et Gateway, avec s\'eparation stricte des bases de donn\'ees
-    \item \textbf{Mod\`ele de domaine terminal r\'ealiste} : cycle de vie complet des conteneurs avec invariants d'\'etat, tra\c{c}abilit\'e totale via les enregistrements de mouvements
-    \item \textbf{S\'ecurit\'e en profondeur} : JWT valid\'e en passerelle, RBAC appliqu\'e \`a deux niveaux, isolation stricte des donn\'ees CLIENT
-    \item \textbf{Intelligence artificielle int\'egr\'ee} : mod\`ele Random Forest (R\textsuperscript{2}=0,98) pour la pr\'ediction ETA, avec d\'egradation gracieuse si le service est indisponible
-    \item \textbf{Temps r\'eel} : flux SSE permettant la mise \`a jour automatique du tableau de bord apr\`es chaque op\'eration terminal
-    \item \textbf{Internationalisation} : interface en fran\c{c}ais, anglais et arabe (avec support RTL)
-\end{itemize}
+Sur le plan fonctionnel, PortFlow couvre les escales, le parc et les mouvements de conteneurs (gate-in, transferts, gate-out) avec des invariants m\'etier respect\'es. Sur le plan architectural, sept microservices Spring Cloud (Eureka, API Gateway) s'appuient chacun sur une base MySQL d\'edi\'ee~; le frontend React multilingue (FR/EN/AR) consomme les API via la passerelle. La s\'ecurit\'e en profondeur repose sur le JWT valid\'e \`a la passerelle, le RBAC \`a deux niveaux, l'isolation des donn\'ees CLIENT et la diffusion des indicateurs via SSE.
 
-\section*{Perspectives d'\'evolution}
+Le module IA (\textit{Random Forest}, R\textsuperscript{2}=0,98, MAE $\approx$ 3,2~h sur donn\'ees synth\'etiques) valide l'int\'egration de bout en bout avec le micro-service FastAPI~; un r\'eentra\^inement sur donn\'ees AIS r\'eelles constitue la prochaine \'etape avant un d\'eploiement en production. La campagne de tests (pytest, fum\'ee, r\'egression, E2E Playwright) confirme la stabilit\'e des parcours critiques dans un environnement Docker reproductible.
 
-\begin{itemize}
-    \item \textbf{Migration Kubernetes} : d\'eploiement sur cluster K8s avec auto-scaling horizontal des services \`a forte charge (operations, analytics)
-    \item \textbf{Am\'elioration du mod\`ele ETA} : int\'egration de donn\'ees AIS (\textit{Automatic Identification System}) r\'eelles, mod\`ele LSTM pour pr\'ediction sur s\'eries temporelles
-    \item \textbf{Optimisation du parc} : algorithme d'optimisation multi-objectif pour la suggestion automatique d'emplacements (minimiser les d\'eplacements de conteneurs)
-    \item \textbf{Int\'egration EDI} : \'echange de messages standardis\'es EDIFACT avec les compagnies maritimes et les autorit\'es portuaires
-    \item \textbf{Module de facturation} : g\'en\'eration automatique des factures d'escale bas\'ees sur les mouvements enregistr\'es
-    \item \textbf{Application mobile} : version React Native pour les op\'erateurs terrain (grutiers, v\'erificateurs de parc)
-    \item \textbf{Monitoring} : int\'egration Prometheus + Grafana pour visualisation des m\'etriques de performance en temps r\'eel
-\end{itemize}
+\`A court et moyen terme, les perspectives d'\'evolution incluent~: d\'eploiement Kubernetes avec auto-scaling, mod\`ele ETA enrichi (AIS, LSTM), optimisation des emplacements de parc, int\'egration EDI (EDIFACT), application mobile (React Native) et monitoring Prometheus/Grafana.
+
+En synth\`ese, PortFlow d\'emontre qu'une plateforme TOS moderne peut \^etre con\c{c}ue avec des technologies open source, une architecture microservices disciplin\'ee et une composante IA utile au quotidien. Ce projet de fin d'\'etudes a permis de confronter les acquis acad\'emiques aux contraintes r\'eelles d'entreprise~; les travaux r\'ealis\'es constituent une base op\'erationnelle cr\'edible pour Africa Corner.
+
+\endgroup
 
 %=============================================================================
 % BIBLIOGRAPHIE
 %=============================================================================
+\RapportBibliographieBegin
 \begin{thebibliography}{99}
-\addcontentsline{toc}{chapter}{Bibliographie}
 
 \bibitem{newman2015}
-Newman, S. (2015). \textit{Building Microservices: Designing Fine-Grained Systems}. O'Reilly Media.
+Newman, S. (2015). \textit{Building Microservices: Designing Fine-Grained Systems}. O'Reilly Media. Consult\'e le 18 octobre 2025.
 
 \bibitem{richardson2019}
-Richardson, C. (2019). \textit{Microservices Patterns}. Manning Publications.
+Richardson, C. (2019). \textit{Microservices Patterns}. Manning Publications. Consult\'e le 22 octobre 2025.
 
 \bibitem{zhang2019}
-Zhang, Z., Yin, J., \& Mu, L. (2019). Big data analysis of vessel arrival prediction. \textit{Journal of Marine Science and Technology}, 24(4), 1300--1317.
+Zhang, Z., Yin, J., \& Mu, L. (2019). Big data analysis of vessel arrival prediction. \textit{Journal of Marine Science and Technology}, 24(4), 1300--1317. Consult\'e le 5 novembre 2025.
 
 \bibitem{spring_cloud}
-Spring.io. (2024). \textit{Spring Cloud Reference Documentation 2023.0.1}. \url{https://docs.spring.io/spring-cloud/docs/current/reference/html/}
+Spring.io. (2024). \textit{Spring Cloud Reference Documentation 2023.0.1}. \url{https://docs.spring.io/spring-cloud/docs/current/reference/html/} (consult\'e le 12 janvier 2026).
 
 \bibitem{fastapi_docs}
-Fastapi.tiangolo.com. (2024). \textit{FastAPI Documentation}. \url{https://fastapi.tiangolo.com/}
+Fastapi.tiangolo.com. (2024). \textit{FastAPI Documentation}. \url{https://fastapi.tiangolo.com/} (consult\'e le 18 f\'evrier 2026).
 
 \bibitem{sklearn_rf}
-Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830. Consult\'e le 20 f\'evrier 2026.
 
 \bibitem{breiman2001}
-Breiman, L. (2001). Random Forests. \textit{Machine Learning}, 45(1), 5--32.
+Breiman, L. (2001). Random Forests. \textit{Machine Learning}, 45(1), 5--32. Consult\'e le 20 f\'evrier 2026.
 
 \bibitem{jwt_rfc}
-Jones, M., et al. (2015). \textit{JSON Web Token (JWT) -- RFC 7519}. IETF. \url{https://tools.ietf.org/html/rfc7519}
+Jones, M., et al. (2015). \textit{JSON Web Token (JWT) -- RFC 7519}. IETF. \url{https://tools.ietf.org/html/rfc7519} (consult\'e le 8 d\'ecembre 2025).
 
 \bibitem{owasp_top10}
-OWASP Foundation. (2021). \textit{OWASP Top 10:2021}. \url{https://owasp.org/www-project-top-ten/}
+OWASP Foundation. (2021). \textit{OWASP Top 10:2021}. \url{https://owasp.org/www-project-top-ten/} (consult\'e le 15 mars 2026).
 
 \bibitem{docker_docs}
-Docker Inc. (2024). \textit{Docker Documentation}. \url{https://docs.docker.com/}
+Docker Inc. (2024). \textit{Docker Documentation}. \url{https://docs.docker.com/} (consult\'e le 3 novembre 2025).
 
 \bibitem{react_docs}
-Meta Open Source. (2024). \textit{React Documentation}. \url{https://react.dev/}
+Meta Open Source. (2024). \textit{React Documentation}. \url{https://react.dev/} (consult\'e le 10 janvier 2026).
 
 \bibitem{mui_docs}
-MUI Core. (2024). \textit{Material UI Documentation v6}. \url{https://mui.com/}
-
-\bibitem{hinton2019}
-Hinton, G., Vinyals, O., \& Dean, J. (2015). Distilling the knowledge in a neural network. \textit{arXiv preprint arXiv:1503.02531}.
+MUI Core. (2024). \textit{Material UI Documentation v6}. \url{https://mui.com/} (consult\'e le 14 janvier 2026).
 
 \bibitem{navis_n4}
-Cargotec Corporation. (2024). \textit{NAVIS N4 Terminal Operating System}. \url{https://www.cargotec.com/}
+Cargotec Corporation. (2024). \textit{NAVIS N4 Terminal Operating System}. \url{https://www.cargotec.com/} (consult\'e le 28 octobre 2025).
 
 \bibitem{eureka_docs}
-Netflix OSS. (2023). \textit{Eureka -- Service Discovery}. \url{https://github.com/Netflix/eureka}
+Netflix OSS. (2023). \textit{Eureka -- Service Discovery}. \url{https://github.com/Netflix/eureka} (consult\'e le 6 janvier 2026).
 
 \bibitem{sse_rfc}
-WHATWG. (2024). \textit{Server-Sent Events -- Web Standard}. \url{https://html.spec.whatwg.org/multipage/server-sent-events.html}
+WHATWG. (2024). \textit{Server-Sent Events -- Web Standard}. \url{https://html.spec.whatwg.org/multipage/server-sent-events.html} (consult\'e le 25 f\'evrier 2026).
 
 \end{thebibliography}
+\RapportBibliographieEnd

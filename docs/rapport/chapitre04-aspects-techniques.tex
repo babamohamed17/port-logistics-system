@@ -1,0 +1,91 @@
+%=============================================================================
+% CHAPITRE 4 — ASPECTS ET ARCHITECTURES TECHNIQUES
+%=============================================================================
+\RapportChapter[ch:technique]{Aspects et architectures techniques}
+
+\section{INTRODUCTION}
+
+Ce chapitre pr\'esente les fondations techniques de la plateforme~: choix technologiques, environnement de travail, architecture microservices, s\'ecurit\'e et module d'intelligence artificielle. Il compl\`ete la mod\'elisation du chapitre~\ref{ch:modelisation}.
+
+\section{LES CHOIX TECHNOLOGIQUES}
+
+\subsection{Le d\'eveloppement back-end}
+
+Le backend repose sur Java~17 et Spring Boot~3.2.5, organis\'e en microservices Maven (auth, operations, planning, analytics). La passerelle Spring Cloud Gateway assure le routage et la validation JWT~; Eureka g\`ere la d\'ecouverte de services.
+
+\subsection{Le d\'eveloppement front-end}
+
+Le frontend est une application React~19 (Vite~7) avec Material~UI v6, Recharts pour les graphiques et i18next pour le multilingue (FR/EN/AR avec RTL).
+
+\subsection{Base de donn\'ees (BDD)}
+
+Trois sch\'emas MySQL~8 d\'edi\'es appliquent le principe \textit{database per service}~: \texttt{port\_logistics\_auth}, \texttt{port\_logistics\_operations} et \texttt{port\_logistics\_planning}. L'analytics-service ne poss\`ede pas de base propre~: il interroge en lecture seule le sch\'ema \texttt{port\_logistics\_operations} pour produire les KPIs, ce qui \'evite la duplication des donn\'ees tout en conservant trois bases physiques distinctes.
+
+\section{ENVIRONNEMENT DE TRAVAIL}
+
+\subsection{Environnement logiciel}
+
+\begin{table}[H]
+\centering
+\caption{Environnement logiciel de d\'eveloppement}
+\label{tab:env_logiciel}
+\begin{tabular}{ll}
+\toprule
+Outil / composant & Usage \\
+\midrule
+IntelliJ IDEA Ultimate & D\'eveloppement Java/Spring Boot \\
+VS Code + extensions   & React/TypeScript, Python \\
+Git + GitHub           & Contr\^ole de version \\
+Maven 3.9+             & Build multi-module Java \\
+npm / Node.js 20       & Build frontend React \\
+Docker Desktop         & Conteneurisation et tests \\
+Postman                & Tests API manuels \\
+MySQL Workbench        & Administration base de donn\'ees \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Environnement mat\'eriel}
+
+\begin{table}[H]
+\centering
+\caption{Environnement mat\'eriel de d\'eveloppement (poste de travail)}
+\label{tab:env_materiel}
+\begin{tabular}{ll}
+\toprule
+Composant & Sp\'ecification indicative \\
+\midrule
+Processeur    & Intel Core i5/i7 ou \'equivalent (4+ c{\oe}urs) \\
+M\'emoire RAM & 16~Go (8~Go minimum pour Docker Compose) \\
+Stockage      & SSD 256~Go+ \\
+Syst\`eme     & Windows 10/11 avec Docker Desktop \\
+R\'eseau      & Connexion locale (ports 5173, 18080+) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{CHOIX ARCHITECTURAL}
+
+\subsection{Architecture technique de la solution}
+
+\input{rapport/fragments/architecture-body}
+
+\subsection{Architecture de d\'eploiement et frontend}
+
+\input{rapport/fragments/implementation-tech-body}
+
+\section{S\'ECURIT\'E (RBAC, JWT, OWASP)}
+
+\input{rapport/fragments/securite-body}
+
+\section{MODULE IA RANDOM FOREST}
+
+\input{rapport/fragments/ia-eta-body}
+
+\section{CONCLUSION}
+
+Ce chapitre a pr\'esent\'e les fondations techniques sur lesquelles repose PortFlow. Les choix technologiques retenus --- Java~17 et Spring Boot pour les microservices, React/Vite et Material~UI pour le frontend, MySQL pour la persistance, Docker Compose pour le d\'eploiement local --- s'inscrivent dans un \'ecosyst\`eme open source mature, adapt\'e \`a un projet de fin d'\'etudes tout en restant cr\'edible pour un contexte industriel. L'environnement de d\'eveloppement document\'e garantit la reproductibilit\'e des d\'emonstrations et des tests.
+
+L'architecture microservices, orchestr\'ee par Eureka et rout\'ee via Spring Cloud Gateway, mat\'erialise la s\'eparation des contextes m\'etier (authentification, op\'erations, planification, analytique, IA). Chaque service dispose de sa propre base de donn\'ees, ce qui favorise l'isolation, la maintenabilit\'e et l'\'evolution ind\'ependante des composants. La s\'ecurit\'e en profondeur --- validation JWT \`a la passerelle, RBAC \`a deux niveaux, isolation stricte des donn\'ees CLIENT, invariants de domaine --- r\'epond aux exigences de gouvernance formul\'ees lors de l'analyse. Le module IA FastAPI, int\'egr\'e via un proxy Java, apporte enfin une capacit\'e d'aide \`a la d\'ecision pour la pr\'ediction de l'ETA, avec une d\'egradation gracieuse en cas d'indisponibilit\'e du service.
+
+En synth\`ese, l'ensemble de ces choix traduit la conception UML en une architecture d\'eployable et s\'ecuris\'ee. Le chapitre~\ref{ch:mise-en-oeuvre} pr\'esente la mise en \oe{}uvre concr\`ete de cette architecture~: interfaces graphiques multi-r\^oles et campagne de tests de validation.

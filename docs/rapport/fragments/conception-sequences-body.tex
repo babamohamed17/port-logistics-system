@@ -1,0 +1,112 @@
+\subsubsection{Flux d'authentification JWT}
+
+L'authentification constitue le point d'entr\'ee de toute session utilisateur. Avant toute op\'eration m\'etier, le syst\`eme doit v\'erifier l'identit\'e, le r\^ole et, le cas \'ech\'eant, l'appartenance \`a un client. Le diagramme suivant illustre ce flux, de la saisie des identifiants au stockage du jeton JWT c\^ot\'e navigateur.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[node distance=3.5cm]
+  \node[lifeline] (ui)  at (0,0)   {React UI};
+  \node[lifeline] (gw)  at (3.5,0) {API Gateway};
+  \node[lifeline] (auth) at (7,0)  {auth-service};
+  \node[lifeline] (db)  at (10.5,0){MySQL\\(auth)};
+
+  % Lifelines
+  \foreach \x in {0,3.5,7,10.5}
+    \draw[dashed] (\x,-0.3) -- (\x,-8);
+
+  % Messages
+  \draw[arrow] (0,-1) -- node[above,font=\tiny]{POST /api/auth/login \{user,pass\}} (3.5,-1);
+  \draw[arrow] (3.5,-1.7) -- node[above,font=\tiny]{skip JWT (public path)} (7,-1.7);
+  \draw[arrow] (7,-2.4) -- node[above,font=\tiny]{findByUsername()} (10.5,-2.4);
+  \draw[darrow] (10.5,-3.1) -- node[above,font=\tiny]{UserEntity} (7,-3.1);
+  \draw[arrow] (7,-3.8) -- node[above,font=\tiny]{BCrypt.matches()} (7,-3.8);
+  \draw[arrow] (7,-4.5) -- node[above,font=\tiny]{generateToken(user,role,clientId)} (7,-4.5);
+  \draw[darrow] (7,-5.2) -- node[above,font=\tiny]{\{token, username, role\}} (3.5,-5.2);
+  \draw[darrow] (3.5,-5.9) -- node[above,font=\tiny]{200 OK \{token, role\}} (0,-5.9);
+  \draw[arrow] (0,-6.6) -- node[above,font=\tiny]{localStorage.setItem(token)} (0,-6.6);
+  \draw[darrow, primaryColor] (0,-7.3) -- node[above,font=\tiny]{Prochaines requ\^etes: Authorization: Bearer <token>} (3.5,-7.3);
+\end{tikzpicture}
+}
+\caption{Diagramme de s\'equence -- Authentification JWT}
+\label{fig:seq_jwt}
+\end{figure}
+
+\medskip
+\noindent Lecture du diagramme de s\'equence (JWT) : Ce diagramme illustre le flux d'authentification complet. L'utilisateur soumet ses identifiants depuis l'interface React~; la passerelle laisse passer la requ\^ete sans validation JWT car le chemin \texttt{/api/auth/login} est explicitement public. L'\textit{auth-service} recherche l'utilisateur en base, v\'erifie le mot de passe avec BCrypt, contr\^ole le statut d'approbation du compte (comptes en attente rejet\'es), puis g\'en\`ere un token JWT sign\'e HMAC-SHA256 contenant \texttt{sub=username}, \texttt{role=ROLE} et \texttt{clientId}. Le token est retourn\'e au frontend qui le stocke dans \texttt{localStorage}. Toutes les requ\^etes ult\'erieures incluent l'en-t\^ete \texttt{Authorization: Bearer <token>}, v\'erifi\'e par la passerelle avant tout routage vers les microservices. Ce m\'ecanisme stateless \'evite la gestion de sessions c\^ot\'e serveur et s'aligne sur l'architecture microservices distribu\'ee.
+
+\subsubsection{Flux de Gate-In avec SSE}
+
+L'op\'eration Gate-In est au c{\oe}ur du m\'etier terminal~: elle mat\'erialise l'entr\'ee physique d'un conteneur et d\'eclenche une cascade de mises \`a jour (statut, emplacement, mouvement, notification temps r\'eel). Le diagramme suivant d\'ecrit les interactions techniques entre l'interface, la passerelle, le service op\'erations, la base MySQL et le canal SSE.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[node distance=3cm]
+  \node[lifeline] (ui)  at (0,0)   {React UI};
+  \node[lifeline] (gw)  at (3,0)   {Gateway};
+  \node[lifeline] (ops) at (6,0)   {operations\\-service};
+  \node[lifeline] (db)  at (9,0)   {MySQL\\(ops)};
+  \node[lifeline] (sse) at (12,0)  {SSE\\Broadcast};
+
+  \foreach \x in {0,3,6,9,12}
+    \draw[dashed] (\x,-0.3) -- (\x,-9.5);
+
+  \draw[arrow] (0,-1)   -- node[above,font=\tiny]{POST /api/operations/gate-in} (3,-1);
+  \draw[arrow] (3,-1.7) -- node[above,font=\tiny]{validateJWT + inject X-User-Role} (6,-1.7);
+  \draw[arrow] (6,-2.4) -- node[above,font=\tiny]{requireAgentOrAdmin(role)} (6,-2.4);
+  \draw[arrow] (6,-3.1) -- node[above,font=\tiny]{findByContainerNumber()} (9,-3.1);
+  \draw[darrow] (9,-3.8) -- node[above,font=\tiny]{ContainerEntity|null} (6,-3.8);
+  \draw[arrow] (6,-4.5) -- node[above,font=\tiny]{save Movement(GATE\_IN)} (9,-4.5);
+  \draw[arrow] (6,-5.2) -- node[above,font=\tiny]{save Container(RECEIVED/IN\_YARD)} (9,-5.2);
+  \draw[arrow] (6,-5.9) -- node[above,font=\tiny]{save Slot(OCCUPIED)} (9,-5.9);
+  \draw[darrow] (9,-6.6) -- node[above,font=\tiny]{OK} (6,-6.6);
+  \draw[arrow] (6,-7.3) -- node[above,font=\tiny]{broadcast(GATE\_IN event)} (12,-7.3);
+  \draw[darrow] (6,-8.0) -- node[above,font=\tiny]{GateInResponse\{movementId,status\}} (3,-8.0);
+  \draw[darrow] (3,-8.7) -- node[above,font=\tiny]{201 Created} (0,-8.7);
+  \draw[darrow, dashed, primaryColor] (12,-9.4) -- node[above,font=\tiny]{SSE event $\to$ Dashboard refresh KPIs} (0,-9.4);
+\end{tikzpicture}
+}
+\caption{Diagramme de s\'equence -- Op\'eration Gate-In avec mise \`a jour SSE}
+\label{fig:seq_gatein}
+\end{figure}
+
+\medskip
+\noindent Lecture du diagramme de s\'equence (Gate-In) : Ce diagramme d\'ecrit le flux complet d'une op\'eration d'entr\'ee terminal. Apr\`es validation JWT par la passerelle, le service op\'erations v\'erifie le r\^ole (AGENT ou ADMIN requis), recherche le conteneur par num\'ero ou le cr\'ee si n\'ecessaire, puis enregistre un \texttt{Movement(GATE\_IN)} immuable. Le statut passe \`a IN\_YARD, l'emplacement de parc concern\'e est marqu\'e OCCUPIED, et un \'ev\'enement SSE est diffus\'e \`a tous les clients connect\'es. Ce broadcast d\'eclenche la mise \`a jour automatique du tableau de bord sans action manuelle de l'utilisateur, gr\^ace \`a l'\texttt{OperationsEventContext} React qui \'ecoute le flux \texttt{EventSource}. La r\'eponse HTTP 201 renvoie l'identifiant du mouvement cr\'e\'e et le nouveau statut, permettant \`a l'agent de confirmer imm\'ediatement le succ\`es de l'op\'eration.
+
+\subsubsection{Flux de pr\'ediction ETA par IA}
+
+La pr\'ediction ETA illustre l'int\'egration d'un micro-service Python dans une cha\^ene Java/Spring. L'agent saisit des param\`etres op\'erationnels dans le widget React~; le r\'esultat (heure estim\'ee et score de confiance) remonte la m\^eme cha\^ene d'API que les op\'erations classiques. Le diagramme suivant d\'etaille les \'echanges entre les cinq participants du sc\'enario.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[node distance=2.8cm]
+  \node[lifeline] (ui)   at (0,0)    {React UI\\EtaWidget};
+  \node[lifeline] (gw)   at (3,0)    {Gateway};
+  \node[lifeline] (ops)  at (6,0)    {operations\\-service};
+  \node[lifeline] (py)   at (10,0)   {ai-eta-service\\FastAPI};
+  \node[lifeline] (rf)   at (13.5,0) {RandomForest\\Model};
+
+  \foreach \x in {0,3,6,10,13.5}
+    \draw[dashed] (\x,-0.3) -- (\x,-8.5);
+
+  \draw[arrow] (0,-1)   -- node[above,font=\tiny]{POST /api/operations/eta/predict-eta} (3,-1);
+  \draw[arrow] (3,-1.7) -- node[above,font=\tiny]{JWT valid, X-User-Role=AGENT} (6,-1.7);
+  \draw[arrow] (6,-2.4) -- node[above,font=\tiny]{POST http://ai-eta-service:8090/predict-eta} (10,-2.4);
+  \draw[arrow] (10,-3.1) -- node[above,font=\tiny]{encode\{distance,speed,weather,traffic\}} (13.5,-3.1);
+  \draw[arrow] (13.5,-3.8) -- node[above,font=\tiny]{pipeline.predict()} (13.5,-3.8);
+  \draw[darrow] (13.5,-4.5) -- node[above,font=\tiny]{eta\_hours, tree\_predictions[]} (10,-4.5);
+  \draw[arrow] (10,-5.2) -- node[above,font=\tiny]{compute confidence = 1-(std/max(eta,1))} (10,-5.2);
+  \draw[darrow] (10,-5.9) -- node[above,font=\tiny]{\{eta\_predicted:42.3, confidence:0.91\}} (6,-5.9);
+  \draw[darrow] (6,-6.6) -- node[above,font=\tiny]{PredictEtaResponseDto} (3,-6.6);
+  \draw[darrow] (3,-7.3) -- node[above,font=\tiny]{200 OK \{etaPredicted, confidenceScore\}} (0,-7.3);
+  \draw[arrow] (0,-8.0) -- node[above,font=\tiny]{afficher sur widget: ETA 42.3h (91\%)} (0,-8.0);
+\end{tikzpicture}
+}
+\caption{Diagramme de s\'equence -- Pr\'ediction ETA (React $\to$ Gateway $\to$ Operations $\to$ Python IA)}
+\label{fig:seq_eta}
+\end{figure}
+
+\medskip
+\noindent Lecture du diagramme de s\'equence (ETA IA) : Ce diagramme illustre le flux de pr\'ediction de l'ETA \`a travers quatre couches applicatives. L'utilisateur saisit les param\`etres dans le widget React (distance, vitesse, m\'et\'eo, trafic)~; la requ\^ete traverse la passerelle (validation JWT) puis le proxy \textit{operations-service} avant d'atteindre le micro-service Python FastAPI. Celui-ci encode les variables cat\'egorielles, invoque le pipeline scikit-learn (Random Forest), collecte les pr\'edictions des 300 arbres, calcule l'ETA (moyenne) et l'indice de confiance (bas\'e sur l'\'ecart-type des arbres). Le DTO \texttt{PredictEtaResponseDto} remonte la cha\^ine jusqu'au widget, qui affiche l'ETA en heures accompagn\'e du score de confiance. Ce flux montre comment une capacit\'e IA peut \^etre encapsul\'ee dans un service autonome tout en restant consommable via l'API unifi\'ee de la plateforme.

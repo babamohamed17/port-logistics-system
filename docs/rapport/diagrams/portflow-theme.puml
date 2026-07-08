@@ -1,0 +1,35 @@
+' PortFlow — charte graphique du rapport (portBlue #0052A3, portGold #CC9900)
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #0052A3
+skinparam ArrowFontColor #003366
+skinparam TitleFontColor #003366
+skinparam TitleBorderColor #CC9900
+
+skinparam activity {
+  BackgroundColor #E8F0FC
+  BorderColor #0052A3
+  FontColor #003366
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #0052A3
+  StartColor #CC9900
+  EndColor #CC9900
+  BarColor #0052A3
+}
+
+skinparam class {
+  BackgroundColor #E8F0FC
+  BorderColor #0052A3
+  FontColor #003366
+  AttributeFontColor #003366
+  StereotypeFontColor #0052A3
+}
+skinparam classAttributeIconSize 0
+
+skinparam enum {
+  BackgroundColor #FFF8E1
+  BorderColor #0052A3
+  FontColor #003366
+}

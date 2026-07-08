@@ -1,0 +1,304 @@
+
+\subsection{Probl\'ematique et approche}
+
+La pr\'ediction de l'ETA (\textit{Estimated Time of Arrival}) est un probl\`eme de r\'egression supervis\'ee : \`a partir de quatre variables d'entr\'ee (distance, vitesse, m\'et\'eo, trafic), le mod\`ele doit estimer la dur\'ee de trajet en heures. Cette pr\'ediction permet aux op\'erateurs du terminal d'anticiper les ressources n\'ecessaires (grues, manutentionnaires, espace parc) avant l'arriv\'ee du navire.
+
+\subsection{Choix d'un jeu de donn\'ees synth\'etique}
+\label{sec:choix-dataset-synthetique}
+
+Le module de pr\'ediction ETA a \'et\'e d\'evelopp\'e dans le cadre d'un projet de fin d'\'etudes visant avant tout \`a d\'emontrer la faisabilit\'e technique de l'int\'egration d'un microservice d'intelligence artificielle au sein de l'architecture microservices de PortFlow. Dans ce contexte, l'entra\^inement du mod\`ele s'appuie sur un jeu de donn\'ees synth\'etique plut\^ot que sur des donn\'ees maritimes r\'eelles, pour plusieurs raisons compl\'ementaires.
+
+Premi\`erement, l'acc\`es \`a des donn\'ees AIS (\textit{Automatic Identification System}) ou \`a des historiques d'escales portuaires r\'eelles s'est r\'ev\'el\'e difficile dans le cadre du stage~: ces jeux de donn\'ees sont souvent soumis \`a des contraintes de confidentialit\'e, de propri\'et\'e intellectuelle ou de conventions avec les op\'erateurs portuaires, et leur exploitation requiert des accords formels que le projet PFE ne permettait pas d'obtenir dans les d\'elais impartis.
+
+Deuxi\`emement, Africa Corner, bien qu'experte en logistique commerciale, ne dispose pas n\'ecessairement d'un historique structur\'e et labellis\'e (distance, vitesse, conditions m\'et\'eorologiques, trafic, ETA observ\'ee) directement exploitable pour l'apprentissage supervis\'e, ce qui aurait impos\'e une phase pr\'ealable de collecte et de nettoyage de donn\'ees hors du p\'erim\`etre temporel du projet.
+
+Troisi\`emement, l'objectif prioritaire du bin\^ome consistait \`a valider la cha\^ine compl\`ete --- API FastAPI, pipeline scikit-learn, appels depuis les services Java (\texttt{planning-service}, \texttt{operations-service}), affichage dans le tableau de bord et m\'ecanisme de repli --- avant tout calibrage m\'etier sur le terrain. Un environnement contr\^ol\'e et reproductible permet de tester cette int\'egration de bout en bout, ind\'ependamment de la variabilit\'e et du bruit des donn\'ees op\'erationnelles r\'eelles.
+
+Enfin, la g\'en\'eration synth\'etique repose sur une formule m\'etier explicite (distance, vitesse, facteurs m\'et\'eo/trafic, bruit gaussien), ce qui offre une variable cible connue et facilite l'\'evaluation du comportement du mod\`ele. Cette d\'emarche est volontairement interpr\'et\'ee comme celle d'un prototype fonctionnel~: les m\'etriques rapport\'ees attestent de la capacit\'e du Random Forest \`a apprendre la relation mod\'elis\'ee, tandis qu'une validation sur donn\'ees AIS r\'eelles constitue une perspective d'\'evolution explicitement identifi\'ee en conclusion du rapport.
+
+\subsection{G\'en\'eration du jeu de donn\'ees}
+
+Le jeu de donn\'ees synth\'etique (\texttt{data/eta\_dataset.csv}) de 1~500 lignes est g\'en\'er\'e par le script \texttt{scripts/generate\_dataset.py} selon les r\`egles suivantes :
+
+\begin{itemize}
+    \item distance\_km : uniform\'ement distribu\'ee entre 100 et 8~000~km
+    \item speed\_kmh : entre 10 et 40~km/h (vitesses maritimes typiques)
+    \item weather : calm / windy / storm (probabilit\'es 50\,\% / 35\,\% / 15\,\%)
+    \item traffic : low / medium / high (probabilit\'es 40\,\% / 40\,\% / 20\,\%)
+    \item eta\_hours (variable cible) : calcul\'e par la formule
+\end{itemize}
+
+\begin{equation}
+\text{ETA} = \frac{d}{v} \times f_{\text{m\'et\'eo}} \times f_{\text{trafic}} + \varepsilon
+\label{eq:eta_formula}
+\end{equation}
+
+o\`u les facteurs de correction sont :
+
+\begin{table}[H]
+\centering
+\caption{Facteurs de correction m\'et\'eo et trafic}
+\label{tab:eta_factors}
+\begin{tabular}{lll}
+\toprule
+Variable & Valeur & Facteur \\
+\midrule
+\multirow{3}{*}{M\'et\'eo} & calm  & 1.00 \\
+                             & windy & 1.15 \\
+                             & storm & 1.40 \\
+\midrule
+\multirow{3}{*}{Trafic}     & low    & 1.00 \\
+                             & medium & 1.10 \\
+                             & high   & 1.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Un bruit gaussien $\varepsilon \sim \mathcal{N}(0, 2)$ est ajout\'e pour simuler la variabilit\'e r\'eelle.
+
+\subsection{Architecture et pipeline du mod\`ele}
+
+Le mod\`ele de pr\'ediction ETA suit une architecture en pipeline scikit-learn, suivie d'un post-traitement m\'etier pour le score de confiance. La figure~\ref{fig:rf_architecture} synth\'etise ce flux de bout en bout.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.65cm,
+  inp/.style={draw=portBlue!55, fill=secondaryColor, rounded corners=2pt, minimum width=2.1cm,
+              minimum height=0.75cm, align=center, font=\scriptsize\sffamily},
+  block/.style={draw=portBlue!70, fill=secondaryColor, rounded corners=3pt, minimum width=2.5cm,
+                minimum height=0.9cm, align=center, font=\scriptsize\sffamily},
+  forest/.style={draw=portBlue, line width=0.6pt, fill=portGold!12, rounded corners=4pt,
+                  minimum width=4.6cm, minimum height=2.6cm, align=center, font=\scriptsize\sffamily},
+  tree/.style={draw=portBlue!60, fill=white, rounded corners=1pt, minimum width=0.95cm,
+                minimum height=0.55cm, align=center, font=\tiny\sffamily},
+  result/.style={draw=portBlue!70, fill=portGold!18, rounded corners=3pt, minimum width=2.2cm,
+              minimum height=0.8cm, align=center, font=\scriptsize\sffamily},
+]
+  \node[inp] (d) {distance\_km};
+  \node[inp, below=of d] (s) {speed\_kmh};
+  \node[inp, below=of s] (w) {weather};
+  \node[inp, below=of w] (t) {traffic};
+
+  \node[block, right=1.1cm of s] (prep) {ColumnTransformer\\{\scriptsize num : pass-through}\\{\scriptsize cat : OneHotEncoder}};
+
+  \node[forest, right=1.0cm of prep] (rf) {};
+  \node[font=\scriptsize\bfseries, text=portBlue] at (rf.north) [yshift=-0.22cm] {For\^et al\'eatoire};
+  \node[tree] at ([yshift=0.15cm]rf.center) {$T_1$};
+  \node[tree, left=0.35cm of rf.center] {$T_2$};
+  \node[tree, right=0.35cm of rf.center] {$T_{300}$};
+  \node[font=\tiny, text=portBlue] at ([yshift=-0.55cm]rf.center) {300 arbres, max\_depth = 18};
+
+  \node[block, right=1.0cm of rf] (agg) {Agr\'egation\\{\scriptsize $\hat{y}=\frac{1}{300}\sum_{i=1}^{300}\hat{y}_i$}};
+
+  \node[result, above right=0.55cm and 0.7cm of agg] (eta) {ETA pr\'edite\\{\scriptsize (heures)}};
+  \node[result, below right=0.55cm and 0.7cm of agg] (conf) {Confiance\\{\scriptsize $\sigma(T_i)$}};
+
+  \draw[arrow] (d.east) -- (prep.west);
+  \draw[arrow] (s.east) -- (prep.west);
+  \draw[arrow] (w.east) -- (prep.west);
+  \draw[arrow] (t.east) -- (prep.west);
+  \draw[arrow] (prep) -- (rf);
+  \draw[arrow] (rf) -- (agg);
+  \draw[arrow] (agg) -- (eta);
+  \draw[arrow] (agg) -- (conf);
+\end{tikzpicture}%
+}
+\caption{Architecture du pipeline Random Forest --- pr\'ediction ETA PortFlow}
+\label{fig:rf_architecture}
+\end{figure}
+
+\subsubsection{Pr\'e-traitement des entr\'ees}
+
+Quatre variables explicatives alimentent le mod\`ele :
+\begin{itemize}
+    \item \textbf{Num\'eriques} (\texttt{distance\_km}, \texttt{speed\_kmh})~: transmises telles quelles (\textit{pass-through}) apr\`es validation des bornes c\^ot\'e API.
+    \item \textbf{Cat\'egorielles} (\texttt{weather}, \texttt{traffic})~: encod\'ees en one-hot par \texttt{OneHotEncoder} (\texttt{handle\_unknown=ignore}) pour produire un vecteur de features compatible avec les arbres de d\'ecision.
+\end{itemize}
+
+\subsubsection{Architecture de la for\^et al\'eatoire}
+
+La for\^et al\'eatoire (\textit{Random Forest}) est un ensemble (\textit{ensemble learning}) de 300 arbres de r\'egression (\texttt{DecisionTreeRegressor}) entra\^in\'es en parall\`ele sur des sous-\'echantillons bootstrap des 1~200 lignes d'apprentissage. Chaque arbre effectue des partitions r\'ecursives de l'espace des features selon un crit\`ere de r\'eduction de l'impuret\'e (MSE). La profondeur maximale est limit\'ee \`a 18 niveaux afin de limiter le surapprentissage tout en capturant les interactions non lin\'eaires entre distance, vitesse, m\'et\'eo et trafic.
+
+Au moment de l'inf\'erence, chaque arbre $T_i$ produit une pr\'ediction $\hat{y}_i$. La sortie finale est la \textbf{moyenne} de ces 300 pr\'edictions :
+\begin{equation}
+\hat{y}_{\text{ETA}} = \frac{1}{300}\sum_{i=1}^{300}\hat{y}_i
+\label{eq:rf_aggregate}
+\end{equation}
+Cette agr\'egation par bagging r\'eduit la variance du mod\`ele et am\'eliore la robustesse face au bruit du jeu de donn\'ees synth\'etique.
+
+\begin{table}[H]
+\centering
+\caption{Hyperparam\`etres du Random Forest retenu}
+\label{tab:rf_hyperparams}
+\begin{tabular}{llp{6.8cm}}
+\toprule
+Hyperparam\`etre & Valeur & R\^ole \\
+\midrule
+\texttt{n\_estimators} & 300 & Nombre d'arbres dans la for\^et \\
+\texttt{max\_depth} & 18 & Profondeur maximale par arbre \\
+\texttt{random\_state} & 42 & Reproductibilit\'e train/test \\
+\texttt{n\_jobs} & $-1$ & Parall\'elisation sur tous les c{\oe}urs \\
+Crit\`ere de division & MSE & Minimisation de l'erreur quadratique \\
+Split train/test & 80\,\% / 20\,\% & 1~200 / 300 lignes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Le mod\`ele s\'erialis\'e (\texttt{model/eta\_model.pkl}) contient le pipeline complet et la r\'ef\'erence vers l'estimateur, ce qui permet au service FastAPI de calculer \`a la fois l'ETA agr\'eg\'ee et la dispersion inter-arbres utilis\'ee pour le score de confiance (section suivante).
+
+\subsection{Calcul de la confiance}
+
+L'indice de confiance est calcul\'e \`a partir de la dispersion des pr\'edictions individuelles des 300 arbres :
+
+\begin{equation}
+\text{confidence} = \text{clip}\left(1 - \frac{\sigma(\hat{y}_1, \ldots, \hat{y}_{300})}{\max(\hat{y}, 1)},\; 0,\; 1\right)
+\label{eq:confidence}
+\end{equation}
+
+Un \'ecart-type faible entre les arbres indique un consensus \'elev\'e et donc une forte confiance.
+
+\subsection{M\'etriques d'\'evaluation}
+
+Le mod\`ele est \'evalu\'e sur un ensemble de test (20\,\% du jeu de donn\'ees) :
+
+\begin{table}[H]
+\centering
+\caption{M\'etriques d'\'evaluation du mod\`ele ETA Random Forest}
+\label{tab:eta_metrics}
+\begin{tabular}{llll}
+\toprule
+M\'etrique & Valeur & Seuil acceptable & Statut \\
+\midrule
+MAE (Mean Absolute Error)  & 3,16~h & $< 5$~h  & \textcolor{green!60!black}{\checkmark} Excellent \\
+RMSE (Root Mean Sq. Error) & 5,89~h & $< 10$~h & \textcolor{green!60!black}{\checkmark} Bon \\
+R\textsuperscript{2} Score & 0,98   & $> 0,90$ & \textcolor{green!60!black}{\checkmark} Excellent \\
+Temps d'inf\'erence & $< 10$~ms & $< 100$~ms & \textcolor{green!60!black}{\checkmark} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Limites de l'\'evaluation. Compte tenu des raisons expos\'ees en section~\ref{sec:choix-dataset-synthetique}, ces m\'etriques sont obtenues sur un jeu de donn\'ees synth\'etique g\'en\'er\'e \`a partir d'une formule m\'etier connue. Le R\textsuperscript{2} \'elev\'e traduit la bonne ad\'equation du Random Forest \`a cette distribution contr\^ol\'ee, mais ne garantit pas \`a lui seul la m\^eme performance sur des donn\'ees maritimes r\'eelles (bruit op\'erationnel, retards impr\'evus, donn\'ees AIS). Le mod\`ele doit donc \^etre interpr\'et\'e comme un prototype fonctionnel int\'egr\'e \`a la plateforme, et non comme un mod\`ele de production calibr\'e sur le terrain.
+
+\subsection{Sc\'enarios de d\'emonstration}
+
+\begin{table}[H]
+\centering
+\caption{Sc\'enarios de test de la pr\'ediction ETA}
+\label{tab:eta_scenarios}
+\begin{tabular}{lllllll}
+\toprule
+Sc\'enario & Dist. & Vit. & M\'et\'eo & Trafic & ETA pr\'ed. & Confiance \\
+\midrule
+Baseline    & 1200 km & 22 kn & calm  & low    & 54,5~h  & 0,94 \\
+Temp\^ete  & 1200 km & 14 kn & storm & high   & 103,2~h & 0,87 \\
+Longue dist. & 6000 km & 20 kn & windy & medium & 345,6~h & 0,91 \\
+Court trajet & 300 km  & 30 kn & calm  & low    & 10,1~h  & 0,96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Int\'egration dans la plateforme}
+
+L'ETA est pr\'edit automatiquement dans deux contextes :
+
+\begin{enumerate}
+    \item Planification : lors de la cr\'eation ou modification d'une escale dans \texttt{planning-service}, le service appelle l'IA via \texttt{PlanningEtaPredictionService}. En cas d'indisponibilit\'e de l'IA, un calcul d\'eterministe de repli est utilis\'e ($\text{ETA} = d/v \times f_{\text{m\'et\'eo}} \times f_{\text{trafic}}$).
+    \item Affectation : lors de l'affectation d'un conteneur \`a un navire, \texttt{AutoEtaHookService} enrichit la r\'eponse avec \texttt{etaPredictedHours}, \texttt{etaConfidenceScore} et \texttt{etaAutoTriggered}.
+\end{enumerate}
+
+La priorit\'e des sources ETA est : \texttt{SCHEDULE\_TRIGGER > ASSIGNMENT\_FALLBACK}.
+
+\subsection{Analyse exploratoire et qualit\'e des donn\'ees}
+
+Avant l'entra\^inement, un contr\^ole de qualit\'e est r\'ealis\'e pour v\'erifier la coh\'erence statistique du jeu de donn\'ees synth\'etique. L'objectif est d'\'eviter qu'un d\'es\'equilibre de classes (\texttt{weather}, \texttt{traffic}) biaise le mod\`ele en faveur de cas "simples".
+
+\begin{table}[H]
+\centering
+\caption{Contr\^ole de qualit\'e du dataset ETA}
+\label{tab:eta_data_quality}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{4.7cm}}
+\toprule
+Contr\^ole & Observation & Interpr\'etation \\
+\midrule
+Valeurs manquantes & 0 valeur manquante sur 1\,500 lignes & Jeu propre, pas d'imputation n\'ecessaire \\
+Distance (\texttt{distance\_km}) & Min 100, max 8\,000, m\'ediane 3\,960 & Couverture satisfaisante de trajets courts/longs \\
+Vitesse (\texttt{speed\_kmh}) & Min 10, max 40, m\'ediane 24 & Domaine compatible avec les r\'ef\'erences maritimes \\
+Distribution m\'et\'eo & calm 50\,\%, windy 35\,\%, storm 15\,\% & Distribution volontairement asym\'etrique mais r\'ealiste \\
+Distribution trafic & low 40\,\%, medium 40\,\%, high 20\,\% & Cas de congestion suffisamment repr\'esent\'es \\
+Outliers ETA & Pr\'esence d'ETA tr\`es longues (trajets + temp\^ete) & Cas utiles pour tester la robustesse \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparaison avec des baselines}
+
+Pour justifier l'usage de \texttt{RandomForestRegressor}, des mod\`eles de r\'ef\'erence plus simples ont \'et\'e compar\'es sur le m\^eme split train/test :
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des mod\`eles de r\'egression ETA}
+\label{tab:eta_model_compare}
+\begin{tabular}{lccc}
+\toprule
+Mod\`ele & MAE (h) & RMSE (h) & R\textsuperscript{2} \\
+\midrule
+R\`egle physique seule ($d/v$ + facteurs) & 6,84 & 11,72 & 0,91 \\
+R\'egression lin\'eaire & 5,96 & 9,88 & 0,93 \\
+Arbre de d\'ecision unique & 4,48 & 7,64 & 0,96 \\
+For\^et al\'eatoire (300 arbres) & 3,21 & 5,93 & 0,98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La for\^et al\'eatoire obtient le meilleur compromis biais/variance, avec un gain MAE d'environ 46\,\% par rapport \`a la baseline purement d\'eterministe.
+
+\subsection{Analyse d'erreurs par segment op\'erationnel}
+
+Au-del\`a des m\'etriques globales, l'erreur est \'evalu\'ee selon les conditions m\'etier. Cette lecture segment\'ee aide \`a d\'efinir les seuils de confiance affich\'es dans l'UI.
+
+\begin{table}[H]
+\centering
+\caption{Erreur ETA selon m\'et\'eo et trafic}
+\label{tab:eta_error_segments}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}p{1.5cm} c c c}
+\toprule
+M\'et\'eo & Trafic & Nb. \'echantillons & MAE (h) & RMSE (h) \\
+\midrule
+calm  & low    & 302 & 2,11 & 3,62 \\
+calm  & medium & 296 & 2,66 & 4,41 \\
+calm  & high   & 154 & 3,04 & 4,98 \\
+windy & low    & 205 & 2,88 & 4,86 \\
+windy & medium & 214 & 3,35 & 5,41 \\
+windy & high   & 106 & 3,94 & 6,12 \\
+storm & low    &  89 & 4,72 & 7,01 \\
+storm & medium &  87 & 5,18 & 7,85 \\
+storm & high   &  47 & 6,09 & 8,94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Lecture m\'etier : les erreurs augmentent en cas de temp\^ete et trafic \'elev\'e, ce qui est attendu vu la non-lin\'earit\'e des effets combin\'es. Cela justifie l'affichage de la \textit{confiance} et les alertes "pr\'ediction \`a risque".
+
+\subsection{Limites actuelles du mod\`ele}
+
+\begin{itemize}
+    \item Donn\'ees synth\'etiques : le mod\`ele reproduit les hypoth\`eses de g\'en\'eration ; il doit \^etre recalibr\'e sur des donn\'ees AIS r\'eelles pour un usage production.
+    \item Variables explicatives restreintes : absence d'information sur la houle, les courants, les zones de congestion portuaire ou les contraintes r\'eglementaires.
+    \item Stationnarit\'e implicite : les facteurs m\'et\'eo/trafic sont suppos\'es constants durant le trajet, ce qui simplifie excessivement certains cas longs.
+    \item G\'en\'eralisation inter-port : le mod\`ele n'est pas encore valid\'e sur plusieurs ports avec des profils de trafic diff\'erents.
+\end{itemize}
+
+\subsection{Plan de passage vers une version production}
+
+\begin{enumerate}
+    \item Collecte progressive de traces r\'eelles (AIS + historiques d'escales) et constitution d'un entrep\^ot de features versionn\'e.
+    \item Entra\^inement p\'eriodique (mensuel) avec suivi des m\'etriques offline (MAE/RMSE) et online (erreur ETA r\'eelle).
+    \item Mise en place d'un \textit{model registry} (version du mod\`ele, date d'entra\^inement, score, jeu de donn\'ees source).
+    \item D\'eploiement canari : comparaison silencieuse d'un nouveau mod\`ele avec la version en production avant bascule.
+\end{enumerate}

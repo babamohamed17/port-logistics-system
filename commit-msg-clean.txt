@@ -1,0 +1,3 @@
+Add modular academic report and Docker port remap for local dev.
+
+Replace monolithic rapport with docs/rapport modules, UI screenshots, and compiled PDF. Remap host ports to 18080+ for Windows, align Vite/E2E defaults, add Playwright screenshot capture spec, and ignore LaTeX build artifacts.

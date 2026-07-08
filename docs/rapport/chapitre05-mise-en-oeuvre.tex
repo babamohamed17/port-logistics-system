@@ -1,0 +1,30 @@
+%=============================================================================
+% CHAPITRE 5 — MISE EN ŒUVRE
+%=============================================================================
+\RapportChapter[ch:mise-en-oeuvre]{Mise en \oe{}uvre}
+
+\section{INTRODUCTION}
+
+Ce chapitre documente la r\'ealisation concr\`ete de la plateforme PortFlow~: interfaces graphiques multi-r\^oles, r\'esultats du mod\`ele IA de pr\'ediction ETA et campagne de tests de validation. Il illustre comment les choix de mod\'elisation (chapitre~\ref{ch:modelisation}) et d'architecture technique (chapitre~\ref{ch:technique}) se traduisent en un syst\`eme fonctionnel, d\'emontrable et test\'e dans un environnement Docker local. La premi\`ere section pr\'esente les \'ecrans React par profil utilisateur~; la seconde expose les figures d'\'evaluation du mod\`ele~; la troisi\`eme d\'etaille les tests men\'es pour valider le comportement du syst\`eme.
+
+\section{INTERFACES DE L'APPLICATION}
+
+Cette section d\'ecrit l'interface utilisateur de PortFlow~: organisation par r\^ole, parcours fonctionnels et captures d'\'ecran comment\'ees. Chaque profil (administrateur, agent, client) dispose d'un p\'erim\`etre d'acc\`es adapt\'e aux besoins m\'etier identifi\'es au chapitre~\ref{ch:analyse}.
+
+\input{rapport/fragments/implementation-interfaces-body}
+
+\section{R\'ESULTATS DU MOD\`ELE IA}
+
+\input{rapport/fragments/model-results-body}
+
+\section{TESTS ET VALIDATION}
+
+\input{rapport/fragments/tests-body}
+
+\section{CONCLUSION}
+
+La mise en \oe{}uvre document\'ee dans ce chapitre confirme la faisabilit\'e de l'architecture retenue et la pertinence des choix de conception. Les interfaces graphiques --- administrateur, agent et client --- traduisent concr\`etement le mod\`ele multi-r\^oles d\'efini en amont~: tableaux de bord KPI temps r\'eel (SSE), portail client isol\'e, file d'attente agent et widget de pr\'ediction ETA. Les figures d'\'evaluation du mod\`ele (pr\'edit vs r\'eel, comparaison des algorithmes, importance des variables) et la capture du widget ETA attestent de la maturit\'e du module IA int\'egr\'e \`a la plateforme.
+
+La campagne de tests men\'ee en parall\`ele renforce cette validation. Les tests de fum\'ee et de r\'egression sur les API critiques, les tests unitaires du micro-service IA (pytest), les sc\'enarios n\'egatifs (r\^oles insuffisants, donn\'ees invalides) et les tests E2E Playwright sur le dashboard d\'emontrent que PortFlow fonctionne de bout en bout dans un environnement Docker local. Les m\'etriques de performance observ\'ees, bien qu'indicatives, confirment la r\'eactivit\'e suffisante pour un usage de d\'emonstration et de validation acad\'emique.
+
+En conclusion de ce chapitre, la plateforme PortFlow appara\^it comme un syst\`eme int\'egr\'e, d\'emontrable et test\'e, pr\^et \`a \^etre pr\'esent\'e aux encadrants et \`a l'entreprise d'accueil. La conclusion g\'en\'erale du rapport synth\'etise les apports globaux du projet et ouvre sur les perspectives d'\'evolution vers un d\'eploiement de production.

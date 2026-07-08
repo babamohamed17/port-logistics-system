@@ -1,0 +1,34 @@
+@startuml activity-gate-in
+' Diagramme d'activité UML — Flux Gate-In (PortFlow)
+
+!include portflow-theme.puml
+
+title Diagramme d'activité — Flux Gate-In complet
+
+start
+:Arrivée physique du conteneur;
+
+:Saisie de l'opération gate-in\n(Interface React — Agent);
+
+:Validation JWT\n(API Gateway);
+
+:Traitement de la requête\n(operations-service);
+
+if (Conteneur existe ?) then (non)
+  :Créer le conteneur\n(statut RECEIVED);
+else (oui)
+endif
+
+:Affecter un emplacement de parc\n(location_slot libre);
+
+:Enregistrer Movement(GATE_IN);
+
+:Mettre à jour le statut\n(IN_YARD);
+
+:Diffuser événement SSE\n(GATE_IN);
+
+:Rafraîchir le tableau de bord\n(KPIs temps réel);
+
+stop
+
+@enduml

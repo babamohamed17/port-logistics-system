@@ -1,0 +1,247 @@
+\subsection{Environnement de d\'eveloppement}
+
+\begin{table}[H]
+\centering
+\caption{Outils et environnement de d\'eveloppement}
+\label{tab:devtools}
+\begin{tabular}{ll}
+\toprule
+Outil & Usage \\
+\midrule
+IntelliJ IDEA Ultimate & D\'eveloppement Java/Spring Boot \\
+VS Code + extensions   & React/TypeScript, Python \\
+Git + GitHub           & Contr\^ole de version \\
+Maven 3.9+             & Build multi-module Java \\
+npm / Node.js 20       & Build frontend React \\
+Docker Desktop         & Conteneurisation et tests \\
+Postman                & Tests API manuels \\
+MySQL Workbench        & Administration base de donn\'ees \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ─── Technologies utilisées ─────────────────────────────────────────────────
+\subsection{Technologies et outils}
+
+Cette section pr\'esente les technologies majeures de la stack, chacune accompagn\'ee de son logo officiel et d'une br\`eve d\'efinition (figure~\ref{fig:tech_stack}).
+
+\newcommand{\TechCard}[3]{%
+  \begin{minipage}[t]{0.19\textwidth}
+    \centering
+    \IfFileExists{rapport/images/logos/#1}{%
+      \includegraphics[height=1.1cm]{rapport/images/logos/#1}%
+    }{%
+      \fbox{\rule{0pt}{1.1cm}\rule{1.1cm}{0pt}}%
+    }\\[0.4em]
+    {\small\sffamily\bfseries\color{primaryColor}#2}\\[0.25em]
+    {\footnotesize\sffamily\color{textMuted}#3}
+  \end{minipage}%
+}
+
+\begin{figure}[H]
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c@{\hspace{0.35em}}c@{\hspace{0.35em}}c@{\hspace{0.35em}}c@{\hspace{0.35em}}c@{}}
+  \TechCard{java.png}{Java 17}{Langage orient\'e objet pour le backend et les microservices d'entreprise.} &
+  \TechCard{spring-boot.png}{Spring Boot 3.2}{Framework Java pour cr\'eer des API REST et des services autonomes avec peu de configuration.} &
+  \TechCard{react.png}{React 19}{Biblioth\`eque JavaScript pour construire des interfaces utilisateur r\'eactives par composants.} &
+  \TechCard{fastapi.png}{FastAPI}{Framework Python pour des API performantes, avec validation Pydantic et documentation OpenAPI.} &
+  \TechCard{docker.png}{Docker}{Plateforme de conteneurisation pour d\'eployer l'ensemble des services de fa\c{c}on reproductible.} \\[1.4em]
+  \TechCard{mysql.png}{MySQL 8}{SGBD relationnel open source ; une base par microservice (principe \textit{database per service}).} &
+  \TechCard{mui.png}{Material UI v6}{Biblioth\`eque de composants React (Material Design) pour un tableau de bord coh\'erent.} &
+  \TechCard{scikit-learn.png}{scikit-learn}{Biblioth\`eque Python de machine learning (Random Forest pour la pr\'ediction ETA).} &
+  \TechCard{jwt.png}{JWT}{Standard de jetons sign\'es pour l'authentification stateless entre le client et l'API Gateway.} &
+  \TechCard{eureka.png}{Eureka}{Registre de d\'ecouverte Spring Cloud pour localiser dynamiquement les instances de services.} \\
+\end{tabular}
+
+\vspace{0.6em}
+{\footnotesize\sffamily\color{textMuted} Logos : Devicon (MIT) --- \url{https://github.com/devicons/devicon}}
+\caption{Stack technologique de la plateforme --- logos et d\'efinitions}
+\label{fig:tech_stack}
+\end{figure}
+
+% ─── Déploiement Docker ───────────────────────────────────────────────────────
+\subsection{Architecture de d\'eploiement (Docker)}
+
+La plateforme est int\'egralement conteneuris\'ee via Docker Compose. La figure~\ref{fig:docker_deploy} illustre l'organisation des conteneurs, r\'eseaux et volumes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cont/.style={draw, rectangle, rounded corners=4pt, minimum width=2.8cm,
+               minimum height=1.1cm, align=center, font=\small\bfseries,
+               line width=0.8pt},
+  net/.style={draw, rectangle, dashed, rounded corners=6pt,
+              inner sep=8pt, line width=1pt},
+  vol/.style={draw, cylinder, shape border rotate=90,
+              minimum width=1.5cm, minimum height=0.8cm,
+              align=center, font=\tiny, fill=yellow!20}
+]
+  % Docker host label
+  \node[font=\bfseries, color=primaryColor] at (0,10.5)
+    {Docker Host -- docker-compose.yml};
+
+  % Internal network box
+  \node[net, fill=blue!5, minimum width=13cm, minimum height=8cm]
+    at (0,5.5) {};
+  \node[font=\small\itshape, color=blue!60] at (-5.5,9.2)
+    {R\'eseau interne : port-logistics-network};
+
+  % Containers
+  \node[cont, fill=blue!20] (frontend) at (-4,9) {frontend\\:5173};
+  \node[cont, fill=primaryColor!20] (gateway) at (0,9) {api-gateway\\:8080};
+  \node[cont, fill=gray!20] (eureka) at (4,9) {eureka-server\\:8761};
+
+  \node[cont, fill=green!20] (auth) at (-6,7) {auth-service\\:8081};
+  \node[cont, fill=green!20] (ops)  at (-2,7) {operations-service\\:8082};
+  \node[cont, fill=green!20] (plan) at (2,7)  {planning-service\\:8083};
+  \node[cont, fill=green!20] (ana)  at (6,7)  {analytics-service\\:8084};
+
+  \node[cont, fill=purple!20] (ai) at (0,5.2) {ai-eta-service\\:8090};
+
+  \node[cont, fill=orange!20] (mysql) at (0,3.2) {mysql:8.0\\:3306 (interne)};
+
+  % Volumes
+  \node[draw, fill=yellow!15, rounded corners=2pt, font=\tiny,
+        minimum width=2cm, minimum height=0.7cm, align=center]
+    (vol) at (0,1.8) {Volume : mysql-data};
+
+  % Arrows
+  \draw[->, >=Stealth] (frontend) -- (gateway);
+  \draw[->, >=Stealth, dashed] (gateway) -- (eureka);
+  \draw[->, >=Stealth] (gateway) -- (auth);
+  \draw[->, >=Stealth] (gateway) -- (ops);
+  \draw[->, >=Stealth] (gateway) -- (plan);
+  \draw[->, >=Stealth] (gateway) -- (ana);
+  \draw[->, >=Stealth] (gateway) -- (ai);
+  \draw[->, >=Stealth] (auth) -- (mysql);
+  \draw[->, >=Stealth] (ops)  -- (mysql);
+  \draw[->, >=Stealth] (plan) -- (mysql);
+  \draw[->, >=Stealth, dashed] (ana) -- (mysql);
+  \draw[->, >=Stealth] (mysql) -- (vol);
+
+  % Port exposed
+  \draw[primaryColor, very thick] (-4,10) -- (-4,9.6);
+  \node[font=\tiny, color=primaryColor] at (-4,10.2) {http://localhost:5173};
+  \draw[primaryColor, very thick] (0,10) -- (0,9.6);
+  \node[font=\tiny, color=primaryColor] at (0,10.2) {http://localhost:8080};
+  \draw[gray, thick] (4,10) -- (4,9.6);
+  \node[font=\tiny, color=gray] at (4,10.2) {http://localhost:18761};
+
+\end{tikzpicture}
+\caption{Architecture de d\'eploiement Docker Compose}
+\label{fig:docker_deploy}
+\end{figure}
+
+\medskip
+\noindent Lecture du diagramme : Tous les services s'ex\'ecutent dans un r\'eseau Docker priv\'e (\texttt{port-logistics-network}). Seuls trois ports sont expos\'es \`a l'h\^ote : 5173 (frontend), 8080 (gateway) et 18761 (Eureka UI). La base MySQL est accessible uniquement depuis le r\'eseau interne. Un volume nomm\'e \texttt{mysql-data} assure la persistance des donn\'ees entre les red\'emarrages. Chaque service Spring Boot attend la disponibilit\'e d'Eureka avant de s'enregistrer (\texttt{healthcheck} configur\'e).
+
+% ─── Architecture Frontend ────────────────────────────────────────────────────
+\subsection{Architecture Frontend (React)}
+
+\subsection{Organisation des pages et du routage}
+
+L'application React utilise React Router v6 avec un syst\`eme de routes prot\'eg\'ees bas\'e sur le r\^ole extrait du token JWT. La figure~\ref{fig:react_routing} pr\'esente l'arbre de navigation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  page/.style={draw, rectangle, rounded corners=3pt, minimum width=3.5cm,
+               minimum height=0.9cm, align=center, font=\small, line width=0.7pt},
+  guard/.style={draw, diamond, aspect=2, fill=yellow!20,
+                align=center, font=\tiny, minimum width=2.5cm}
+]
+  % Root
+  \node[page, fill=primaryColor!20, minimum width=4cm] (root) at (0,10)
+    {\texttt{/} -- App.tsx\\Auth Context};
+
+  \node[guard] (login) at (0,8.5) {Connecté ?};
+
+  \node[page, fill=gray!15] (loginp) at (-4,7) {\texttt{/login}\\Page de connexion};
+
+  % Role guard
+  \node[guard] (roleguard) at (3,7) {R\^ole ?};
+
+  % ADMIN pages
+  \node[page, fill=secondaryColor, minimum width=3.2cm] (admin) at (-1,5)
+    {\texttt{/admin-governance}\\Gouvernance ADMIN};
+  \node[page, fill=secondaryColor, minimum width=3.2cm] (dash) at (-4.5,5)
+    {\texttt{/dashboard}\\Tableau de bord};
+
+  % AGENT pages
+  \node[page, fill=green!15, minimum width=3.2cm] (queue) at (3,5)
+    {\texttt{/agent-queue}\\File d'attente};
+  \node[page, fill=green!15, minimum width=3.2cm] (ops) at (6.5,5)
+    {\texttt{/operations}\\Op\'erations};
+
+  % CLIENT pages
+  \node[page, fill=orange!15, minimum width=3.2cm] (chome) at (3,3)
+    {\texttt{/client-home}\\Portail CLIENT};
+  \node[page, fill=orange!15, minimum width=3.2cm] (creq) at (6.5,3)
+    {\texttt{/client-requests}\\Demandes};
+
+  % Shared pages
+  \node[page, fill=purple!15, minimum width=3.2cm] (plan) at (-1,3)
+    {\texttt{/planning}\\Planification};
+  \node[page, fill=purple!15, minimum width=3.2cm] (yard) at (-4.5,3)
+    {\texttt{/yard}\\Gestion parc};
+
+  % Arrows
+  \draw[->, >=Stealth] (root) -- (login);
+  \draw[->, >=Stealth] (login) -- node[left,font=\tiny]{Non} (loginp);
+  \draw[->, >=Stealth] (login) -- node[right,font=\tiny]{Oui} (roleguard);
+  \draw[->, >=Stealth] (roleguard) -- node[left,font=\tiny]{ADMIN} (admin);
+  \draw[->, >=Stealth] (roleguard) -- node[left,font=\tiny]{ALL} (dash);
+  \draw[->, >=Stealth] (roleguard) -- node[above,font=\tiny]{AGENT} (queue);
+  \draw[->, >=Stealth] (roleguard) -- node[above,font=\tiny]{AGENT/ADMIN} (ops);
+  \draw[->, >=Stealth] (roleguard) -- node[right,font=\tiny]{CLIENT} (chome);
+  \draw[->, >=Stealth] (roleguard) to[bend left=15] (creq);
+  \draw[->, >=Stealth] (roleguard) to[bend right=15] (plan);
+  \draw[->, >=Stealth] (roleguard) to[bend right=20] (yard);
+
+\end{tikzpicture}
+\caption{Arbre de navigation React -- Routage bas\'e sur le r\^ole}
+\label{fig:react_routing}
+\end{figure}
+
+\subsection{Composants cl\'es et gestion d'\'etat}
+
+\begin{table}[H]
+\centering
+\caption{Composants React principaux et leur responsabilit\'e}
+\label{tab:react_components}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{5cm} >{\raggedright\arraybackslash}p{6cm}@{}}
+\toprule
+Composant & Fichier & R\^ole \\
+\midrule
+\texttt{AuthContext}          & contexts/\allowbreak AuthContext & Stockage JWT, r\^ole, clientId ; logout automatique \\
+\texttt{OperationsEventCtx}   & contexts/\allowbreak OperationsEventContext & Abonnement SSE, buffer 100 \'ev\'enements, reconnexion auto \\
+\texttt{KpiCards}             & components/\allowbreak KpiCards & Affichage des 5 KPIs avec rafra\^ichissement SSE \\
+\texttt{ThroughputChart}      & components/\allowbreak ThroughputChart & Histogramme TEU/jour via Recharts \\
+\texttt{LiveActivityFeed}     & components/\allowbreak LiveActivityFeed & Flux d'activit\'e en direct depuis SSE \\
+\texttt{EtaPredictionWidget}  & components/\allowbreak EtaPredictionWidget & Formulaire pr\'ediction ETA + affichage confiance \\
+\texttt{YardGrid}             & components/\allowbreak YardGrid & Grille emplacements avec filtres zone/statut \\
+\texttt{AgentQueue}           & pages/\allowbreak AgentQueue & File d'attente des exceptions \`a r\'esoudre \\
+\texttt{ClientPortal}         & pages/\allowbreak ClientHome & Vue isol\'ee client (donn\'ees filtr\'ees par JWT) \\
+\texttt{NotificationBell}     & components/\allowbreak NotificationBell & Cloche + badge, marquage lecture, SSE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Flux temps r\'eel SSE c\^ot\'e React}
+
+La gestion des \'ev\'enements temps r\'eel est centralis\'ee dans \texttt{OperationsEventContext}. Ce contexte :
+\begin{itemize}
+    \item Ouvre un \texttt{EventSource} vers \texttt{/api/operations/events/stream?token=\{jwt\}} (le token est pass\'e en query param car les headers ne sont pas supportés par \texttt{EventSource})
+    \item Maintient un buffer circulaire des 100 derniers \'ev\'enements
+    \item D\'eclenche une re-fetch des KPIs \`a chaque \'ev\'enement re\c{c}u
+    \item Reconnecte automatiquement en cas de coupure (retry natif SSE)
+\end{itemize}
+
+\subsection{Internationalisation (i18next)}
+
+L'interface est disponible en 3 langues : fran\c{c}ais, anglais et arabe. L'arabe active automatiquement le mode RTL (\textit{Right-to-Left}) via \texttt{document.dir = 'rtl'} et l'attribut \texttt{theme.direction = 'rtl'} de Material~UI. Les fichiers de traduction sont stock\'es dans \texttt{public/locales/\{fr,en,ar\}/translation.json}.
+
+% ─── Interfaces graphiques ────────────────────────────────────────────────────
